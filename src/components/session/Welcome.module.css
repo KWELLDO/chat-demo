@@ -4,6 +4,13 @@
   display: flex;
 }
 
+.exportButton {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  z-index: 5;
+}
+
 .welcome {
   display: flex;
   flex-direction: column;

@@ -17,13 +17,17 @@ const enqueueBackup = <T>(run: () => Promise<T>): Promise<T> => {
 
 const backupFileName = (date: Date) => `deepseek_data-${formatDate(date)}.zip`
 
-/** 导出为历史会话导出格式的 ZIP，可再次导入。 */
-export const exportHistory = (): Promise<{ name: string; blob: Blob }> =>
+/** 导出为历史会话导出格式的 ZIP，可再次导入；ids 为空导出全部，否则只导出选中的会话。 */
+export const exportSessions = (ids?: readonly string[]): Promise<{ name: string; blob: Blob }> =>
   enqueueBackup(async () => {
     // 列表和已加载内容保留导出开始时的快照；未打开的会话逐条读取，不填满详情缓存。
     const { sessions, sessionCache } = useChatStore.getState()
+    const chosen = ids ? sessions.filter((summary) => ids.includes(summary.id)) : sessions
+    if (chosen.length === 0) {
+      throw new Error('No sessions selected for export')
+    }
     async function* readSessions(): AsyncGenerator<Session> {
-      for (const summary of sessions) {
+      for (const summary of chosen) {
         const session = Object.hasOwn(sessionCache, summary.id)
           ? sessionCache[summary.id]
           : await db.loadSession(summary.id)
@@ -39,6 +43,9 @@ export const exportHistory = (): Promise<{ name: string; blob: Blob }> =>
     const blob = await exportArchive(readSessions())
     return { name: backupFileName(now), blob }
   })
+
+/** 导出全部历史对话。 */
+export const exportHistory = (): Promise<{ name: string; blob: Blob }> => exportSessions()
 
 /**
  * 确认覆盖后调用：先检查 ZIP 格式与版本，校验失败时保留正在生成的回答；
