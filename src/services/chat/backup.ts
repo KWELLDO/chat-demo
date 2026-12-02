@@ -17,7 +17,11 @@ const enqueueBackup = <T>(run: () => Promise<T>): Promise<T> => {
 
 const backupFileName = (date: Date) => `deepseek_data-${formatDate(date)}.zip`
 
-/** 导出为历史会话导出格式的 ZIP，可再次导入。 */
+/**
+ * 导出为历史会话导出格式的 ZIP，可再次导入。
+ * TODO: 当前会话单独导出（不属于本 worktree，另开分支实现）：
+ * 复用 exportArchive，仅导出 activeId 对应会话及其附件，入口放在会话菜单。
+ */
 export const exportHistory = (): Promise<{ name: string; blob: Blob }> =>
   enqueueBackup(async () => {
     // 列表和已加载内容保留导出开始时的快照；未打开的会话逐条读取，不填满详情缓存。

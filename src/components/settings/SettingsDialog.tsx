@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   IconDarkOutline16,
   IconDataOutline16,
@@ -8,6 +8,7 @@ import {
   IconLightOutline16,
   IconLoadingOutline16,
   IconSettingsOutline16,
+  IconThinkOutline16,
   IconUploadOutline14,
 } from '../base/icons.js'
 import {
@@ -18,14 +19,22 @@ import {
 } from '../../services/chat/backup.js'
 import { useIsMobile } from '../../app/viewport.js'
 import { useChatStore } from '../../services/chat/store.js'
+import { fetchModels, type GatewayModel } from '../../services/api/client.js'
 import { regionCodes, getRegionName, provinces } from '../../services/location.js'
 import {
   isChineseBrowser,
+  normalizeApiEndpoint,
+  setApiEndpoint,
+  setDirectApiKey,
   setLocale,
   setLocation,
+  setMediaChannel,
+  setModel,
+  setNativeProvider,
   setThemePreference,
   setTtsVoice,
   useSettings,
+  type MediaChannel,
   type ThemePreference,
 } from '../../services/settings.js'
 import { useTranslate, type TranslationKey, type TranslationMessage } from '../../i18n/index.js'
@@ -38,7 +47,7 @@ import { closeSettings, useSettingsDialog, type SettingsSection } from './settin
 import styles from './Settings.module.css'
 
 /**
- * 设置弹窗：分「通用设置」（主题、语言、朗读音色、位置）与「数据管理」（API Key、导入、导出、删除）。
+ * 设置弹窗：分「通用设置」（主题、语言、朗读音色、位置）、「模型设置」（API 地址、模型、附件与语音通道）与「数据管理」（API Key、导入、导出、删除）。
  * 桌面端为居中弹窗、左侧导航；移动端为底部弹层、导航横排在内容上方
  */
 export const SettingsDialog = () => {
@@ -53,6 +62,7 @@ const sections: { value: SettingsSection; label: TranslationKey; icon: ReactNode
     label: 'settingDialogAsideGeneralOptionLabel',
     icon: <IconSettingsOutline16 />,
   },
+  { value: 'model', label: 'settingDialogAsideModelOptionLabel', icon: <IconThinkOutline16 /> },
   { value: 'data', label: 'settingDialogAsideDataOptionLabel', icon: <IconDataOutline16 /> },
 ]
 
@@ -107,9 +117,16 @@ const SettingsContent = ({
               <TtsVoiceSetting />
               <LocationSetting />
             </>
+          ) : section === 'model' ? (
+            <>
+              <EndpointField />
+              <ModelField />
+              <MediaChannelField />
+            </>
           ) : (
             <>
               <ApiKeyField editor={apiKeyEditor} />
+              <DirectKeyField />
               <ImportHistory historyImport={historyImport} disabled={historyBusy} />
               <ExportHistory disabled={historyBusy} />
               <SettingCell
@@ -606,5 +623,303 @@ const ExportHistory = ({ disabled }: { disabled: boolean }) => {
         </Button>
       }
     />
+  )
+}
+
+/** 自定义 API 地址：留空用默认服务；只接受 http(s)，保存时去掉末尾斜杠 */
+const EndpointField = () => {
+  const t = useTranslate()
+  const apiEndpoint = useSettings((state) => state.apiEndpoint)
+  const [value, setValue] = useState(apiEndpoint ?? '')
+  const trimmed = value.trim()
+  const invalid = trimmed !== '' && normalizeApiEndpoint(trimmed) === null
+  const changed = (normalizeApiEndpoint(trimmed) ?? '') !== (apiEndpoint ?? '')
+  return (
+    <SettingCell
+      label={t('settingsApiEndpoint')}
+      description={t('settingsApiEndpointDescription')}
+      status={invalid ? { key: 'settingsApiEndpointInvalid', error: true } : null}
+      action={
+        <div className={styles.endpointField}>
+          <div className={styles.endpointInput}>
+            <input
+              type="text"
+              inputMode="url"
+              placeholder={t('settingsApiEndpointPlaceholder')}
+              autoComplete="off"
+              spellCheck={false}
+              aria-label={t('settingsApiEndpoint')}
+              value={value}
+              onChange={(event) => setValue(event.target.value)}
+              onKeyDown={(event) => {
+                if (
+                  event.key === 'Enter' &&
+                  !event.nativeEvent.isComposing &&
+                  !invalid &&
+                  changed
+                ) {
+                  setApiEndpoint(trimmed)
+                }
+              }}
+            />
+            {changed && !invalid ? (
+              <>
+                <span className={styles.divider} />
+                <button
+                  type="button"
+                  className={styles.confirm}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => setApiEndpoint(trimmed)}
+                >
+                  {t('confirm')}
+                </button>
+              </>
+            ) : null}
+          </div>
+        </div>
+      }
+    />
+  )
+}
+
+/** 自定义模型：配置网关后拉取其模型目录供选择，也可手动输入 id；留空用默认模型 deepseek-flash */
+const ModelField = () => {
+  const t = useTranslate()
+  const model = useSettings((state) => state.model)
+  const apiEndpoint = useSettings((state) => state.apiEndpoint)
+  const apiKey = useSettings((state) => state.apiKey)
+  const [value, setValue] = useState(model ?? '')
+  const [models, setModels] = useState<GatewayModel[]>([])
+  const [loading, setLoading] = useState(false)
+  const [loadFailed, setLoadFailed] = useState(false)
+  const trimmed = value.trim()
+  const changed = trimmed !== (model ?? '')
+
+  useEffect(() => {
+    if (!apiEndpoint) {
+      setModels([])
+      setLoadFailed(false)
+      return
+    }
+    const controller = new AbortController()
+    setLoading(true)
+    setLoadFailed(false)
+    fetchModels(apiKey ?? '', controller.signal)
+      .then((list) => {
+        setModels(list)
+        setLoading(false)
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setModels([])
+          setLoadFailed(true)
+          setLoading(false)
+        }
+      })
+    return () => controller.abort()
+  }, [apiEndpoint, apiKey])
+
+  const options = models.map((item) => ({ value: item.id, label: item.name }))
+  // 已保存的模型不在目录里时补一项，保证选择器能显示当前值
+  if (model && !models.some((item) => item.id === model)) {
+    options.unshift({ value: model, label: model })
+  }
+
+  return (
+    <SettingCell
+      label={t('settingsModel')}
+      description={t('settingsModelDescription')}
+      status={loadFailed ? { key: 'settingsModelLoadFailed', error: true } : null}
+      action={
+        <div className={styles.endpointField}>
+          {apiEndpoint && models.length > 0 ? (
+            <Select
+              ariaLabel={t('settingsModel')}
+              className={styles.modelSelect}
+              value={model ?? ''}
+              placeholder={t('settingsModelPlaceholder')}
+              options={options}
+              onChange={(id) => setModel(id)}
+            />
+          ) : null}
+          <div className={styles.endpointInput}>
+            <input
+              type="text"
+              placeholder={t('settingsModelPlaceholder')}
+              autoComplete="off"
+              spellCheck={false}
+              aria-label={t('settingsModelCustom')}
+              value={value}
+              onChange={(event) => setValue(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && !event.nativeEvent.isComposing && changed) {
+                  setModel(trimmed)
+                }
+              }}
+            />
+            {loading ? <span className={styles.modelLoading}>{t('settingsModelLoading')}</span> : null}
+            {changed ? (
+              <>
+                <span className={styles.divider} />
+                <button
+                  type="button"
+                  className={styles.confirm}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => setModel(trimmed)}
+                >
+                  {t('confirm')}
+                </button>
+              </>
+            ) : null}
+          </div>
+        </div>
+      }
+    />
+  )
+}
+
+/** 附件与语音直连 Key：official 通道下走官方服务需要官方 Key；留空回退用聊天 Key */
+const DirectKeyField = () => {
+  const t = useTranslate()
+  const apiEndpoint = useSettings((state) => state.apiEndpoint)
+  const mediaChannel = useSettings((state) => state.mediaChannel)
+  const directApiKey = useSettings((state) => state.directApiKey)
+  const [value, setValue] = useState('')
+  const [editing, setEditing] = useState(false)
+  if (!apiEndpoint || mediaChannel !== 'official') {
+    return null
+  }
+  const save = () => {
+    const trimmed = value.trim()
+    setDirectApiKey(trimmed || null)
+    setValue('')
+    setEditing(false)
+  }
+  return (
+    <SettingCell
+      label={t('settingsDirectKey')}
+      description={t('settingsDirectKeyDescription')}
+      status={null}
+      action={
+        <div className={styles.endpointField}>
+          {directApiKey && !editing ? (
+            <div className={styles.apiKeySaved}>
+              <span className={styles.apiKeyMask}>{'*'.repeat(directApiKey.length)}</span>
+              <Button variant="outlined" size="s" onClick={() => setEditing(true)}>
+                {t('apiKeyEdit')}
+              </Button>
+            </div>
+          ) : (
+            <div className={styles.endpointInput}>
+              <input
+                type="password"
+                placeholder={t('settingsDirectKeyPlaceholder')}
+                autoComplete="off"
+                spellCheck={false}
+                aria-label={t('settingsDirectKey')}
+                value={value}
+                onChange={(event) => setValue(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+                    save()
+                  }
+                }}
+                onBlur={() => {
+                  if (directApiKey && !value.trim()) {
+                    setEditing(false)
+                  }
+                }}
+              />
+              {value.trim() ? (
+                <>
+                  <span className={styles.divider} />
+                  <button
+                    type="button"
+                    className={styles.confirm}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={save}
+                  >
+                    {t('confirm')}
+                  </button>
+                </>
+              ) : null}
+            </div>
+          )}
+        </div>
+      }
+    />
+  )
+}
+
+/** 附件与语音通道：official 直连官方（需官方 Key）；gateway 经网关 native 透传（仅网关 Key） */
+const MediaChannelField = () => {
+  const t = useTranslate()
+  const apiEndpoint = useSettings((state) => state.apiEndpoint)
+  const mediaChannel = useSettings((state) => state.mediaChannel)
+  const nativeProvider = useSettings((state) => state.nativeProvider)
+  const [provider, setProvider] = useState(nativeProvider)
+  if (!apiEndpoint) {
+    return null
+  }
+  const providerChanged = provider.trim() !== nativeProvider
+  return (
+    <>
+      <SettingCell
+        label={t('settingsMediaChannel')}
+        description={t('settingsMediaChannelDescription')}
+        status={null}
+        action={
+          <Select
+            ariaLabel={t('settingsMediaChannel')}
+            value={mediaChannel}
+            options={[
+              { value: 'official', label: t('settingsMediaChannelOfficial') },
+              { value: 'gateway', label: t('settingsMediaChannelGateway') },
+            ]}
+            onChange={(value) => setMediaChannel(value as MediaChannel)}
+          />
+        }
+      />
+      {mediaChannel === 'gateway' ? (
+        <SettingCell
+          label={t('settingsNativeProvider')}
+          description={t('settingsNativeProviderDescription')}
+          status={null}
+          action={
+            <div className={styles.endpointField}>
+              <div className={styles.endpointInput}>
+                <input
+                  type="text"
+                  placeholder="deepseek"
+                  autoComplete="off"
+                  spellCheck={false}
+                  aria-label={t('settingsNativeProvider')}
+                  value={provider}
+                  onChange={(event) => setProvider(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' && !event.nativeEvent.isComposing && providerChanged) {
+                      setNativeProvider(provider)
+                    }
+                  }}
+                />
+                {providerChanged ? (
+                  <>
+                    <span className={styles.divider} />
+                    <button
+                      type="button"
+                      className={styles.confirm}
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => setNativeProvider(provider)}
+                    >
+                      {t('confirm')}
+                    </button>
+                  </>
+                ) : null}
+              </div>
+            </div>
+          }
+        />
+      ) : null}
+    </>
   )
 }

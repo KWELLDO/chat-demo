@@ -28,6 +28,10 @@ declare const styles: {
   readonly "apiKeySaved": string;
   readonly "apiKeyInput": string;
   readonly "apiKeyMask": string;
+  readonly "endpointField": string;
+  readonly "endpointInput": string;
+  readonly "modelSelect": string;
+  readonly "modelLoading": string;
   readonly "divider": string;
   readonly "confirm": string;
   readonly "cellButton": string;

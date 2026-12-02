@@ -325,6 +325,59 @@
   }
 }
 
+.endpointField {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 320px;
+  max-width: 100%;
+}
+
+.endpointInput {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  height: var(--ds-control-height-xl);
+  padding: 0 14px;
+  border-radius: 22px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  font-size: 14px;
+  line-height: 24px;
+  transition: border-color var(--ds-transition-duration) var(--ds-ease-in-out);
+
+  &:focus-within {
+    border-color: var(--dsw-alias-brand-primary);
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--dsw-alias-label-primary);
+    font: inherit;
+    caret-color: var(--dsw-alias-brand-text);
+
+    &::placeholder {
+      color: var(--dsw-alias-label-caption);
+    }
+  }
+}
+
+.modelSelect {
+  width: 100%;
+}
+
+.modelLoading {
+  flex-shrink: 0;
+  color: var(--dsw-alias-label-caption);
+  font-size: 12px;
+}
+
 .divider {
   flex-shrink: 0;
   width: 1px;
@@ -426,7 +479,8 @@
   }
 
   .apiKeySaved,
-  .apiKeyInput {
+  .apiKeyInput,
+  .endpointInput {
     height: 52px;
     padding: 0 12px 0 16px;
     border: none;
@@ -438,6 +492,10 @@
   .apiKeySaved svg {
     width: 20px;
     height: 20px;
+  }
+
+  .endpointField {
+    width: 100%;
   }
 
   .cellButton svg {
