@@ -215,11 +215,13 @@ const hasFile = (body: CreateMessageRequest) =>
 /**
  * POST /anthropic/v1/messages（stream: true），逐个产出流式事件，收到 message_stop 时结束。
  * ping、保活注释与无法解析的内容不产出；中止请求时抛出 signal 的 AbortError。
+ * overrides 供问底解释等短请求调参（maxTokens/temperature）；缺省与聊天完全一致。
  */
 export async function* streamMessage(
   apiKey: string,
   body: CreateMessageRequest,
-  signal: AbortSignal
+  signal: AbortSignal,
+  overrides?: { maxTokens?: number; temperature?: number }
 ): AsyncGenerator<MessageStreamEvent> {
   const response = await request(`${anthropicBase()}/messages`, {
     method: 'POST',
@@ -228,7 +230,12 @@ export async function* streamMessage(
       'Content-Type': 'application/json',
       Accept: 'text/event-stream',
     },
-    body: JSON.stringify({ ...body, stream: true, max_tokens: 8192 }),
+    body: JSON.stringify({
+      ...body,
+      stream: true,
+      max_tokens: overrides?.maxTokens ?? 8192,
+      ...(overrides?.temperature !== undefined ? { temperature: overrides.temperature } : {}),
+    }),
     signal,
   })
   const contentType = response.headers.get('Content-Type') ?? ''

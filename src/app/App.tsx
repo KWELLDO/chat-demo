@@ -10,7 +10,14 @@ import {
   useChatStore,
 } from '../services/chat/store.js'
 import { SearchPanel } from '../components/search/SearchPanel.js'
-import { closeSearchPanel } from '../components/search/searchPanelState.js'
+import { closeSearchPanel, useSearchPanel } from '../components/search/searchPanelState.js'
+import { ExplainPanel } from '../components/explain/ExplainPanel.js'
+import { ExplainBubble } from '../components/explain/ExplainBubble.js'
+import {
+  abortAllExplanations,
+  bindExplainPersistence,
+  closeExplainPanel,
+} from '../components/explain/explainPanelState.js'
 import { SessionView } from '../components/session/SessionView.js'
 import { MobileHeader } from '../components/session/MobileHeader.js'
 import { Welcome } from '../components/session/Welcome.js'
@@ -49,6 +56,7 @@ export const App = () => {
     state.activeId === null ? false : Object.hasOwn(state.streaming, state.activeId)
   )
   const activeId = useChatStore((state) => state.activeId)
+  const searchEntry = useSearchPanel((state) => state.entry)
 
   usePreventPageScroll(isMobile)
 
@@ -66,6 +74,15 @@ export const App = () => {
   useEffect(stopReadAloud, [activeId])
   // 移动端选中会话、切换布局后收起抽屉
   useEffect(closeMobileSider, [activeId, isMobile])
+
+  // 问底：会话切换中止全部解释流并落定；面板与搜索面板互斥
+  useEffect(abortAllExplanations, [activeId])
+  useEffect(bindExplainPersistence, [])
+  useEffect(() => {
+    if (searchEntry) {
+      closeExplainPanel()
+    }
+  }, [searchEntry])
 
   useEffect(() => {
     void initChat()
@@ -131,9 +148,11 @@ export const App = () => {
           </div>
         </main>
         <SearchPanel />
+        <ExplainPanel />
       </div>
       <SettingsDialog />
       <Toast />
+      <ExplainBubble />
     </>
   )
 }

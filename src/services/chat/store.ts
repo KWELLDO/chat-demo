@@ -421,6 +421,8 @@ export const replaceHistory = async (write: () => Promise<void>): Promise<number
     try {
       await write()
       summaries = await db.commitStaging()
+      // 历史整体替换后旧 messageId 的解释树全部成为孤儿，清空解释 store
+      await db.clearExplanations().catch(db.reportStorageError('clearExplanations'))
     } catch (error) {
       await db.clearStaging().catch(db.reportStorageError('clear unfinished history replacement'))
       throw error
@@ -513,6 +515,7 @@ const removeSessionData = async (id: string): Promise<boolean> => {
       return false
     }
     await db.deleteSession(id)
+    await db.deleteExplanationsBySession(id).catch(db.reportStorageError('deleteExplanationsBySession'))
     if (epoch !== historyEpoch) {
       return true
     }

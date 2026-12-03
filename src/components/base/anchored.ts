@@ -47,6 +47,11 @@ export type AnchoredOptions = {
    * 旧位置绘制一帧再回弹，所以需要这个同步入口。
    */
   measureKey?: unknown
+  /**
+   * 自定义锚矩形来源（如选区 Range）。给出时优先用它测量，且不再 observe
+   * 锚元素——Range 不是元素，尺寸变化由调用方通过 measureKey 驱动。
+   */
+  getAnchorRect?: () => DOMRect | null
 }
 
 const clampLeft = (left: number, width: number) =>
@@ -93,6 +98,7 @@ export const useAnchoredPosition = <T extends HTMLElement, F extends HTMLElement
     minSpace = 160,
     measureFirstChild = false,
     measureKey,
+    getAnchorRect,
   }: AnchoredOptions = {}
 ) => {
   const anchorRef = useRef<T | null>(null) as MutableRefObject<T | null>
@@ -123,12 +129,14 @@ export const useAnchoredPosition = <T extends HTMLElement, F extends HTMLElement
 
   // 测量只在浮层打开且已挂载后进行，ref 对象稳定，回调不随渲染重建
   const update = useCallback(() => {
-    const anchor = getAnchor()
     const floating = floatingRef.current
-    if (!anchor || !floating) {
+    if (!floating) {
       return
     }
-    const rect = anchor.getBoundingClientRect()
+    const rect = getAnchorRect ? getAnchorRect() : getAnchor()?.getBoundingClientRect()
+    if (!rect) {
+      return
+    }
     const spaceAbove = rect.top - offset - VIEWPORT_PADDING
     const spaceBelow = window.innerHeight - rect.bottom - offset - VIEWPORT_PADDING
 
@@ -154,7 +162,7 @@ export const useAnchoredPosition = <T extends HTMLElement, F extends HTMLElement
       right: Math.max(VIEWPORT_PADDING, window.innerWidth - rect.right),
       maxHeight: height,
     })
-  }, [align, alignOffset, applyPosition, floatingRef, getAnchor, maxHeight, minSpace, offset, side])
+  }, [align, alignOffset, applyPosition, floatingRef, getAnchor, getAnchorRect, maxHeight, minSpace, offset, side])
 
   // 打开时与内容变化时同步测量，必须在绘制前完成
   useLayoutEffect(() => {
@@ -175,7 +183,7 @@ export const useAnchoredPosition = <T extends HTMLElement, F extends HTMLElement
     if (!floating) {
       return
     }
-    const anchor = getAnchor()
+    const anchor = getAnchorRect ? null : getAnchor()
     const observer = new ResizeObserver(() => update())
     observer.observe(floating)
     if (anchor) {
@@ -188,7 +196,7 @@ export const useAnchoredPosition = <T extends HTMLElement, F extends HTMLElement
       window.removeEventListener('scroll', update, { capture: true })
       window.removeEventListener('resize', update)
     }
-  }, [floatingRef, getAnchor, open, update])
+  }, [floatingRef, getAnchor, getAnchorRect, open, update])
 
   useEffect(() => {
     if (!open) {

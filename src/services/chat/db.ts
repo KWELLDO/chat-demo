@@ -1,8 +1,9 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
+import type { ExplainTree } from '../explain/tree.js'
 import { toSessionSummary, type Session, type SessionSummary } from './types.js'
 
 /** IndexedDB 存储结构版本；新增或调整存储、索引时递增。 */
-const DB_VERSION = 11
+const DB_VERSION = 12
 
 /** 文件原件按附件的本地 id 存储，所有引用同一 id 的消息共用一份；用于缩略图、打开查看，以及没有 serverId 时补传。 */
 export type StoredFile = {
@@ -29,6 +30,8 @@ interface ChatDB extends DBSchema {
    */
   sessionsStaging: { key: string; value: Session }
   filesStaging: { key: string; value: StoredFile }
+  /** 问底解释树：按消息 id 存储，删除会话时经 sessionId 索引清理 */
+  explanations: { key: string; value: ExplainTree; indexes: { sessionId: string } }
 }
 
 let dbPromise: Promise<IDBPDatabase<ChatDB>> | null = null
@@ -67,6 +70,12 @@ const getDB = () =>
         : db.createObjectStore('sessionSummaries', { keyPath: 'id' })
       if (!summaries.indexNames.contains('fileIds')) {
         summaries.createIndex('fileIds', 'fileIds', { multiEntry: true })
+      }
+      const explanations = db.objectStoreNames.contains('explanations')
+        ? tx.objectStore('explanations')
+        : db.createObjectStore('explanations', { keyPath: 'id' })
+      if (!explanations.indexNames.contains('sessionId')) {
+        explanations.createIndex('sessionId', 'sessionId')
       }
     },
   }).catch((error: unknown) => {
@@ -269,4 +278,43 @@ export const commitStaging = async (): Promise<SessionSummary[]> => {
 export const reportStorageError = (action: string) => (error: unknown) => {
   // eslint-disable-next-line no-console
   console.error(`[storage] ${action} failed`, error)
+}
+
+// ---------- 问底解释树 ----------
+
+export const loadExplainTree = async (messageId: string): Promise<ExplainTree | undefined> =>
+  (await getDB()).get('explanations', messageId)
+
+export const saveExplainTree = async (tree: ExplainTree): Promise<void> => {
+  const tx = (await getDB()).transaction('explanations', 'readwrite')
+  await Promise.all([tx.store.put(tree), tx.done])
+}
+
+/** 删除会话时清理其全部解释树 */
+export const deleteExplanationsBySession = async (sessionId: string): Promise<void> => {
+  const tx = (await getDB()).transaction('explanations', 'readwrite')
+  await Promise.all([
+    (async () => {
+      try {
+        const store = tx.objectStore('explanations')
+        for (
+          let cursor = await store.index('sessionId').openCursor(sessionId);
+          cursor;
+          cursor = await cursor.continue()
+        ) {
+          await cursor.delete()
+        }
+      } catch (error) {
+        abortTransaction(tx)
+        throw error
+      }
+    })(),
+    tx.done,
+  ])
+}
+
+/** 历史导入替换全部本地数据时清空解释树（ZIP 格式不携带解释树） */
+export const clearExplanations = async (): Promise<void> => {
+  const tx = (await getDB()).transaction('explanations', 'readwrite')
+  await Promise.all([tx.store.clear(), tx.done])
 }

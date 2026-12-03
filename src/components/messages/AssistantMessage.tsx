@@ -56,6 +56,16 @@ export const AssistantMessage = memo(function AssistantMessage({
   const copyText = responseText || notice?.text
   const waiting = streaming && view.steps.length === 0 && !view.answer && !message.thinking
   const summaryEntry = `${message.id}-summary`
+  const answerMarkdown = answer ? (
+    <Markdown
+      className="ds-assistant-message-main-content"
+      content={answer.markdown}
+      loading={streaming}
+      cacheKey={message.id}
+      disableLink={false}
+      sources={view.sources}
+    />
+  ) : null
   return (
     <div className={styles.message}>
       {refused ? null : (
@@ -66,15 +76,19 @@ export const AssistantMessage = memo(function AssistantMessage({
           hasResponse={!!responseText}
         />
       )}
-      {answer ? (
-        <Markdown
-          className="ds-assistant-message-main-content"
-          content={answer.markdown}
-          loading={streaming}
-          cacheKey={message.id}
-          disableLink={false}
-          sources={view.sources}
-        />
+      {answerMarkdown ? (
+        // 流式中不标 scope：节流重解析会摧毁选区；落定后整段可划选问底
+        streaming || refused ? (
+          answerMarkdown
+        ) : (
+          <div
+            data-explain-scope=""
+            data-explain-message={message.id}
+            data-explain-session={sessionId}
+          >
+            {answerMarkdown}
+          </div>
+        )
       ) : null}
       {waiting ? (
         <div className={styles.waiting}>
