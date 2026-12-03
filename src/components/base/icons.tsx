@@ -322,6 +322,14 @@ export const IconTrashOutline16 = () => (
   </svg>
 )
 
+export const IconInfoOutline16 = () => (
+  <svg width={16} height={16} viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="8" cy="8" r="6.25" stroke="currentColor" strokeWidth="1.3" />
+    <path d="M8 7.2v3.6" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+    <circle cx="8" cy="5.1" r="0.9" fill="currentColor" />
+  </svg>
+)
+
 export const IconWarningOutline16 = () => (
   <svg width={14} height={14} viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
     <g clipPath="url(#clip0_44547_450044)">

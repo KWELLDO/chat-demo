@@ -13,7 +13,7 @@ import type {
 
 /** 构建期默认 API 地址，默认 https://api.deepseek.com；本地开发支持开发服务器代理 */
 export const DEFAULT_API_ORIGIN = __API_ORIGIN__
-/** 聊天基址：自定义网关优先（Messages 在 /v1/messages），否则官方 /anthropic/v1 */
+/** 聊天基址：自定义服务优先（Messages 在 /v1/messages），否则官方 /anthropic/v1 */
 const anthropicBase = (): string => {
   const custom = useSettings.getState().apiEndpoint
   return custom ? `${custom}/v1` : `${DEFAULT_API_ORIGIN}/anthropic/v1`
@@ -86,7 +86,33 @@ const readErrorResponse = async (
   return new ApiError(kind, message, response.status)
 }
 
+/** 判断 URL 是否指向本地/内网地址（开发代理仅转发这些） */
+export const isLocalUrl = (url: string): boolean => {
+  try {
+    const { hostname } = new URL(url)
+    return (
+      hostname === 'localhost' ||
+      hostname === '127.0.0.1' ||
+      hostname === '::1' ||
+      hostname === '[::1]' ||
+      hostname.startsWith('192.168.') ||
+      hostname.startsWith('10.') ||
+      /^172\.(1[6-9]|2\d|3[01])\./.test(hostname)
+    )
+  } catch {
+    return false
+  }
+}
+
 export const request = async (url: string, init: RequestInit): Promise<Response> => {
+  // 开发模式下，本地/内网地址通过同源代理转发，绕过 CORS 限制（用户无感）
+  if (__DEV__ && isLocalUrl(url)) {
+    const parsed = new URL(url)
+    const headers = new Headers(init.headers)
+    headers.set('X-Proxy-Target', parsed.origin)
+    init = { ...init, headers }
+    url = `/gateway${parsed.pathname}${parsed.search}`
+  }
   let response: Response
   try {
     response = await fetch(url, init)
@@ -119,19 +145,17 @@ export const verifyApiKey = async (apiKey: string, signal?: AbortSignal): Promis
   })
 }
 
-/** 网关模型目录的一项：id 为请求用的模型 id，name 为展示名 */
+/** 模型目录的一项：id 为请求用的模型 id，name 为展示名 */
 export type GatewayModel = { id: string; name: string }
 
 /**
- * 拉取自定义网关的模型目录（GET /v1/models，OpenAI 格式）。
- * 未配置自定义地址时返回空数组；失败由调用方降级为手动输入。
+ * 拉取模型目录（GET /models，OpenAI 格式）：自定义服务用 <地址>/v1/models，
+ * 默认服务用官方 /models。失败由调用方降级为手动输入。
  */
 export const fetchModels = async (apiKey: string, signal?: AbortSignal): Promise<GatewayModel[]> => {
   const custom = useSettings.getState().apiEndpoint
-  if (!custom) {
-    return []
-  }
-  const response = await request(`${custom}/v1/models`, {
+  const base = custom ? `${custom}/v1` : DEFAULT_API_ORIGIN
+  const response = await request(`${base}/models`, {
     method: 'GET',
     headers: { Authorization: `Bearer ${apiKey}` },
     signal,

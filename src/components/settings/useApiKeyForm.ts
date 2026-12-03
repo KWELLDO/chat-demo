@@ -4,7 +4,7 @@ import { classifyApiError } from '../../services/api/errors.js'
 import { setApiKey, useSettings } from '../../services/settings.js'
 import { useTranslate } from '../../i18n/index.js'
 
-/** 输入 API Key：默认服务先用 GET /models 校验；自定义网关直接保存，Key 由网关鉴权 */
+/** 输入 API Key：默认服务先用 GET /models 校验；自定义服务直接保存，Key 由服务方鉴权 */
 export const useApiKeyForm = (onSaved?: () => void) => {
   const t = useTranslate()
   const [value, setValue] = useState('')
@@ -32,7 +32,7 @@ export const useApiKeyForm = (onSaved?: () => void) => {
     if (!apiKey || verifying) {
       return
     }
-    // 自定义网关的 Key 由网关鉴权（如 magpie 的 gateway key），本地不预检，直接保存
+    // 自定义服务的 Key 由服务方鉴权（如 magpie 等网关的 gateway key），本地不预检，直接保存
     if (useSettings.getState().apiEndpoint) {
       setApiKey(apiKey)
       setValue('')
