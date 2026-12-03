@@ -183,6 +183,16 @@ export const en = {
   historyExportDescription:
     'Includes all chat history and locally stored images. Other attachments retain file details only. Your API Key is not included.',
   exportAllDownload: 'Download',
+  exportDialogTitle: 'Export chats',
+  exportSelectionSearch: 'Search message content',
+  exportSelectionSelectAll: 'Select all',
+  exportSelectionClearAll: 'Clear all',
+  exportSelectionCount: '{count} messages selected',
+  exportSelectionDownload: 'Export',
+  exportSelectionExporting: 'Exporting...',
+  exportSelectionEmpty: 'No matching content',
+  exportSelectionFailed: 'Export failed. Please try again.',
+  exportFormatLabel: 'Format',
   deleteAllSessions: 'Delete all chats',
   deleteAllSessionsModalTitle: 'Once deleted, all chats will be cleared and cannot be recovered.',
   deleteAllSessionsModalDescription:
