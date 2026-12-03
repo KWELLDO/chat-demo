@@ -1,5 +1,6 @@
 import { translate, type TranslationMessage } from '../../i18n/index.js'
 import { resizeUploadImage } from '../../utils/resizeUploadImage.js'
+import { useSettings } from '../settings.js'
 import { readMessageEvent } from './parseEvent.js'
 import { readServerSentEvents } from './sse.js'
 import type {
@@ -10,10 +11,28 @@ import type {
   MessageStreamEvent,
 } from './types.js'
 
-/** 构建期 API 地址，默认 https://api.deepseek.com；本地开发支持开发服务器代理 */
-export const API_ORIGIN = __API_ORIGIN__
-/** Anthropic 兼容接口的前缀 */
-const ANTHROPIC_BASE_URL = `${API_ORIGIN}/anthropic/v1`
+/** 构建期默认 API 地址，默认 https://api.deepseek.com；本地开发支持开发服务器代理 */
+export const DEFAULT_API_ORIGIN = __API_ORIGIN__
+/** 聊天基址：自定义服务优先（Messages 在 /v1/messages），否则官方 /anthropic/v1 */
+const anthropicBase = (): string => {
+  const custom = useSettings.getState().apiEndpoint
+  return custom ? `${custom}/v1` : `${DEFAULT_API_ORIGIN}/anthropic/v1`
+}
+/**
+ * Files API 基址：gateway 通道经网关 native 透传（网关用其供应商 Key 签名），
+ * 否则直连官方。file_id 由实际上传的服务端签发，聊天需路由到同一后端才有效。
+ */
+const filesBase = (): string => {
+  const { apiEndpoint, mediaChannel, nativeProvider } = useSettings.getState()
+  return apiEndpoint && mediaChannel === 'gateway'
+    ? `${apiEndpoint}/v1/magpie/native/${nativeProvider}/anthropic/v1`
+    : `${DEFAULT_API_ORIGIN}/anthropic/v1`
+}
+/** 附件与语音使用的 Key：gateway 通道用网关 Key，official 通道用直连 Key（回退聊天 Key） */
+export const mediaApiKey = (): string => {
+  const { apiKey, directApiKey, mediaChannel } = useSettings.getState()
+  return (mediaChannel === 'gateway' ? apiKey : directApiKey ?? apiKey) ?? ''
+}
 /** 引用 Files API 上传的图片、调用 Anthropic 兼容 Files API 时必须携带 */
 const FILES_BETA = 'files-api-2025-04-14'
 
@@ -67,7 +86,33 @@ const readErrorResponse = async (
   return new ApiError(kind, message, response.status)
 }
 
+/** 判断 URL 是否指向本地/内网地址（开发代理仅转发这些） */
+export const isLocalUrl = (url: string): boolean => {
+  try {
+    const { hostname } = new URL(url)
+    return (
+      hostname === 'localhost' ||
+      hostname === '127.0.0.1' ||
+      hostname === '::1' ||
+      hostname === '[::1]' ||
+      hostname.startsWith('192.168.') ||
+      hostname.startsWith('10.') ||
+      /^172\.(1[6-9]|2\d|3[01])\./.test(hostname)
+    )
+  } catch {
+    return false
+  }
+}
+
 export const request = async (url: string, init: RequestInit): Promise<Response> => {
+  // 开发模式下，本地/内网地址通过同源代理转发，绕过 CORS 限制（用户无感）
+  if (__DEV__ && isLocalUrl(url)) {
+    const parsed = new URL(url)
+    const headers = new Headers(init.headers)
+    headers.set('X-Proxy-Target', parsed.origin)
+    init = { ...init, headers }
+    url = `/gateway${parsed.pathname}${parsed.search}`
+  }
   let response: Response
   try {
     response = await fetch(url, init)
@@ -90,12 +135,41 @@ const anthropicHeaders = (apiKey: string, beta: boolean): Record<string, string>
   ...(beta ? { 'anthropic-beta': FILES_BETA } : {}),
 })
 
-/** 用 GET /models 校验 API Key（不产生费用） */
+/** 用 GET /models（自定义地址为 /v1/models）校验 API Key（不产生费用） */
 export const verifyApiKey = async (apiKey: string, signal?: AbortSignal): Promise<void> => {
-  await request(`${API_ORIGIN}/models`, {
+  const custom = useSettings.getState().apiEndpoint
+  await request(`${custom ? `${custom}/v1` : DEFAULT_API_ORIGIN}/models`, {
     method: 'GET',
     headers: { Authorization: `Bearer ${apiKey}` },
     signal,
+  })
+}
+
+/** 模型目录的一项：id 为请求用的模型 id，name 为展示名 */
+export type GatewayModel = { id: string; name: string }
+
+/**
+ * 拉取模型目录（GET /models，OpenAI 格式）：自定义服务用 <地址>/v1/models，
+ * 默认服务用官方 /models。失败由调用方降级为手动输入。
+ */
+export const fetchModels = async (apiKey: string, signal?: AbortSignal): Promise<GatewayModel[]> => {
+  const custom = useSettings.getState().apiEndpoint
+  const base = custom ? `${custom}/v1` : DEFAULT_API_ORIGIN
+  const response = await request(`${base}/models`, {
+    method: 'GET',
+    headers: { Authorization: `Bearer ${apiKey}` },
+    signal,
+  })
+  const body: unknown = await response.json()
+  if (typeof body !== 'object' || body === null || !('data' in body) || !Array.isArray(body.data)) {
+    return []
+  }
+  return body.data.flatMap((item): GatewayModel[] => {
+    if (typeof item !== 'object' || item === null || !('id' in item) || typeof item.id !== 'string' || !item.id) {
+      return []
+    }
+    const name = 'display_name' in item && typeof item.display_name === 'string' ? item.display_name : ''
+    return [{ id: item.id, name: name || item.id }]
   })
 }
 
@@ -114,7 +188,7 @@ export const uploadFile = async (
     form.append('purpose', purpose)
   }
   form.append('file', purpose === null ? await resizeUploadImage(file, signal) : file)
-  const response = await request(`${ANTHROPIC_BASE_URL}/files`, {
+  const response = await request(`${filesBase()}/files`, {
     method: 'POST',
     headers: anthropicHeaders(apiKey, true),
     body: form,
@@ -125,7 +199,7 @@ export const uploadFile = async (
 
 /** DELETE /anthropic/v1/files/{file_id} */
 export const deleteFile = async (apiKey: string, fileId: string): Promise<void> => {
-  await request(`${ANTHROPIC_BASE_URL}/files/${encodeURIComponent(fileId)}`, {
+  await request(`${filesBase()}/files/${encodeURIComponent(fileId)}`, {
     method: 'DELETE',
     headers: anthropicHeaders(apiKey, true),
   })
@@ -147,14 +221,14 @@ export async function* streamMessage(
   body: CreateMessageRequest,
   signal: AbortSignal
 ): AsyncGenerator<MessageStreamEvent> {
-  const response = await request(`${ANTHROPIC_BASE_URL}/messages`, {
+  const response = await request(`${anthropicBase()}/messages`, {
     method: 'POST',
     headers: {
       ...anthropicHeaders(apiKey, hasFile(body)),
       'Content-Type': 'application/json',
       Accept: 'text/event-stream',
     },
-    body: JSON.stringify({ ...body, stream: true }),
+    body: JSON.stringify({ ...body, stream: true, max_tokens: 8192 }),
     signal,
   })
   const contentType = response.headers.get('Content-Type') ?? ''

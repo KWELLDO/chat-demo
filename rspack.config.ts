@@ -16,6 +16,27 @@ const cssLoader = {
   options: { targets },
 }
 
+/** 代理仅允许转发到本地/内网地址，防止 dev server 成为开放代理 */
+const isPrivateTarget = (value: string): boolean => {
+  try {
+    const { protocol, hostname } = new URL(value)
+    if (protocol !== 'http:' && protocol !== 'https:') {
+      return false
+    }
+    return (
+      hostname === 'localhost' ||
+      hostname === '127.0.0.1' ||
+      hostname === '::1' ||
+      hostname === '[::1]' ||
+      hostname.startsWith('192.168.') ||
+      hostname.startsWith('10.') ||
+      /^172\.(1[6-9]|2\d|3[01])\./.test(hostname)
+    )
+  } catch {
+    return false
+  }
+}
+
 type ConfigOptions = {
   /** 公开 API 的地址，注入为 __API_ORIGIN__ */
   apiOrigin?: string
@@ -80,13 +101,36 @@ export const createConfig = ({
       scriptLoading: 'defer',
       meta: { 'application-version': version },
     }),
-    new rspack.DefinePlugin({ __API_ORIGIN__: JSON.stringify(apiOrigin) }),
+    new rspack.DefinePlugin({
+      __API_ORIGIN__: JSON.stringify(apiOrigin),
+      __DEV__: JSON.stringify(dev),
+    }),
     new rspack.CopyRspackPlugin({
       patterns: [{ from: path.resolve(root, 'LICENSE'), to: 'LICENSE', toType: 'file' }],
     }),
   ],
   performance: { hints: false },
-  devServer: { port: 8090, ...devServer },
+  devServer: {
+    port: 8090,
+    // 本地服务代理：浏览器跨域请求会被 CORS 拦截（magpie 等本地服务不处理 OPTIONS 预检），
+    // 通过同源代理绕过。app 在开发模式下自动将本地地址的请求改走 /gateway，用户无需感知。
+    // router 从 X-Proxy-Target 头动态读取目标，仅允许本地/内网地址。
+    proxy: [
+      {
+        context: ['/gateway'],
+        router: (req: { headers: Record<string, string | string[] | undefined> }) => {
+          const target = req.headers['x-proxy-target']
+          if (typeof target === 'string' && isPrivateTarget(target)) {
+            return target
+          }
+          return process.env.API_PROXY_TARGET ?? 'http://127.0.0.1:3425'
+        },
+        pathRewrite: { '^/gateway': '' },
+        changeOrigin: true,
+      },
+    ],
+    ...devServer,
+  },
 })
 
 // eslint-disable-next-line import/no-default-export
