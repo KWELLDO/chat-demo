@@ -57,7 +57,7 @@ jobs:
         run: bash android/build.sh
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: chat-demo-apk
           path: android/build/chat-demo.apk
