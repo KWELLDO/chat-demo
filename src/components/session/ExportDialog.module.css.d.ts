@@ -16,6 +16,9 @@ declare const styles: {
   readonly "item": string;
   readonly "itemActive": string;
   readonly "itemContent": string;
+  readonly "roleTag": string;
+  readonly "roleUser": string;
+  readonly "roleAsst": string;
   readonly "itemTitle": string;
   readonly "itemReply": string;
   readonly "itemDate": string;

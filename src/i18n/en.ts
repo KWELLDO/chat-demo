@@ -130,7 +130,7 @@ export const en = {
   exportSelectionSearch: 'Search message content',
   exportSelectionSelectAll: 'Select all',
   exportSelectionClearAll: 'Clear all',
-  exportSelectionCount: '{count} rounds selected',
+  exportSelectionCount: '{count} messages selected',
   exportSelectionDownload: 'Export',
   exportSelectionExporting: 'Exporting...',
   exportSelectionEmpty: 'No matching content',

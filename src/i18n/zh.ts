@@ -123,7 +123,7 @@ export const zh = {
   exportSelectionSearch: '搜索对话内容',
   exportSelectionSelectAll: '全选',
   exportSelectionClearAll: '取消全选',
-  exportSelectionCount: '已选 {count} 轮',
+  exportSelectionCount: '已选 {count} 条',
   exportSelectionDownload: '导出',
   exportSelectionExporting: '导出中...',
   exportSelectionEmpty: '没有匹配的内容',

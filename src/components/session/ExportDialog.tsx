@@ -5,7 +5,7 @@ import { useTranslate } from '../../i18n/index.js'
 import { getVisibleMessages } from '../../services/chat/branches.js'
 import { renderHtml, renderJson, renderMarkdown } from '../../services/chat/exportFormats.js'
 import { useChatStore } from '../../services/chat/store.js'
-import type { AssistantMessage, Session, UserMessage } from '../../services/chat/types.js'
+import type { AssistantMessage, Message, Session, UserMessage } from '../../services/chat/types.js'
 import { formatDate } from '../../utils/format.js'
 import { Button } from '../base/Button.js'
 import { IconButton } from '../base/IconButton.js'
@@ -13,46 +13,28 @@ import { Modal } from '../base/Modal.js'
 import { showToast } from '../base/toastState.js'
 import styles from './ExportDialog.module.css'
 
-type Round = { user: UserMessage; assistant?: AssistantMessage }
-
-/** 将可见消息配对为轮次（用户问 + 助手答） */
-const toRounds = (session: Session): Round[] => {
-  const messages = getVisibleMessages(session)
-  const rounds: Round[] = []
-  for (const msg of messages) {
-    if (msg.role === 'user') {
-      rounds.push({ user: msg as UserMessage })
-    } else if (rounds.length > 0 && !rounds[rounds.length - 1].assistant) {
-      rounds[rounds.length - 1].assistant = msg as AssistantMessage
+const messagePreview = (msg: Message): string => {
+  if (msg.role === 'user') {
+    const user = msg as UserMessage
+    const text = user.content.trim()
+    if (text) {
+      return text.length > 50 ? `${text.slice(0, 50)}…` : text
     }
+    if (user.files.length > 0) {
+      return `[附件: ${user.files.map((f) => f.name).join(', ')}]`
+    }
+    return '(空)'
   }
-  return rounds
-}
-
-const roundPreview = (round: Round): string => {
-  const text = round.user.content.trim()
-  if (text) {
-    return text.length > 60 ? `${text.slice(0, 60)}…` : text
-  }
-  if (round.user.files.length > 0) {
-    return `[附件: ${round.user.files.map((f) => f.name).join(', ')}]`
-  }
-  return '(空)'
-}
-
-const assistantPreview = (round: Round): string => {
-  if (!round.assistant) {
-    return ''
-  }
-  const text = round.assistant.blocks
+  const assistant = msg as AssistantMessage
+  const text = assistant.blocks
     .filter((b): b is Extract<typeof b, { type: 'text' }> => b.type === 'text' && !b.isTemplate)
     .map((b) => b.text)
     .join(' ')
     .trim()
   if (!text) {
-    return ''
+    return assistant.status === 'error' ? '(错误)' : '(无内容)'
   }
-  return text.length > 60 ? `${text.slice(0, 60)}…` : text
+  return text.length > 50 ? `${text.slice(0, 50)}…` : text
 }
 
 /** 主界面右上角的导出入口：导出当前会话的对话内容 */
@@ -81,7 +63,7 @@ export const ExportButton = ({ className }: { className?: string }) => {
   )
 }
 
-/** 导出当前会话：按轮次选择，可筛选，支持 MD / JSON / HTML */
+/** 导出当前会话：按单条消息选择，可筛选，支持 MD / JSON / HTML */
 const ExportDialog = ({ onClose }: { onClose: () => void }) => {
   const t = useTranslate()
   const session = useChatStore((state) =>
@@ -90,9 +72,12 @@ const ExportDialog = ({ onClose }: { onClose: () => void }) => {
   const sessionTitle = useChatStore((state) =>
     state.sessions.find((s) => s.id === state.activeId)?.title ?? ''
   )
-  const rounds = useMemo(() => (session ? toRounds(session) : []), [session])
+  const messages = useMemo(
+    () => (session ? getVisibleMessages(session) : []),
+    [session]
+  )
   const [selected, setSelected] = useState<ReadonlySet<number>>(
-    () => new Set(rounds.map((_, i) => i))
+    () => new Set(messages.map((_, i) => i))
   )
   const [query, setQuery] = useState('')
   const [format, setFormat] = useState<'md' | 'json' | 'html'>('md')
@@ -101,25 +86,14 @@ const ExportDialog = ({ onClose }: { onClose: () => void }) => {
 
   const filtered = useMemo(() => {
     const keyword = query.trim().toLowerCase()
+    const items = messages.map((msg, index) => ({ msg, index }))
     if (!keyword) {
-      return rounds.map((round, index) => ({ round, index }))
+      return items
     }
-    return rounds
-      .map((round, index) => ({ round, index }))
-      .filter(({ round }) => {
-        const userText = round.user.content.toLowerCase()
-        const asstText = round.assistant
-          ? round.assistant.blocks
-              .filter((b) => b.type === 'text')
-              .map((b) => (b as { text: string }).text)
-              .join(' ')
-              .toLowerCase()
-          : ''
-        return userText.includes(keyword) || asstText.includes(keyword)
-      })
-  }, [rounds, query])
+    return items.filter(({ msg }) => messagePreview(msg).toLowerCase().includes(keyword))
+  }, [messages, query])
 
-  const allSelected = rounds.length > 0 && selected.size === rounds.length
+  const allSelected = messages.length > 0 && selected.size === messages.length
 
   const toggle = (index: number) => {
     setSelected((previous) => {
@@ -140,16 +114,13 @@ const ExportDialog = ({ onClose }: { onClose: () => void }) => {
     setBusy(true)
     setFailed(false)
     try {
-      // 构造仅含选中轮次的线性会话
-      const messages = rounds
-        .filter((_, i) => selected.has(i))
-        .flatMap((r) => (r.assistant ? [r.user, r.assistant] : [r.user]))
+      const chosen = messages.filter((_, i) => selected.has(i))
       const partial: Session = {
         id: session.id,
         title: sessionTitle || session.title,
         createdAt: session.createdAt,
         updatedAt: session.updatedAt,
-        messages,
+        messages: chosen,
       }
       const render = format === 'md' ? renderMarkdown : format === 'json' ? renderJson : renderHtml
       const content = render([partial])
@@ -215,7 +186,7 @@ const ExportDialog = ({ onClose }: { onClose: () => void }) => {
           type="button"
           className={styles.selectAll}
           onClick={() =>
-            setSelected(allSelected ? new Set() : new Set(rounds.map((_, i) => i)))
+            setSelected(allSelected ? new Set() : new Set(messages.map((_, i) => i)))
           }
         >
           {t(allSelected ? 'exportSelectionClearAll' : 'exportSelectionSelectAll')}
@@ -243,20 +214,18 @@ const ExportDialog = ({ onClose }: { onClose: () => void }) => {
         {filtered.length === 0 ? (
           <div className={styles.empty}>{t('exportSelectionEmpty')}</div>
         ) : (
-          filtered.map(({ round, index }) => (
-            <label key={round.user.id} className={styles.item}>
+          filtered.map(({ msg, index }) => (
+            <label key={msg.id} className={styles.item}>
               <input
                 type="checkbox"
                 checked={selected.has(index)}
                 onChange={() => toggle(index)}
               />
-              <span className={styles.itemContent}>
-                <span className={styles.itemTitle}>{roundPreview(round)}</span>
-                {assistantPreview(round) ? (
-                  <span className={styles.itemReply}>{assistantPreview(round)}</span>
-                ) : null}
+              <span className={clsx(styles.roleTag, msg.role === 'user' ? styles.roleUser : styles.roleAsst)}>
+                {msg.role === 'user' ? 'user' : 'asst'}
               </span>
-              <span className={styles.itemDate}>{formatDate(round.user.createdAt)}</span>
+              <span className={styles.itemTitle}>{messagePreview(msg)}</span>
+              <span className={styles.itemDate}>{formatDate(msg.createdAt)}</span>
             </label>
           ))
         )}
