@@ -4,6 +4,11 @@ declare const styles: {
   readonly "toolbar": string;
   readonly "search": string;
   readonly "selectAll": string;
+  readonly "formatRow": string;
+  readonly "formatLabel": string;
+  readonly "formatSeg": string;
+  readonly "formatBtn": string;
+  readonly "formatBtnActive": string;
   readonly "error": string;
   readonly "list": string;
   readonly "empty": string;

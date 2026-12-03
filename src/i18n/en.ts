@@ -131,10 +131,11 @@ export const en = {
   exportSelectionSelectAll: 'Select all',
   exportSelectionClearAll: 'Clear all',
   exportSelectionCount: '{count} chats selected',
-  exportSelectionDownload: 'Export ZIP',
+  exportSelectionDownload: 'Export',
   exportSelectionExporting: 'Exporting...',
   exportSelectionEmpty: 'No matching chats',
   exportSelectionFailed: 'Export failed. Please try again.',
+  exportFormatLabel: 'Format',
   deleteAllSessions: 'Delete all chats',
   deleteAllSessionsModalTitle: 'Once deleted, all chats will be cleared and cannot be recovered.',
   deleteAllSessionsModalDescription:

@@ -2,7 +2,8 @@ import clsx from 'clsx'
 import { useMemo, useState } from 'react'
 import { IconDownloadOutline16 } from '../base/icons.js'
 import { useTranslate } from '../../i18n/index.js'
-import { exportSessions } from '../../services/chat/backup.js'
+import { exportSessions, exportSessionsAs } from '../../services/chat/backup.js'
+import type { ExportFormat } from '../../services/chat/exportFormats.js'
 import { useChatStore } from '../../services/chat/store.js'
 import { groupSessions } from '../../services/chat/sessionGroups.js'
 import { formatDate } from '../../utils/format.js'
@@ -45,6 +46,7 @@ const ExportDialog = ({ onClose }: { onClose: () => void }) => {
     () => new Set(sessions.map((session) => session.id))
   )
   const [query, setQuery] = useState('')
+  const [format, setFormat] = useState<ExportFormat>('zip')
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
 
@@ -81,7 +83,10 @@ const ExportDialog = ({ onClose }: { onClose: () => void }) => {
     setBusy(true)
     setFailed(false)
     try {
-      const { name, blob } = await exportSessions([...selected])
+      const ids = [...selected]
+      const { name, blob } = format === 'zip'
+        ? await exportSessions(ids)
+        : await exportSessionsAs(format, ids)
       const url = URL.createObjectURL(blob)
       const link = document.createElement('a')
       link.href = url
@@ -146,6 +151,23 @@ const ExportDialog = ({ onClose }: { onClose: () => void }) => {
         >
           {t(allSelected ? 'exportSelectionClearAll' : 'exportSelectionSelectAll')}
         </button>
+      </div>
+      <div className={styles.formatRow}>
+        <span className={styles.formatLabel}>{t('exportFormatLabel')}</span>
+        <div className={styles.formatSeg} role="radiogroup" aria-label={t('exportFormatLabel')}>
+          {(['zip', 'md', 'json', 'html'] as const).map((f) => (
+            <button
+              key={f}
+              type="button"
+              role="radio"
+              aria-checked={format === f}
+              className={clsx(styles.formatBtn, format === f && styles.formatBtnActive)}
+              onClick={() => setFormat(f)}
+            >
+              {f === 'zip' ? 'ZIP' : f === 'md' ? 'MD' : f.toUpperCase()}
+            </button>
+          ))}
+        </div>
       </div>
       {failed ? <div className={styles.error}>{t('exportSelectionFailed')}</div> : null}
       <div className={styles.list} role="group" aria-label={t('exportDialogTitle')}>
