@@ -1,15 +1,29 @@
 import { create } from 'zustand'
 import type { TtsVoice } from './api/speech.js'
 import { normalizeLocation, type UserLocation } from './location.js'
+import { isWebUrl } from '../utils/url.js'
 
 export type Locale = 'zh-CN' | 'en-US'
 
 /** 主题偏好；默认跟随系统 */
 export type ThemePreference = 'light' | 'dark' | 'system'
 
-/** 本机设置，存 localStorage：API Key、语言、主题、位置、朗读音色、深度思考与智能搜索开关、侧边栏收起状态 */
+/** 附件与语音通道：official 直连官方（需官方 Key）；gateway 经网关 native 透传（仅网关 Key） */
+export type MediaChannel = 'official' | 'gateway'
+
+/** 本机设置，存 localStorage：API Key、自定义 API 地址与模型、附件/语音直连 Key、语言、主题、位置、朗读音色、深度思考与智能搜索开关、侧边栏收起状态 */
 type Settings = {
   apiKey: string | null
+  /** 自定义 Anthropic 兼容 API 地址（如本地网关）；null 用构建期默认地址 */
+  apiEndpoint: string | null
+  /** 自定义模型 id；null 用默认模型 deepseek-flash */
+  model: string | null
+  /** 附件与语音直连官方服务的 Key；official 通道用，null 回退用 apiKey */
+  directApiKey: string | null
+  /** 附件与语音通道；默认直连官方 */
+  mediaChannel: MediaChannel
+  /** gateway 通道下 magpie 的供应商 id（native 路径用），默认 deepseek */
+  nativeProvider: string
   locale: Locale
   themePreference: ThemePreference
   location: UserLocation | null
@@ -21,6 +35,11 @@ type Settings = {
 
 const KEYS = {
   apiKey: 'chat-demo:api-key',
+  apiEndpoint: 'chat-demo:api-endpoint',
+  model: 'chat-demo:model',
+  directApiKey: 'chat-demo:direct-api-key',
+  mediaChannel: 'chat-demo:media-channel',
+  nativeProvider: 'chat-demo:native-provider',
   locale: 'chat-demo:locale',
   location: 'chat-demo:location',
   themePreference: 'chat-demo:theme-preference',
@@ -87,8 +106,19 @@ const initialThemePreference = (): ThemePreference => {
 /** 未保存过时使用服务端默认音色 stella（海星） */
 const initialTtsVoice = (): TtsVoice => (read(KEYS.ttsVoice) === 'tide' ? 'tide' : 'stella')
 
+/** 自定义 API 地址：只接受 http(s)，去掉末尾斜杠；非法或空返回 null */
+export const normalizeApiEndpoint = (value: string): string | null => {
+  const trimmed = value.trim().replace(/\/+$/, '')
+  return trimmed && isWebUrl(trimmed) ? trimmed : null
+}
+
 export const useSettings = create<Settings>(() => ({
   apiKey: read(KEYS.apiKey),
+  apiEndpoint: normalizeApiEndpoint(read(KEYS.apiEndpoint) ?? ''),
+  model: read(KEYS.model)?.trim() || null,
+  directApiKey: read(KEYS.directApiKey),
+  mediaChannel: read(KEYS.mediaChannel) === 'gateway' ? 'gateway' : 'official',
+  nativeProvider: read(KEYS.nativeProvider)?.trim() || 'deepseek',
   locale: initialLocale(),
   location: initialLocation(),
   themePreference: initialThemePreference(),
@@ -122,6 +152,34 @@ export const setTtsVoice = (ttsVoice: TtsVoice) => {
 export const setApiKey = (apiKey: string | null) => {
   write(KEYS.apiKey, apiKey)
   useSettings.setState({ apiKey })
+}
+
+export const setApiEndpoint = (value: string | null) => {
+  const apiEndpoint = value === null ? null : normalizeApiEndpoint(value)
+  write(KEYS.apiEndpoint, apiEndpoint)
+  useSettings.setState({ apiEndpoint })
+}
+
+export const setModel = (value: string | null) => {
+  const model = value?.trim() || null
+  write(KEYS.model, model)
+  useSettings.setState({ model })
+}
+
+export const setDirectApiKey = (directApiKey: string | null) => {
+  write(KEYS.directApiKey, directApiKey)
+  useSettings.setState({ directApiKey })
+}
+
+export const setMediaChannel = (mediaChannel: MediaChannel) => {
+  write(KEYS.mediaChannel, mediaChannel)
+  useSettings.setState({ mediaChannel })
+}
+
+export const setNativeProvider = (value: string) => {
+  const nativeProvider = value.trim() || 'deepseek'
+  write(KEYS.nativeProvider, nativeProvider)
+  useSettings.setState({ nativeProvider })
 }
 
 export const setThinking = (thinking: boolean) => {
