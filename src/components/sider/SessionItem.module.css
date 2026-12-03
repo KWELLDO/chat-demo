@@ -71,6 +71,9 @@
     padding: 11px 6px 11px 12px;
     border-radius: 16px;
     font-size: 16px;
+    /* 屏幕外的会话项跳过布局/绘制：预挂载 300 条会话时不再一次性排版整棵列表 */
+    content-visibility: auto;
+    contain-intrinsic-size: auto 44px;
   }
 
   .title {

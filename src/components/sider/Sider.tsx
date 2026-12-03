@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { useTranslate } from '../../i18n/index.js'
 import { IconPanelLeftOutline16, IconSettingsOutline16, NewChatIcon } from '../base/icons.js'
 import { setSiderCollapsed } from '../../services/settings.js'
@@ -11,7 +11,7 @@ import { IconButton } from '../base/IconButton.js'
 import { Modal } from '../base/Modal.js'
 import { showToast } from '../base/toastState.js'
 import { openSettings } from '../settings/settingsDialogState.js'
-import { closeMobileSider, useMobileSider } from './mobileSiderState.js'
+import { closeMobileSider, syncDrawerAfterMount, useMobileSider } from './mobileSiderState.js'
 import { SessionItem } from './SessionItem.js'
 import styles from './Sider.module.css'
 
@@ -143,13 +143,46 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
 /** 移动端抽屉：浮在页面上方，点空白区域关闭。 */
 export const MobileSider = () => {
   const open = useMobileSider((state) => state.open)
-  if (!open) {
+  const mounted = useMobileSider((state) => state.mounted)
+  // 手势可能先把抽屉挂到屏幕外再逐帧写 transform；挂载后在这里补上当前帧，
+  // 菜单按钮打开时则播放 220ms 入场过渡。
+  //
+  // 关闭态不再切 inert：inert 会让浏览器在整棵抽屉子树上重算 pointer-events
+  // （369px 手机上 300 个会话约 2700 个节点，实测一次 47~106ms），收敛结束时
+  // 正好卡住动画。改用 aria-hidden + 捕获阶段的点击/焦点守卫。
+  useLayoutEffect(() => {
+    syncDrawerAfterMount(open, mounted)
+  }, [open, mounted])
+  if (!mounted) {
     return null
   }
+  const closed = () => !useMobileSider.getState().open
   return (
     <>
-      <div className={styles.drawerMask} onClick={closeMobileSider} />
-      <div className={styles.drawer}>
+      <div
+        className={styles.drawerMask}
+        data-drawer-mask=""
+        aria-hidden
+        onClick={closeMobileSider}
+      />
+      <div
+        className={styles.drawer}
+        data-mobile-drawer=""
+        aria-hidden={!open}
+        onClickCapture={(event) => {
+          // 收起动画期间抽屉仍在屏幕上，吞掉误触
+          if (closed()) {
+            event.preventDefault()
+            event.stopPropagation()
+          }
+        }}
+        onFocusCapture={(event) => {
+          // 关闭态（含收起动画）屏幕外的会话列表不参与键盘焦点
+          if (closed()) {
+            ;(event.target as HTMLElement).blur()
+          }
+        }}
+      >
         <Sider mobile />
       </div>
     </>

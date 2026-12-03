@@ -60,6 +60,7 @@ export const MessageList = ({
     setPreviousVersions(versions)
   }
   const lastMessageId = messages.at(-1)?.id
+  const wasStreamingRef = useRef(streaming)
   const scrollToBottom = useCallback(() => {
     const el = scrollRef.current
     if (el && stickyRef.current) {
@@ -67,6 +68,41 @@ export const MessageList = ({
       scrollTopRef.current = el.scrollTop
     }
   }, [])
+
+  // 回答结束后停在回答开头（原生行为），不继续停在底部；
+  // 用户已向上翻阅时保持当前位置，内容不足以滚动时也不动。
+  useLayoutEffect(() => {
+    const wasStreaming = wasStreamingRef.current
+    wasStreamingRef.current = streaming
+    if (!wasStreaming || streaming || !stickyRef.current) {
+      return
+    }
+    const scroll = scrollRef.current
+    if (!scroll) {
+      return
+    }
+    if (scroll.scrollHeight - scroll.clientHeight <= 2) {
+      stickyRef.current = true
+      return
+    }
+    const root = lastMessageId
+      ? scroll.querySelector<HTMLElement>(
+          `[data-assistant-message="${CSS.escape(lastMessageId)}"]`
+        )
+      : null
+    const anchor = root?.querySelector<HTMLElement>('[data-answer-start]') ?? root
+    if (!anchor) {
+      return
+    }
+    const anchorTop =
+      anchor.getBoundingClientRect().top -
+      scroll.getBoundingClientRect().top +
+      scroll.scrollTop
+    const max = scroll.scrollHeight - scroll.clientHeight
+    scroll.scrollTop = Math.max(0, Math.min(anchorTop - 12, max))
+    scrollTopRef.current = scroll.scrollTop
+    stickyRef.current = false
+  }, [streaming, lastMessageId])
 
   // 内容、键盘和输入框高度变化时，继续遵循当前跟随状态。
   useLayoutEffect(() => {

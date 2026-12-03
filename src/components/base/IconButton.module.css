@@ -16,6 +16,12 @@
     background-color: var(--dsw-alias-interactive-bg-hover);
   }
 
+  /* 切换类按钮（aria-pressed）的常驻激活态 */
+  &[aria-pressed='true'] {
+    background-color: var(--dsw-alias-interactive-bg-hover);
+    color: var(--dsw-alias-label-primary);
+  }
+
   @media (hover: hover) {
     &:hover:not(:disabled) {
       background-color: var(--dsw-alias-interactive-bg-hover);

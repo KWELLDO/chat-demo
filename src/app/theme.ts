@@ -22,6 +22,9 @@ export const useTheme = (): Theme => {
   return resolveTheme(preference, osTheme)
 }
 
+/** Android 外壳：同步状态栏/导航栏图标明暗与应用底色，避免白色闪烁 */
+type NativeShell = { setDark?: (dark: boolean) => void }
+
 const syncPageBackground = () => {
   const backgroundColor = getComputedStyle(document.body).backgroundColor
   document.documentElement.style.backgroundColor = backgroundColor
@@ -41,6 +44,9 @@ const applyTheme = (theme: Theme) => {
     body.removeAttribute('data-ds-dark-theme')
   }
   document.documentElement.style.colorScheme = theme
+  ;(window as Window & { ChatDemoNative?: NativeShell }).ChatDemoNative?.setDark?.(
+    theme === 'dark'
+  )
   // 首次背景色同步在样式表加载完成后执行，适配 WebKit 的 defer 脚本执行顺序。
   if (document.readyState === 'complete') {
     syncPageBackground()

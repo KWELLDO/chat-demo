@@ -7,9 +7,11 @@ import { rspack, type Configuration } from '@rspack/core'
 const dev = process.env.NODE_ENV !== 'production'
 const targets = ['chrome >= 105', 'edge >= 105', 'safari >= 16', 'firefox >= 110']
 const root = path.dirname(fileURLToPath(import.meta.url))
-const { version } = JSON.parse(
+const pkg = JSON.parse(
   readFileSync(new URL('./package.json', import.meta.url), 'utf8')
-) as { version: string }
+) as { version: string; androidVersionCode: number }
+const version = pkg.version
+const androidVersionCode = pkg.androidVersionCode
 
 const cssLoader = {
   loader: 'builtin:lightningcss-loader',
@@ -99,14 +101,18 @@ export const createConfig = ({
     new rspack.HtmlRspackPlugin({
       template: './src/index.html',
       scriptLoading: 'defer',
-      meta: { 'application-version': version },
+      meta: {
+        'application-version': version,
+        // 与 AndroidManifest.xml 的 versionCode 保持一致，设置里用于识别安装包
+        'application-build': String(androidVersionCode),
+      },
     }),
     new rspack.DefinePlugin({
       __API_ORIGIN__: JSON.stringify(apiOrigin),
       __DEV__: JSON.stringify(dev),
     }),
     new rspack.CopyRspackPlugin({
-      patterns: [{ from: path.resolve(root, 'LICENSE'), to: 'LICENSE', toType: 'file' }],
+      patterns: [{ from: path.resolve(root, 'LICENSE'), to: 'LICENSE', toType: 'file', noErrorOnMissing: true }],
     }),
   ],
   performance: { hints: false },

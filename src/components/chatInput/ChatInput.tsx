@@ -22,6 +22,7 @@ import {
   useDrafts,
 } from '../../services/chat/drafts.js'
 import { stopReadAloud } from '../../services/speech/readAloud.js'
+import { stopAutoRead } from '../../services/speech/autoRead.js'
 import { IconButton } from '../base/IconButton.js'
 import { Tooltip } from '../base/Tooltip.js'
 import { ensureApiKey } from '../settings/settingsDialogState.js'
@@ -146,6 +147,7 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
       return
     }
     stopReadAloud()
+    stopAutoRead()
     if (isMobile) {
       textareaRef.current?.blur()
     } else {
@@ -269,6 +271,7 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
               aria-label={t('chatInputStopButtonTooltip')}
               onClick={() => {
                 stopReadAloud()
+                stopAutoRead()
                 stopReply(sessionId)
               }}
             >

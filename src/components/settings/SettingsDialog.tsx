@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   IconDarkOutline16,
   IconDataOutline16,
@@ -17,6 +17,7 @@ import {
   exportHistory,
   importHistory,
 } from '../../services/chat/backup.js'
+import { APP_VERSION_LABEL } from '../../app/version.js'
 import { useChatStore } from '../../services/chat/store.js'
 import { regionCodes, getRegionName, provinces } from '../../services/location.js'
 import {
@@ -36,6 +37,7 @@ import { showToast } from '../base/toastState.js'
 import { useApiKeyEditor } from './ApiKeyField.js'
 import { ModelSettings } from './ModelSettings.js'
 import { SettingCell, type Status } from './SettingCell.js'
+import { resetApiKeyForm } from './useApiKeyForm.js'
 import { closeSettings, useSettingsDialog, type SettingsSection } from './settingsDialogState.js'
 import styles from './Settings.module.css'
 
@@ -69,6 +71,8 @@ const SettingsContent = ({
   const [section, setSection] = useState(() => useSettingsDialog.getState().section)
   // 切换分组不丢失正在输入的 API Key
   const apiKeyEditor = useApiKeyEditor()
+  // 每次打开都是干净的输入状态（未保存的内容不跨弹窗保留）
+  useEffect(resetApiKeyForm, [])
   const historyDelete = useHistoryDelete()
   const replacingHistory = useChatStore((state) => state.importingHistory)
   const historyBusy = historyImport.busy || historyDelete.busy || replacingHistory
@@ -108,6 +112,7 @@ const SettingsContent = ({
               <LocaleSetting />
               <TtsVoiceSetting />
               <LocationSetting />
+              <VersionLabel />
             </>
           ) : section === 'model' ? (
             <ModelSettings editor={apiKeyEditor} />
@@ -212,6 +217,14 @@ const useHistoryDelete = () => {
     },
     confirm,
   }
+}
+
+/** 安装包识别：显示构建时写入的版本号与 Android versionCode */
+const VersionLabel = () => {
+  const t = useTranslate()
+  return (
+    <div className={styles.version}>{t('settingsVersionLabel', { version: APP_VERSION_LABEL })}</div>
+  )
 }
 
 const LocationSetting = () => {

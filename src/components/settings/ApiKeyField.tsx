@@ -1,19 +1,21 @@
-import { useState } from 'react'
 import { IconEditOutline16 } from '../base/icons.js'
 import { useSettings } from '../../services/settings.js'
 import { useIsMobile } from '../../app/viewport.js'
 import { IconButton } from '../base/IconButton.js'
-import { useApiKeyForm } from './useApiKeyForm.js'
+import {
+  setApiKeyEditing,
+  useApiKeyEditing,
+  useApiKeyForm,
+} from './useApiKeyForm.js'
 import { useTranslate, type TranslationKey } from '../../i18n/index.js'
 import { InfoTip } from './SettingCell.js'
 import styles from './Settings.module.css'
 
-/** API Key 的编辑状态：输入框与移动端底部的「确定」按钮共用 */
+/** API Key 的展示状态；输入内容由 `useApiKeyForm` 的 store 单独维护 */
 export const useApiKeyEditor = () => {
   const apiKey = useSettings((state) => state.apiKey)
-  const [editing, setEditing] = useState(false)
-  const form = useApiKeyForm(() => setEditing(false))
-  return { apiKey, editing, setEditing, form, showInput: !apiKey || editing }
+  const editing = useApiKeyEditing()
+  return { apiKey, editing, setEditing: setApiKeyEditing, showInput: !apiKey || editing }
 }
 
 export type ApiKeyEditor = ReturnType<typeof useApiKeyEditor>
@@ -30,7 +32,8 @@ export const ApiKeyField = ({
 }) => {
   const t = useTranslate()
   const isMobile = useIsMobile()
-  const { apiKey, editing, setEditing, form, showInput } = editor
+  const form = useApiKeyForm()
+  const { apiKey, editing, setEditing, showInput } = editor
 
   return (
     <div className={styles.cell}>
@@ -96,8 +99,9 @@ export const ApiKeyField = ({
 }
 
 /** 移动端：输入 API Key 时在选项下方显示整行「确定」 */
-export const ApiKeyConfirm = ({ editor: { showInput, form } }: { editor: ApiKeyEditor }) => {
+export const ApiKeyConfirm = ({ editor: { showInput } }: { editor: ApiKeyEditor }) => {
   const t = useTranslate()
+  const form = useApiKeyForm()
   return showInput && form.value.trim() ? (
     <button
       type="button"

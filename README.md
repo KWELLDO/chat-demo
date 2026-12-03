@@ -31,7 +31,7 @@ The output is written to `dist/`. Deploy it to a static web server or open `dist
 
 - Multiple conversations with automatic titles, renaming, and deletion; edit prompts, regenerate replies, and switch between message branches.
 - Streaming replies, deep thinking, smart search, link reading, and source citations; stop generation or continue eligible replies.
-- Upload, paste, or drag and drop attachments; use voice input and read replies aloud. A live audio spectrum appears in the first row of the input area while recording on mobile.
+- Upload, paste, or drag and drop attachments; use voice input and read replies aloud. The speaker button in the mobile header toggles auto-read: each finished reply is spoken with the device voice (Android TextToSpeech inside the APK, Speech Synthesis in browsers), with the first 1200 characters read. A live audio spectrum appears in the first row of the input area while recording on mobile.
 - Markdown, syntax highlighting, KaTeX math, and Mermaid diagrams.
 - Simplified Chinese and English, light and dark themes, mobile layouts, location settings, and chat history import and export.
 

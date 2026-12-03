@@ -70,6 +70,16 @@
   overflow-y: auto;
 }
 
+/* 版本号：只用于识别安装包，弱化显示在通用设置末尾 */
+.version {
+  flex-shrink: 0;
+  padding: 14px 0 4px;
+  color: var(--dsw-alias-label-caption);
+  font-size: 12px;
+  line-height: 18px;
+  user-select: text;
+}
+
 .cell {
   box-sizing: border-box;
   flex-shrink: 0;
@@ -819,7 +829,7 @@
   .content {
     padding-top: 24px;
     padding-left: 0;
-    padding-bottom: env(safe-area-inset-bottom);
+    padding-bottom: var(--safe-bottom);
   }
 
   .text {

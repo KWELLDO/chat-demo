@@ -12,6 +12,7 @@ import {
   useUploads,
 } from '../attachments.js'
 import { useSettings } from '../settings.js'
+import { autoReadReply } from '../speech/autoRead.js'
 import { appendBranch, getVisibleMessages, normalizeSession, selectVersion } from './branches.js'
 import * as db from './db.js'
 import {
@@ -1122,5 +1123,7 @@ const streamReply = async (sessionId: string, initial: AssistantMessage, request
       ),
     }))
     persist(sessionId)
+    // 自动播报只在当前会话、正常结束时触发；用户主动停止或出错保持静默
+    autoReadReply(reply, get().activeId === sessionId)
   }
 }

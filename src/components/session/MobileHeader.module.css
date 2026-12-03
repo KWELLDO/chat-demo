@@ -3,8 +3,14 @@
   align-items: center;
   flex-shrink: 0;
   box-sizing: border-box;
-  height: 60px;
-  padding: 12px 10px 4px;
+  height: calc(60px + var(--safe-top));
+  padding: calc(12px + var(--safe-top)) 12px 4px;
+}
+
+/* 欢迎页没有标题：占满剩余宽度，把右侧按钮推到边缘 */
+.spacer {
+  flex: 1;
+  min-width: 0;
 }
 
 .title {

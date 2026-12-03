@@ -7,12 +7,10 @@
   justify-content: center;
   cursor: copy;
   pointer-events: none;
-  background-color: rgba(255, 255, 255, 0.7);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  background-color: rgba(255, 255, 255, 0.86);
 
   [data-ds-dark-theme] & {
-    background-color: rgba(39, 39, 48, 0.7);
+    background-color: rgba(39, 39, 48, 0.86);
   }
 }
 

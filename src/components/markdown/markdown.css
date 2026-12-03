@@ -3,6 +3,12 @@
   color: var(--dsw-alias-label-primary);
 }
 
+/* 流式预览：原文按换行渲染，不解析 markdown（结束后一次性渲染完整格式） */
+.ds-markdown-streaming {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .ds-markdown strong {
   font-weight: 600;
 }

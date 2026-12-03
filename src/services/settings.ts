@@ -31,6 +31,8 @@ type Settings = {
   thinking: boolean
   search: boolean
   siderCollapsed: boolean
+  /** 自动播报：助手回复完成后用系统语音朗读；开启状态持久化 */
+  autoRead: boolean
 }
 
 const KEYS = {
@@ -47,6 +49,7 @@ const KEYS = {
   thinking: 'chat-demo:thinking',
   search: 'chat-demo:search',
   siderCollapsed: 'chat-demo:sider-collapsed',
+  autoRead: 'chat-demo:auto-read',
 } as const
 
 const read = (key: string) => {
@@ -126,6 +129,7 @@ export const useSettings = create<Settings>(() => ({
   thinking: read(KEYS.thinking) === 'true',
   search: read(KEYS.search) === 'true',
   siderCollapsed: read(KEYS.siderCollapsed) === 'true',
+  autoRead: read(KEYS.autoRead) === 'true',
 }))
 
 export const setLocale = (locale: Locale) => {
@@ -195,4 +199,9 @@ export const setSearch = (search: boolean) => {
 export const setSiderCollapsed = (siderCollapsed: boolean) => {
   write(KEYS.siderCollapsed, String(siderCollapsed))
   useSettings.setState({ siderCollapsed })
+}
+
+export const setAutoRead = (autoRead: boolean) => {
+  write(KEYS.autoRead, String(autoRead))
+  useSettings.setState({ autoRead })
 }

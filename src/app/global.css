@@ -1,6 +1,18 @@
 :root {
   --message-list-max-width: 840px;
   --message-list-padding-horizontal: 44px;
+
+  /*
+   * Edge-to-edge safe area, always in CSS px. Defaults are 0 on purpose: the
+   * APK shell writes the real WindowInsets (converted to dp) into the same
+   * variables on <html>, so mixing in env() here would double-apply on
+   * devices whose WebView reports non-zero cutout insets. Outside the shell,
+   * app/insets.ts reads env() once and writes the same variables.
+   */
+  --safe-top: 0px;
+  --safe-right: 0px;
+  --safe-bottom: 0px;
+  --safe-left: 0px;
 }
 
 @media (max-width: 1023px) {
