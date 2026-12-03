@@ -1,0 +1,9 @@
+# build outputs (never commit binaries)
+build/
+gen/
+assets/
+*.apk
+*.idsig
+*.keystore
+*.jks
+local.properties

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 系统深浅色下的应用底色：启动窗口、WebView 首帧和状态栏/导航栏透明区域都使用它，
+         避免页面渲染前出现白色带。色值与 Web 端 bg-base 令牌保持一致。 -->
+    <color name="app_window_background">#FFFFFFFF</color>
+    <color name="app_window_background_light">#FFFFFFFF</color>
+    <color name="app_window_background_dark">#FF0F0F0F</color>
+    <color name="ic_launcher_background">#FFFFFFFF</color>
+</resources>

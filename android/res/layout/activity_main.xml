@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Edge-to-edge 容器：WebView 高度由外壳按 IME inset 收缩（bottomMargin），
+     而不是给 WebView 加 padding，这样 Chromium 的布局视口会真正变矮。 -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/app_window_background">
+
+    <WebView
+        android:id="@+id/webview"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/app_window_background" />
+</FrameLayout>
