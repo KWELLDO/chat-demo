@@ -29,19 +29,19 @@ const sessionToMd = (session: Session): string => {
   for (const msg of getVisibleMessages(session)) {
     if (msg.role === 'user') {
       const user = msg as UserMessage
-      lines.push('## 🧑 用户', '', user.content || '*(空)*')
+      lines.push('**user:**', '', user.content || '*(空)*')
       if (user.files.length > 0) {
-        lines.push('', `📎 ${user.files.map((f) => f.name).join(', ')}`)
+        lines.push('', `[附件: ${user.files.map((f) => f.name).join(', ')}]`)
       }
       lines.push('')
     } else {
       const assistant = msg as AssistantMessage
       const thinking = assistantThinking(assistant)
       if (thinking) {
-        lines.push('<details><summary>💭 思考过程</summary>', '', thinking, '', '</details>', '')
+        lines.push('<details><summary>思考过程</summary>', '', thinking, '', '</details>', '')
       }
       const text = assistantText(assistant)
-      lines.push('## 🤖 助手', '', text || '*(无内容)*', '')
+      lines.push('**assistant:**', '', text || '*(无内容)*', '')
     }
   }
   return lines.join('\n')
@@ -110,15 +110,15 @@ const sessionToHtml = (session: Session): string => {
   for (const msg of getVisibleMessages(session)) {
     if (msg.role === 'user') {
       const user = msg as UserMessage
-      parts.push(`<div class="msg user"><div class="role">用户</div><div class="body">${escapeHtml(user.content).replace(/\n/g, '<br>')}</div>`)
+      parts.push(`<div class="msg user"><div class="role">user:</div><div class="body">${escapeHtml(user.content).replace(/\n/g, '<br>')}</div>`)
       if (user.files.length > 0) {
-        parts.push(`<div class="files">📎 ${user.files.map((f) => escapeHtml(f.name)).join(', ')}</div>`)
+        parts.push(`<div class="files">[附件: ${user.files.map((f) => escapeHtml(f.name)).join(', ')}]</div>`)
       }
       parts.push('</div>')
     } else {
       const assistant = msg as AssistantMessage
       const thinking = assistantThinking(assistant)
-      parts.push('<div class="msg assistant"><div class="role">助手</div>')
+      parts.push('<div class="msg assistant"><div class="role">assistant:</div>')
       if (thinking) {
         parts.push(`<details><summary>思考过程</summary><pre>${escapeHtml(thinking)}</pre></details>`)
       }

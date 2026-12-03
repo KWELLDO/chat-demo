@@ -35,9 +35,24 @@ const roundPreview = (round: Round): string => {
     return text.length > 60 ? `${text.slice(0, 60)}…` : text
   }
   if (round.user.files.length > 0) {
-    return `📎 ${round.user.files.map((f) => f.name).join(', ')}`
+    return `[附件: ${round.user.files.map((f) => f.name).join(', ')}]`
   }
   return '(空)'
+}
+
+const assistantPreview = (round: Round): string => {
+  if (!round.assistant) {
+    return ''
+  }
+  const text = round.assistant.blocks
+    .filter((b): b is Extract<typeof b, { type: 'text' }> => b.type === 'text' && !b.isTemplate)
+    .map((b) => b.text)
+    .join(' ')
+    .trim()
+  if (!text) {
+    return ''
+  }
+  return text.length > 60 ? `${text.slice(0, 60)}…` : text
 }
 
 /** 主界面右上角的导出入口：导出当前会话的对话内容 */
@@ -71,6 +86,9 @@ const ExportDialog = ({ onClose }: { onClose: () => void }) => {
   const t = useTranslate()
   const session = useChatStore((state) =>
     state.activeId ? state.sessionCache[state.activeId] : undefined
+  )
+  const sessionTitle = useChatStore((state) =>
+    state.sessions.find((s) => s.id === state.activeId)?.title ?? ''
   )
   const rounds = useMemo(() => (session ? toRounds(session) : []), [session])
   const [selected, setSelected] = useState<ReadonlySet<number>>(
@@ -128,7 +146,7 @@ const ExportDialog = ({ onClose }: { onClose: () => void }) => {
         .flatMap((r) => (r.assistant ? [r.user, r.assistant] : [r.user]))
       const partial: Session = {
         id: session.id,
-        title: session.title,
+        title: sessionTitle || session.title,
         createdAt: session.createdAt,
         updatedAt: session.updatedAt,
         messages,
@@ -137,7 +155,7 @@ const ExportDialog = ({ onClose }: { onClose: () => void }) => {
       const content = render([partial])
       const mime = format === 'md' ? 'text/markdown' : format === 'json' ? 'application/json' : 'text/html'
       const blob = new Blob([content], { type: `${mime};charset=utf-8` })
-      const name = `${session.title || 'chat'}-${formatDate(new Date())}.${format}`
+      const name = `${sessionTitle || session.title || 'chat'}-${formatDate(new Date())}.${format}`
       const url = URL.createObjectURL(blob)
       const link = document.createElement('a')
       link.href = url
@@ -232,7 +250,12 @@ const ExportDialog = ({ onClose }: { onClose: () => void }) => {
                 checked={selected.has(index)}
                 onChange={() => toggle(index)}
               />
-              <span className={styles.itemTitle}>{roundPreview(round)}</span>
+              <span className={styles.itemContent}>
+                <span className={styles.itemTitle}>{roundPreview(round)}</span>
+                {assistantPreview(round) ? (
+                  <span className={styles.itemReply}>{assistantPreview(round)}</span>
+                ) : null}
+              </span>
               <span className={styles.itemDate}>{formatDate(round.user.createdAt)}</span>
             </label>
           ))

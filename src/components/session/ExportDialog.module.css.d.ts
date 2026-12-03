@@ -15,7 +15,9 @@ declare const styles: {
   readonly "groupLabel": string;
   readonly "item": string;
   readonly "itemActive": string;
+  readonly "itemContent": string;
   readonly "itemTitle": string;
+  readonly "itemReply": string;
   readonly "itemDate": string;
   readonly "footer": string;
   readonly "count": string;
