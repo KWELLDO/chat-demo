@@ -800,7 +800,10 @@ public class MainActivity extends Activity {
                 applyGestureExclusions();
             }
         });
-        WebView.setWebContentsDebuggingEnabled(true);
+        // 仅在 debuggable 构建下开启 WebView 调试；release APK 禁止（会泄露 localStorage 中的 API key）
+        if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+            WebView.setWebContentsDebuggingEnabled(true);
+        }
 
         if (savedInstanceState != null) {
             webView.restoreState(savedInstanceState);
