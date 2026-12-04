@@ -850,6 +850,13 @@
         color: var(--ob-text-caption);
       }
 
+      /* 焦点态由 .inputWrap 的 :focus-within 表达。
+         自身必须清掉全局焦点环，否则向外扩的 4px 会被 overflow 裁成
+         输入区与功能行交界处的一横红线。 */
+      .inputWrap textarea:focus-visible {
+        box-shadow: none;
+      }
+
       .functionRow {
         display: flex;
         align-items: center;

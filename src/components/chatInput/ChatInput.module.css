@@ -190,6 +190,13 @@
   color: var(--ob-text-primary);
   caret-color: var(--ob-brand-text);
 
+  /* 焦点态由 .wrapper 的 :focus-within 表达。自身必须清掉全局焦点环：
+     textarea 绝对定位撑满高度，焦点环向外扩的 4px 会被 .wrapper 的 overflow 裁成
+     输入区与功能行交界处的一横红线。 */
+  &:focus-visible {
+    box-shadow: none;
+  }
+
   &::placeholder {
     color: var(--ob-text-caption);
     user-select: none;

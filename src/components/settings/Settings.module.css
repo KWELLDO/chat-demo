@@ -225,6 +225,11 @@
     font: inherit;
     caret-color: var(--ob-brand-text);
 
+    /* 焦点态由外层容器的 :focus-within 表达，自身不画焦点环 */
+    &:focus-visible {
+      box-shadow: none;
+    }
+
     &::placeholder {
       color: var(--ob-text-caption);
     }

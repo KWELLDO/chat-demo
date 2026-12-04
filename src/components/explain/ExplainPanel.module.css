@@ -359,6 +359,11 @@
   color: var(--ob-text-primary);
   font: var(--ob-md-body);
 
+  /* 焦点态由 .followupInput 的 :focus-within 表达，自身不画焦点环 */
+  &:focus-visible {
+    box-shadow: none;
+  }
+
   &::placeholder {
     color: var(--ob-text-caption);
   }

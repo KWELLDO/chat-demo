@@ -103,6 +103,11 @@
   color: var(--ob-text-primary);
   caret-color: var(--ob-brand-text);
   background: transparent;
+
+  /* 焦点态由 .editor 的描边与红晕表达，自身不画焦点环 */
+  &:focus-visible {
+    box-shadow: none;
+  }
 }
 
 .editorActions {
