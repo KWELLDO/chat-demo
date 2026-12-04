@@ -17,11 +17,7 @@ import { useIsMobile } from '../../app/viewport.js'
 import { useTranslate } from '../../i18n/index.js'
 import { useAnchoredPosition, useDismiss } from '../base/anchored.js'
 import { Button } from '../base/Button.js'
-import {
-  IconCheckOutline16,
-  IconChevronDownOutline14,
-  IconCloseOutline16,
-} from '../base/icons.js'
+import { IconCheckOutline16, IconChevronDownOutline14, IconCloseOutline16 } from '../base/icons.js'
 import { ApiKeyConfirm, ApiKeyField, type ApiKeyEditor } from './ApiKeyField.js'
 import { SettingCell } from './SettingCell.js'
 import styles from './Settings.module.css'
@@ -271,9 +267,10 @@ const ConnectionRow = ({ catalog }: { catalog: ReturnType<typeof useCatalog> }) 
       hint = t('settingsConnAuthHint')
     } else if (catalog.condition === 'network') {
       text = t('settingsConnNetwork')
-      hint = !__DEV__ && isLocalUrl(useSettings.getState().apiEndpoint ?? '')
-        ? t('settingsConnLocalProd')
-        : t('settingsConnNetworkHint')
+      hint =
+        !__DEV__ && isLocalUrl(useSettings.getState().apiEndpoint ?? '')
+          ? t('settingsConnLocalProd')
+          : t('settingsConnNetworkHint')
     } else {
       text = t('settingsConnError')
       hint = catalog.message ?? ''

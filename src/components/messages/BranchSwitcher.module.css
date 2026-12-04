@@ -2,7 +2,7 @@
   display: flex;
   align-items: center;
   gap: 2px;
-  height: 28px;
+  height: var(--ob-control-xs);
 }
 
 .previous svg {
@@ -10,10 +10,10 @@
 }
 
 .count {
-  color: var(--dsw-alias-label-tertiary);
-  font-size: 15px;
-  line-height: 18px;
-  font-weight: 500;
+  color: var(--ob-text-tertiary);
+  font-size: var(--ob-text-xs);
+  line-height: var(--ob-leading-tight);
+  font-weight: var(--ob-weight-medium);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   user-select: none;

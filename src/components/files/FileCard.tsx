@@ -2,7 +2,7 @@ import clsx from 'clsx'
 import type { AnchorHTMLAttributes, ReactNode } from 'react'
 import { useTranslate } from '../../i18n/index.js'
 import { formatSize, getExtension } from '../../services/attachments.js'
-import { IconCloseFill14, IconRefreshOutline16 } from '../base/icons.js'
+import { IconCloseFill14, IconLoadingOutline16, IconRefreshOutline16 } from '../base/icons.js'
 import { FileIcon } from './FileIcon.js'
 import styles from './FileCard.module.css'
 
@@ -33,7 +33,7 @@ export const FileCard = ({
   let icon: ReactNode = <FileIcon ext={ext} />
   let description = [ext, formatSize(size)].filter(Boolean).join(' ')
   if (status === 'uploading') {
-    icon = <span className={styles.spinner} />
+    icon = <IconLoadingOutline16 />
     description = t('uploadFileStatusUploading')
   } else if (status === 'error') {
     // 不可重试（过大、格式不支持）时保留文件图标并显示原因

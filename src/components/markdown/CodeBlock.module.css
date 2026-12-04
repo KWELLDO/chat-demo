@@ -1,42 +1,51 @@
+/* 代码块标题栏：语言名与操作都是低存在感的次级信息 */
+
 .container {
   display: flex;
-  width: 100%;
-  justify-content: space-between;
   align-items: center;
-  padding: 6px;
+  justify-content: space-between;
+  width: 100%;
+  padding: var(--ob-space-1);
+  padding-left: var(--ob-space-2);
 }
 
 .name {
-  margin-left: 8px;
-  color: var(--dsw-alias-label-primary);
-  font-family: var(--ds-font-family-code);
-  font-size: 12px;
+  margin-left: var(--ob-space-1);
+  color: var(--ob-text-tertiary);
+  font-family: var(--ob-font-family-code);
+  font-size: var(--ob-text-xs);
   line-height: 18px;
+  letter-spacing: var(--ob-tracking-wide);
+  text-transform: uppercase;
 }
 
 .button {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  height: 28px;
-  padding: 0 10px;
+  gap: var(--ob-space-1);
+  height: var(--ob-control-xs);
+  padding: 0 var(--ob-space-2);
   border: none;
-  border-radius: 8px;
+  border-radius: var(--ob-radius-s);
   background: transparent;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--ob-text-tertiary);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--ob-text-s);
   line-height: 20px;
   cursor: pointer;
   user-select: none;
+  transition:
+    background-color var(--ob-duration-fast) var(--ob-ease),
+    color var(--ob-duration-fast) var(--ob-ease);
 
   &:active {
-    background-color: var(--dsw-alias-interactive-bg-hover);
+    background-color: var(--ob-bg-active);
   }
 
   @media (hover: hover) {
     &:hover {
-      background-color: var(--dsw-alias-interactive-bg-hover);
+      background-color: var(--ob-bg-hover);
+      color: var(--ob-text-primary);
     }
   }
 

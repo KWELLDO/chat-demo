@@ -265,7 +265,7 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
           {streaming && sessionId ? (
             <button
               type="button"
-              className={styles.sendButton}
+              className={clsx(styles.sendButton, styles.stopButton)}
               aria-label={t('chatInputStopButtonTooltip')}
               onClick={() => {
                 stopReadAloud()

@@ -6,40 +6,79 @@
 
 .exportButton {
   position: absolute;
-  top: 16px;
-  right: 18px;
-  z-index: 5;
+  top: var(--ob-space-3);
+  right: var(--ob-space-5);
+  z-index: var(--ob-z-sticky);
 }
 
 .welcome {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
   width: 100%;
-  max-width: var(--message-list-max-width);
+  max-width: var(--ob-content-max-width);
   margin: auto;
-  padding: 0 32px 64px;
+  padding: 0 var(--ob-space-7) var(--ob-space-10);
+}
+
+/* 问候语背后一层极淡的余烬光晕：黑曜石内部的透光感 */
+.welcome::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+  width: 520px;
+  max-width: 100%;
+  height: 260px;
+  pointer-events: none;
+  background: radial-gradient(closest-side, var(--ob-brand-glow), transparent);
+  opacity: 0.7;
+  transform: translate(-50%, -78%);
 }
 
 .greeting {
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 21px;
-  font-size: 24px;
-  line-height: 32px;
-  font-weight: 600;
+  margin-bottom: var(--ob-space-7);
+  font-size: var(--ob-text-4xl);
+  line-height: var(--ob-leading-tight);
+  font-weight: var(--ob-weight-medium);
+  letter-spacing: var(--ob-tracking-tight);
   text-align: center;
-  color: var(--dsw-alias-label-primary);
+  color: var(--ob-text-primary);
+}
+
+/* 输入框外的一圈红晕：聚焦时才浮现，输入框本体由 ChatInput 负责 */
+.inputWrap {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+}
+
+.inputWrap::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--ob-space-6) * -1) calc(var(--ob-space-8) * -1);
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(closest-side, var(--ob-brand-glow), transparent);
+  opacity: 0;
+  transition: opacity var(--ob-duration-slow) var(--ob-ease);
+}
+
+.inputWrap:focus-within::before {
+  opacity: 0.75;
 }
 
 @media (max-width: 439px) {
   .greeting {
-    font-size: 20px;
-    line-height: 28px;
-    font-weight: 500;
+    font-size: var(--ob-text-3xl);
   }
 }
 
@@ -54,7 +93,11 @@
     justify-content: flex-end;
     max-width: none;
     margin: 0;
-    padding: 0 16px env(safe-area-inset-bottom);
+    padding: 0 var(--ob-space-4) env(safe-area-inset-bottom);
+  }
+
+  .welcome::before {
+    display: none;
   }
 
   .greeting {
@@ -65,11 +108,11 @@
   .caveat {
     flex-shrink: 0;
     width: 100%;
-    padding: 6px 0;
-    font-size: 11px;
-    line-height: 16px;
+    padding: var(--ob-space-2) 0;
+    font-size: var(--ob-text-2xs);
+    line-height: var(--ob-leading-normal);
     text-align: center;
-    color: var(--dsw-alias-label-tertiary);
+    color: var(--ob-text-caption);
     user-select: none;
   }
 }

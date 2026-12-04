@@ -1,46 +1,52 @@
 .area {
-  margin-bottom: 10px;
+  margin-bottom: var(--ob-space-3);
+}
+
+/* 步骤容器：节点与竖线都靠绝对定位定位，这里不参与排版 */
+.steps {
+  display: block;
 }
 
 .title {
   display: flex;
   align-items: center;
-  height: 34px;
-  margin-bottom: 2px;
-  color: var(--dsw-alias-label-secondary);
+  height: var(--ob-space-7);
+  margin-bottom: var(--ob-space-1);
+  color: var(--ob-text-secondary);
   cursor: pointer;
   user-select: none;
-  transition: color 0.2s;
+  transition: color var(--ob-duration) var(--ob-ease);
 
   &:hover {
-    color: var(--dsw-alias-label-primary);
+    color: var(--ob-text-primary);
   }
 }
 
 .titleIcon {
   display: flex;
-  margin-right: 6px;
-  color: var(--dsw-alias-brand-primary);
+  margin-right: var(--ob-space-2);
+  color: var(--ob-brand-text);
 }
 
 .stoppedIcon {
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--ob-text-tertiary);
 }
 
 .titleText {
-  margin-right: 6px;
-  font: var(--dsw-font-markdown-base);
+  margin-right: var(--ob-space-2);
+  font: var(--ob-md-body);
 }
 
+/* 进行中的标题：文字上一道缓慢扫过的微光 */
 .shimmer {
   color: transparent;
   background: linear-gradient(
       90deg,
-      var(--dsw-alias-label-secondary) 0%,
-      var(--dsw-alias-label-secondary) 40%,
-      var(--dsw-alias-label-caption) 50%,
-      var(--dsw-alias-label-secondary) 60%,
-      var(--dsw-alias-label-secondary) 100%
+      var(--ob-text-secondary) 0%,
+      var(--ob-text-secondary) 40%,
+      var(--ob-text-caption) 50%,
+      var(--ob-text-secondary) 60%,
+      var(--ob-text-secondary) 100%
     )
     0 0 / 300% 100%;
   background-clip: text;
@@ -56,6 +62,7 @@
   }
 }
 
+/* 时间轴竖线：发丝级，只在非末项上延伸 */
 .withLine,
 .content {
   &::after {
@@ -65,7 +72,7 @@
     top: 31px;
     width: 1px;
     height: calc(100% - 24px);
-    background-color: var(--dsw-alias-label-dimmed);
+    background-color: var(--ob-border);
   }
 }
 
@@ -89,20 +96,21 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 16px;
-  height: 16px;
+  width: var(--ob-space-4);
+  height: var(--ob-space-4);
 }
 
+/* 节点圆点：静止为描边色，进行中才转深红并轻微呼吸 */
 .dotInner {
   width: 5px;
   height: 5px;
-  border-radius: 50%;
-  background: var(--dsw-alias-brand-primary);
+  border-radius: var(--ob-radius-full);
+  background: var(--ob-brand);
   animation: pulse 1.5s linear infinite;
 
   &.inactive {
     animation: none;
-    background-color: var(--dsw-alias-label-tertiary);
+    background-color: var(--ob-border-strong);
   }
 }
 
@@ -127,8 +135,9 @@
 .rowIcon {
   display: flex;
   flex-shrink: 0;
-  margin-right: 6px;
+  margin-right: var(--ob-space-2);
   padding: 1px;
+  color: var(--ob-text-tertiary);
 
   svg {
     width: 14px;
@@ -141,9 +150,9 @@
   display: flex;
   align-items: center;
   max-width: 100%;
-  height: 34px;
-  color: var(--dsw-alias-label-secondary);
-  font: var(--dsw-font-markdown-small);
+  height: var(--ob-space-7);
+  color: var(--ob-text-secondary);
+  font: var(--ob-md-small);
 
   &.clickable {
     width: fit-content;
@@ -155,18 +164,18 @@
     content: '';
     position: absolute;
     z-index: -1;
-    left: -10px;
-    width: calc(100% + 20px);
+    left: calc(-1 * var(--ob-space-3));
+    width: calc(100% + 2 * var(--ob-space-3));
     height: calc(100% - 6px);
-    border-radius: 100px;
+    border-radius: var(--ob-radius-s);
     opacity: 0;
     transition:
-      opacity 0.2s,
-      background-color 0.2s;
+      opacity var(--ob-duration) var(--ob-ease),
+      background-color var(--ob-duration) var(--ob-ease);
   }
 
   &.clickable::before {
-    background-color: var(--dsw-alias-interactive-bg-hover);
+    background-color: var(--ob-bg-hover);
   }
 
   &.clickable:hover::before {
@@ -174,24 +183,29 @@
   }
 
   &.active::before {
-    background-color: var(--dsw-alias-interactive-bg-active);
+    background-color: var(--ob-brand-wash);
     opacity: 1;
   }
 
   &.clickable:hover,
   &.active {
-    --search-row-site-logo-color: var(--dsw-alias-interactive-bg-hover);
+    color: var(--ob-text-primary);
+    --search-row-site-logo-color: var(--ob-bg-layer-2);
+  }
+
+  &.active {
+    color: var(--ob-brand-text);
   }
 }
 
 .prefix,
 .summary {
   flex-shrink: 0;
-  font-variant: tabular-nums;
+  font-variant-numeric: tabular-nums;
 }
 
 .query {
-  margin-left: 6px;
+  margin-left: var(--ob-space-2);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -209,34 +223,34 @@
   display: flex;
   max-width: 100%;
   padding: 5px 0;
-  color: var(--dsw-alias-label-secondary);
-  font: var(--dsw-font-markdown-small);
+  color: var(--ob-text-secondary);
+  font: var(--ob-md-small);
 }
 
 .toolIcon {
-  margin-top: 4px;
+  margin-top: var(--ob-space-1);
 }
 
 .toolBody {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  row-gap: 6px;
+  row-gap: var(--ob-space-2);
   width: calc(100% - 30px);
   overflow: hidden;
 }
 
 .intro {
   display: inline-block;
-  margin-right: 6px;
-  font-variant: tabular-nums;
+  margin-right: var(--ob-space-2);
+  font-variant-numeric: tabular-nums;
 }
 
 .page {
   display: inline-flex;
   align-items: center;
   max-width: 100%;
-  margin-right: 6px;
+  margin-right: var(--ob-space-2);
   white-space: nowrap;
 }
 
@@ -246,12 +260,12 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font: var(--dsw-font-xs-13);
+  font: var(--ob-md-small);
   text-decoration-line: underline;
   text-decoration-style: dotted;
-  text-decoration-color: var(--dsw-alias-label-caption);
+  text-decoration-color: var(--ob-text-caption);
   text-underline-offset: 4px;
-  transition: color 0.2s;
+  transition: color var(--ob-duration) var(--ob-ease);
 }
 
 .pageIcon {
@@ -261,11 +275,11 @@
 }
 
 .pageDone .pageText {
-  color: var(--dsw-alias-label-secondary);
+  color: var(--ob-text-secondary);
 
   &:hover {
-    color: var(--dsw-alias-label-primary);
-    text-decoration-color: var(--dsw-alias-label-tertiary);
+    color: var(--ob-text-primary);
+    text-decoration-color: var(--ob-text-tertiary);
   }
 }
 
@@ -273,35 +287,51 @@
   .pageText,
   .pageIcon {
     cursor: not-allowed;
-    color: var(--dsw-alias-label-caption);
+    color: var(--ob-text-caption);
   }
 }
 
+/* 关键词 / 页面标签：黑曜石层 2 小片 */
 .chip {
   display: inline-flex;
   align-items: center;
   box-sizing: border-box;
   min-width: 0;
   max-width: 540px;
-  height: 20px;
-  margin-right: 4px;
-  padding: 0 5px;
-  border-radius: 6px;
-  font: var(--dsw-font-xs-13);
-  line-height: 20px;
-  color: var(--dsw-alias-label-secondary);
-  background: var(--dsw-alias-markdown-tag);
+  height: var(--ob-space-5);
+  margin-right: var(--ob-space-1);
+  padding: 0 var(--ob-space-1);
+  border: 1px solid var(--ob-border-hairline);
+  border-radius: var(--ob-radius-s);
+  font: var(--ob-md-small);
+  line-height: var(--ob-space-5);
+  color: var(--ob-text-secondary);
+  background: var(--ob-bg-layer-2);
   cursor: pointer;
+  transition:
+    background-color var(--ob-duration) var(--ob-ease),
+    border-color var(--ob-duration) var(--ob-ease);
+
+  &:hover {
+    background-color: var(--ob-bg-layer-3);
+    border-color: var(--ob-border);
+  }
 }
 
 .chipFailed {
-  color: var(--dsw-alias-label-caption);
+  color: var(--ob-text-caption);
   cursor: not-allowed;
+
+  &:hover {
+    background-color: var(--ob-bg-layer-2);
+    border-color: var(--ob-border-hairline);
+  }
 }
 
 .chipIcon {
   display: flex;
   margin-right: 2px;
+  color: var(--ob-text-tertiary);
 
   svg {
     width: 12px;

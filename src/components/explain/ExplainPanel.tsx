@@ -52,7 +52,7 @@ export const ExplainPanel = () => {
     return state.sessionCache[sessionId]?.messages.find((m) => m.id === messageId)
   })
   const sessionTitle = useChatStore((state) =>
-    sessionId ? state.sessionCache[sessionId]?.title ?? '' : ''
+    sessionId ? (state.sessionCache[sessionId]?.title ?? '') : ''
   )
 
   const layerRef = useRef<HTMLDivElement>(null)
@@ -154,90 +154,112 @@ export const ExplainPanel = () => {
     <>
       <div className={styles.scrim} onClick={closeExplainPanel} aria-hidden="true" />
       <aside className={styles.panel} aria-label={t('explainPanelTitle')}>
-      <div className={styles.header}>
-        {canGoBack ? (
-          <IconButton
-            icon={<IconChevronRightOutline14 />}
-            className={styles.backIcon}
-            tooltip={t('explainBack')}
-            onClick={goBack}
-          />
-        ) : null}
-        {tree ? <ExplainCrumbs tree={tree} /> : <span className={styles.title}>{t('explainPanelTitle')}</span>}
-        <div className={styles.headerActions}>
-          {tree ? (
-            <Select
-              value={tree.style}
-              ariaLabel={t('explainStyleLabel')}
-              className={styles.styleSelect}
-              options={[
-                { value: 'casual', label: t('explainStyleCasual') },
-                { value: 'standard', label: t('explainStyleStandard') },
-                { value: 'rigorous', label: t('explainStyleRigorous') },
-              ]}
-              onChange={setExplainStyle}
+        <div className={styles.header}>
+          {canGoBack ? (
+            <IconButton
+              icon={<IconChevronRightOutline14 />}
+              className={styles.backIcon}
+              tooltip={t('explainBack')}
+              onClick={goBack}
             />
           ) : null}
-          <Menu
-            options={[
-              { key: 'md', label: t('explainExportMd'), icon: <IconDownloadOutline16 />, onSelect: () => doExport('md') },
-              { key: 'json', label: t('explainExportJson'), icon: <IconDataOutline16 />, onSelect: () => doExport('json') },
-            ]}
-          >
-            {({ toggle }) => (
-              <IconButton
-                icon={<IconDownloadOutline16 />}
-                tooltip={t('exportSelectionDownload')}
-                disabled={!tree || !message}
-                onClick={toggle}
+          {tree ? (
+            <ExplainCrumbs tree={tree} />
+          ) : (
+            <span className={styles.title}>{t('explainPanelTitle')}</span>
+          )}
+          <div className={styles.headerActions}>
+            {tree ? (
+              <Select
+                value={tree.style}
+                ariaLabel={t('explainStyleLabel')}
+                className={styles.styleSelect}
+                options={[
+                  { value: 'casual', label: t('explainStyleCasual') },
+                  { value: 'standard', label: t('explainStyleStandard') },
+                  { value: 'rigorous', label: t('explainStyleRigorous') },
+                ]}
+                onChange={setExplainStyle}
               />
-            )}
-          </Menu>
-          <IconButton icon={<IconCloseOutline16 />} tooltip={t('close')} onClick={closeExplainPanel} />
+            ) : null}
+            <Menu
+              options={[
+                {
+                  key: 'md',
+                  label: t('explainExportMd'),
+                  icon: <IconDownloadOutline16 />,
+                  onSelect: () => doExport('md'),
+                },
+                {
+                  key: 'json',
+                  label: t('explainExportJson'),
+                  icon: <IconDataOutline16 />,
+                  onSelect: () => doExport('json'),
+                },
+              ]}
+            >
+              {({ toggle }) => (
+                <IconButton
+                  icon={<IconDownloadOutline16 />}
+                  tooltip={t('exportSelectionDownload')}
+                  disabled={!tree || !message}
+                  onClick={toggle}
+                />
+              )}
+            </Menu>
+            <IconButton
+              icon={<IconCloseOutline16 />}
+              tooltip={t('close')}
+              onClick={closeExplainPanel}
+            />
+          </div>
         </div>
-      </div>
-      {loading || !tree ? (
-        <div className={styles.loadingView} role="status">
-          {t('sessionLoading')}
-        </div>
-      ) : (
-        <>
-          <div className={styles.contentSection}>
-            <ScrollToBottomContext.Provider value={scrollToBottom}>
-              <div
-                ref={layerRef}
-                className={styles.layerScroll}
-                onScroll={() => {
-                  const el = layerRef.current
-                  if (el) {
-                    scrollPositions.set(`layer:${focusedId}`, el.scrollTop)
-                  }
-                }}
-              >
+        {loading || !tree ? (
+          <div className={styles.loadingView} role="status">
+            {t('sessionLoading')}
+          </div>
+        ) : (
+          <>
+            <div className={styles.contentSection}>
+              <ScrollToBottomContext.Provider value={scrollToBottom}>
                 <div
-                  key={layerKey}
-                  className={clsx(styles.layerAnim, nav === 'enter' && styles.zin, nav === 'back' && styles.zout)}
+                  ref={layerRef}
+                  className={styles.layerScroll}
+                  onScroll={() => {
+                    const el = layerRef.current
+                    if (el) {
+                      scrollPositions.set(`layer:${focusedId}`, el.scrollTop)
+                    }
+                  }}
                 >
-                  <ExplainLayer tree={tree} node={focused} message={message} />
+                  <div
+                    key={layerKey}
+                    className={clsx(
+                      styles.layerAnim,
+                      nav === 'enter' && styles.zin,
+                      nav === 'back' && styles.zout
+                    )}
+                  >
+                    <ExplainLayer tree={tree} node={focused} message={message} />
+                  </div>
                 </div>
-              </div>
-            </ScrollToBottomContext.Provider>
-          </div>
-          <div
-            ref={listRef}
-            className={styles.childListScroll}
-            onScroll={() => {
-              const el = listRef.current
-              if (el) {
-                scrollPositions.set(`list:${focusedId}`, el.scrollTop)
-              }
-            }}
-          >
-            <ExplainChildList tree={tree} node={focused} />
-          </div>
-          <ExplainPreview tree={tree} node={focused} />
-        </>
-      )}
+              </ScrollToBottomContext.Provider>
+            </div>
+            <div
+              ref={listRef}
+              className={styles.childListScroll}
+              onScroll={() => {
+                const el = listRef.current
+                if (el) {
+                  scrollPositions.set(`list:${focusedId}`, el.scrollTop)
+                }
+              }}
+            >
+              <ExplainChildList tree={tree} node={focused} />
+            </div>
+            <ExplainPreview tree={tree} node={focused} />
+          </>
+        )}
       </aside>
     </>
   )

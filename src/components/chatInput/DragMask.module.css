@@ -1,19 +1,16 @@
+/* 拖拽遮罩：整页压一层黑曜石玻璃，内容退到后面 */
 .mask {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: var(--ob-z-modal);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: copy;
   pointer-events: none;
-  background-color: rgba(255, 255, 255, 0.7);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-
-  [data-ds-dark-theme] & {
-    background-color: rgba(39, 39, 48, 0.7);
-  }
+  background-color: color-mix(in srgb, var(--ob-bg-void) 72%, transparent);
+  -webkit-backdrop-filter: var(--ob-glass-blur);
+  backdrop-filter: var(--ob-glass-blur);
 }
 
 .wrap {
@@ -23,20 +20,57 @@
   box-sizing: border-box;
   width: 100%;
   margin-top: -3%;
-  padding: 0 40px;
-  color: var(--dsw-alias-label-primary);
+  padding: 0 var(--ob-content-padding);
+  color: var(--ob-text-primary);
   text-align: center;
 }
 
+/* ── 插画：一叠黑曜石片托起一枚深红箭头 ─────────────────── */
+.art {
+  display: block;
+  overflow: visible;
+}
+
+/* 后景光晕：让红箭头像从内部透出来 */
+.glow {
+  fill: var(--ob-brand-wash);
+}
+
+.cardBack {
+  fill: var(--ob-bg-layer-3);
+  stroke: var(--ob-border-strong);
+  stroke-width: 1;
+}
+
+.cardFront {
+  fill: var(--ob-bg-layer-4);
+  stroke: var(--ob-border-strong);
+  stroke-width: 1;
+}
+
+.cardLine {
+  stroke: var(--ob-text-dimmed);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.arrow {
+  stroke: var(--ob-brand-text);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .title {
-  margin-top: 16px;
-  font-size: 20px;
-  line-height: 28px;
+  margin-top: var(--ob-space-4);
+  font-size: var(--ob-text-2xl);
+  line-height: var(--ob-space-7);
+  font-weight: var(--ob-weight-medium);
 }
 
 .desc {
-  margin-top: 16px;
-  font-size: 14px;
-  line-height: 22px;
-  color: var(--dsw-alias-label-tertiary);
+  margin-top: var(--ob-space-4);
+  font-size: var(--ob-text-m);
+  line-height: var(--ob-leading-normal);
+  color: var(--ob-text-tertiary);
 }

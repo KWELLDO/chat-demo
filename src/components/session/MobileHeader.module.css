@@ -3,17 +3,19 @@
   align-items: center;
   flex-shrink: 0;
   box-sizing: border-box;
-  height: 60px;
-  padding: 12px 10px 4px;
+  height: var(--ob-header-height);
+  padding: 0 var(--ob-space-2);
 }
 
 .title {
   flex: 1;
   min-width: 0;
-  margin: 0 12px;
+  margin: 0 var(--ob-space-3);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  font: var(--dsw-font-s-strong-14);
-  color: var(--dsw-alias-label-primary);
+  font-size: var(--ob-text-s);
+  line-height: var(--ob-leading-normal);
+  font-weight: var(--ob-weight-medium);
+  color: var(--ob-text-secondary);
 }

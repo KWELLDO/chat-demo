@@ -2,9 +2,9 @@
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
-  font-size: 12px;
+  font-size: var(--ob-text-xs);
   line-height: 17px;
-  color: var(--dsw-alias-label-caption);
+  color: var(--ob-text-tertiary);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -25,33 +25,38 @@
   height: 34px;
   padding: 0;
   border: none;
-  border-radius: 50%;
+  border-radius: var(--ob-radius-m);
   background-color: transparent;
-  color: var(--dsw-alias-label-primary);
+  color: var(--ob-text-secondary);
   cursor: pointer;
   outline: none;
-  transition: background-color var(--ds-transition-duration) var(--ds-ease-in-out);
+  transition:
+    background-color var(--ob-duration) var(--ob-ease),
+    color var(--ob-duration) var(--ob-ease);
 
   &:active:not(.recording):not(.disabled) {
-    background-color: var(--dsw-alias-interactive-bg-hover);
+    background-color: var(--ob-bg-active);
   }
 
   @media (hover: hover) {
     &:hover:not(.recording):not(.disabled) {
-      background-color: var(--dsw-alias-interactive-bg-hover);
+      background-color: var(--ob-bg-hover);
+      color: var(--ob-text-primary);
     }
   }
+}
 
-  &:focus-visible {
-    box-shadow: 0 0 0 2px var(--dsw-alias-button-primary-fill);
-  }
+/* 录音态：按钮本身退成透明底，光环与红核由 .active 内部承担 */
+.recording {
+  color: var(--ob-brand-text);
 }
 
 .disabled {
-  color: var(--dsw-alias-label-caption);
+  color: var(--ob-text-dimmed);
   cursor: not-allowed;
 }
 
+/* 录音态：外圈深红呼吸光环 + 内层实心红核，是输入区里唯一会呼吸的元素 */
 .active {
   position: relative;
   display: flex;
@@ -64,8 +69,8 @@
 .halo {
   position: absolute;
   inset: 0;
-  border-radius: 50%;
-  background-color: var(--dsw-alias-brand-primary);
+  border-radius: var(--ob-radius-full);
+  background-color: var(--ob-brand);
   opacity: 0.2;
   animation:
     haloEnter 0.15s ease-out both,
@@ -75,23 +80,23 @@
 .core {
   position: absolute;
   inset: 2px;
-  border-radius: 50%;
-  background-color: var(--dsw-alias-brand-primary);
-  opacity: 0.75;
+  border-radius: var(--ob-radius-full);
+  background-color: var(--ob-brand);
+  opacity: 0.85;
   animation: coreEnter 0.2s ease-out 0.14s both;
 }
 
 .outline {
   position: absolute;
   display: flex;
-  color: var(--dsw-alias-brand-primary);
+  color: var(--ob-brand-text);
   animation: fadeOut 0.12s ease-out 0.14s both;
 }
 
 .glyph {
   position: relative;
   display: flex;
-  color: var(--dsw-static-neutral-bluish-00);
+  color: var(--ob-text-on-brand);
   animation: fadeIn 0.1s ease-out 0.26s both;
 }
 
@@ -113,7 +118,7 @@
   }
 
   50% {
-    scale: 1.1;
+    scale: 1.12;
   }
 }
 
@@ -124,7 +129,7 @@
   }
   to {
     transform: scale(1);
-    opacity: 0.75;
+    opacity: 0.85;
   }
 }
 
@@ -153,21 +158,5 @@
 
   .halo {
     scale: none;
-  }
-}
-
-.loading {
-  width: 14px;
-  height: 14px;
-  box-sizing: border-box;
-  border-radius: 50%;
-  border: 1.5px solid var(--dsw-alias-border-l2);
-  border-top-color: var(--dsw-alias-label-tertiary);
-  animation: spin 0.8s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
   }
 }

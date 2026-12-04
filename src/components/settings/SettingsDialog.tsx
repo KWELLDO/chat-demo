@@ -1,11 +1,8 @@
 import clsx from 'clsx'
 import { useRef, useState, type ReactNode } from 'react'
 import {
-  IconDarkOutline16,
   IconDataOutline16,
   IconDownloadOutline16,
-  IconFollowsystemOutline16,
-  IconLightOutline16,
   IconLoadingOutline16,
   IconSettingsOutline16,
   IconThinkOutline16,
@@ -23,10 +20,8 @@ import {
   isChineseBrowser,
   setLocale,
   setLocation,
-  setThemePreference,
   setTtsVoice,
   useSettings,
-  type ThemePreference,
 } from '../../services/settings.js'
 import { useTranslate, type TranslationKey } from '../../i18n/index.js'
 import { Button } from '../base/Button.js'
@@ -40,7 +35,8 @@ import { closeSettings, useSettingsDialog, type SettingsSection } from './settin
 import styles from './Settings.module.css'
 
 /**
- * 设置弹窗：分「通用设置」（主题、语言、朗读音色、位置）、「模型设置」（服务来源、连接、模型、附件与语音）与「数据管理」（导入、导出、删除）。
+ * 设置弹窗：分「通用设置」（语言、朗读音色、位置）、「模型设置」（服务来源、连接、模型、附件与语音）与「数据管理」（导入、导出、删除）。
+ * 黑曜石只有暗色形态，主题选择器已下线。
  * 桌面端为居中弹窗、左侧导航；移动端为底部弹层、导航横排在内容上方
  */
 export const SettingsDialog = () => {
@@ -104,7 +100,6 @@ const SettingsContent = ({
         <div role="tabpanel" className={styles.content}>
           {section === 'general' ? (
             <>
-              <ThemeSetting />
               <LocaleSetting />
               <TtsVoiceSetting />
               <LocationSetting />
@@ -348,57 +343,6 @@ const ImportConfirm = ({
     >
       <div className={styles.importConfirmText}>{t('historyImportConfirmDescription')}</div>
     </Modal>
-  )
-}
-
-const themeOptions: { value: ThemePreference; label: TranslationKey; icon: ReactNode }[] = [
-  {
-    value: 'light',
-    label: 'avatarMenuSettingsDialogThemeSelectLightOption',
-    icon: <IconLightOutline16 />,
-  },
-  {
-    value: 'dark',
-    label: 'avatarMenuSettingsDialogThemeSelectDarkOption',
-    icon: <IconDarkOutline16 />,
-  },
-  {
-    value: 'system',
-    label: 'avatarMenuSettingsDialogThemeSelectSystemOption',
-    icon: <IconFollowsystemOutline16 />,
-  },
-]
-
-/**
- * 主题项：标题下方浅色 / 深色 / 跟随系统三个选块。
- * 与下方语言选项连续排列。
- */
-const ThemeSetting = () => {
-  const t = useTranslate()
-  const themePreference = useSettings((state) => state.themePreference)
-  const label = t('avatarMenuSettingsDialogThemeItemLabel')
-  return (
-    <div className={styles.theme}>
-      {label}
-      <div role="radiogroup" aria-label={label} className={styles.themeOptions}>
-        {themeOptions.map((option) => (
-          <button
-            key={option.value}
-            type="button"
-            role="radio"
-            aria-checked={themePreference === option.value}
-            className={clsx(
-              styles.themeOption,
-              themePreference === option.value && styles.themeOptionSelected
-            )}
-            onClick={() => setThemePreference(option.value)}
-          >
-            {option.icon}
-            {t(option.label)}
-          </button>
-        ))}
-      </div>
-    </div>
   )
 }
 

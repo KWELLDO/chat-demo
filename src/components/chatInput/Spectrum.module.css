@@ -6,23 +6,24 @@
   position: absolute;
   top: calc(50% + 8px);
   translate: 0 -50%;
-  left: 16px;
-  right: 12px;
+  left: var(--ob-space-4);
+  right: var(--ob-space-3);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 3px;
   height: 36px;
-  opacity: 0.7;
+  opacity: 0.9;
   pointer-events: none;
 }
 
+/* 柱子：深红为主，顶部提亮，柱高变化时像一根烧红的炭 */
 .bar {
   flex-shrink: 0;
   width: 2px;
   height: 5px;
   border-radius: 1px;
-  background-color: var(--dsw-alias-button-info-hover, #679efe);
+  background: linear-gradient(to top, var(--ob-brand), var(--ob-brand-text));
   transform-origin: center;
   will-change: transform;
 }

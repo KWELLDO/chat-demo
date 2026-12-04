@@ -10,13 +10,7 @@ import { selectedChild, type ExplainNode, type ExplainTree } from '../../service
 import { enterNode } from './explainPanelState.js'
 import styles from './ExplainPanel.module.css'
 
-export const ExplainPreview = ({
-  tree,
-  node,
-}: {
-  tree: ExplainTree
-  node: ExplainNode | null
-}) => {
+export const ExplainPreview = ({ tree, node }: { tree: ExplainTree; node: ExplainNode | null }) => {
   const t = useTranslate()
   const selected = selectedChild(tree, node)
   return (

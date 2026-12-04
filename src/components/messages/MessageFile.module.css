@@ -8,11 +8,13 @@
   height: var(--message-file-image-size, 120px);
   padding: 0;
   overflow: hidden;
-  border-radius: 16px;
-  border: 1px solid var(--dsw-alias-border-l2);
-  background-color: var(--dsw-alias-markdown-placeholder);
+  border-radius: var(--ob-radius-m);
+  border: 1px solid var(--ob-border-hairline);
+  background-color: var(--ob-bg-layer-3);
+  box-shadow: var(--ob-highlight);
   font: inherit;
   text-decoration: none;
+  transition: border-color var(--ob-duration) var(--ob-ease);
 
   img {
     display: block;
@@ -32,44 +34,50 @@ button.image {
   cursor: pointer;
 }
 
+a.image:hover {
+  border-color: var(--ob-border-strong);
+}
+
 .failedIcon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
-  color: var(--dsw-alias-label-secondary);
+  width: var(--ob-space-8);
+  height: var(--ob-space-8);
+  color: var(--ob-text-tertiary);
 }
 
+/* 可重试：描边转语义红，提示这是一处待修复的断口 */
 .retryImage {
-  border-color: var(--dsw-alias-state-error-primary);
+  border-color: var(--ob-danger-border);
 }
 
+/* 蒙层：压暗缩略图，颜色由黑曜石底色混出，不引入额外色值 */
 .overlay {
   position: absolute;
   inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--dsw-static-neutral-bluish-00);
-  background-color: rgba(0, 0, 0, 0.3);
+  color: var(--ob-text-primary);
+  background-color: color-mix(in srgb, var(--ob-bg-void) 45%, transparent);
 
   svg {
-    width: 20px;
-    height: 20px;
+    width: var(--ob-space-5);
+    height: var(--ob-space-5);
   }
 }
 
 .retryOverlay {
-  background-color: rgba(0, 0, 0, 0.4);
-  transition: background-color var(--ds-transition-duration) var(--ds-ease-in-out);
+  background-color: color-mix(in srgb, var(--ob-bg-void) 58%, transparent);
+  transition: background-color var(--ob-duration) var(--ob-ease);
 
   button:hover > & {
-    background-color: rgba(0, 0, 0, 0.5);
+    background-color: color-mix(in srgb, var(--ob-bg-void) 70%, transparent);
   }
 }
 
-/* 失败原因：底部 60px 渐变上的白字，超出两行省略 */
+/* 失败原因：底部渐变上的亮字，超出两行省略 */
 .reason {
   position: absolute;
   right: 0;
@@ -80,14 +88,18 @@ button.image {
   justify-content: center;
   box-sizing: border-box;
   min-height: min(60px, 100%);
-  padding: 0 4px 8px;
-  font-size: 11px;
+  padding: 0 var(--ob-space-1) var(--ob-space-2);
+  font-size: var(--ob-text-2xs);
   line-height: 14px;
-  font-weight: 500;
+  font-weight: var(--ob-weight-medium);
   text-align: center;
   word-break: break-word;
-  color: var(--dsw-static-neutral-bluish-00);
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.65));
+  color: var(--ob-text-primary);
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--ob-bg-void) 80%, transparent)
+  );
   pointer-events: none;
 }
 
@@ -95,21 +107,5 @@ button.image {
 @container (max-width: 63px) {
   .reason {
     display: none;
-  }
-}
-
-.spinner {
-  width: 20px;
-  height: 20px;
-  box-sizing: border-box;
-  border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.4);
-  border-top-color: #fff;
-  animation: spin 0.8s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
   }
 }

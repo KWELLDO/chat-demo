@@ -12,12 +12,7 @@ import { Markdown } from '../markdown/Markdown.js'
 import { buildReplyView } from '../../services/chat/view.js'
 import type { Message } from '../../services/chat/types.js'
 import { describeExplainError } from '../../services/explain/describe.js'
-import {
-  followupDrafts,
-  reExplain,
-  sendFollowup,
-  stopExplanation,
-} from './explainPanelState.js'
+import { followupDrafts, reExplain, sendFollowup, stopExplanation } from './explainPanelState.js'
 import type { ExplainFollowup, ExplainNode, ExplainTree } from '../../services/explain/tree.js'
 import styles from './ExplainPanel.module.css'
 
@@ -127,7 +122,9 @@ const NodeLayer = ({ tree, node }: { tree: ExplainTree; node: ExplainNode }) => 
           )}
         </span>
       </div>
-      {node.context ? <blockquote className={styles.contextQuote}>{node.context}</blockquote> : null}
+      {node.context ? (
+        <blockquote className={styles.contextQuote}>{node.context}</blockquote>
+      ) : null}
       <div
         className={styles.nodeBody}
         data-explain-scope=""
@@ -154,7 +151,12 @@ const NodeLayer = ({ tree, node }: { tree: ExplainTree; node: ExplainNode }) => 
       {node.followups.length > 0 ? (
         <div className={styles.followups}>
           {node.followups.map((followup) => (
-            <FollowupItem key={followup.id} messageId={tree.messageId} node={node} followup={followup} />
+            <FollowupItem
+              key={followup.id}
+              messageId={tree.messageId}
+              node={node}
+              followup={followup}
+            />
           ))}
         </div>
       ) : null}
@@ -184,7 +186,8 @@ const NodeLayer = ({ tree, node }: { tree: ExplainTree; node: ExplainNode }) => 
 const RootLayer = ({ message }: { message: Message }) => {
   const t = useTranslate()
   const assistantMarkdown = useMemo(
-    () => (message.role === 'assistant' ? buildReplyView(message, false).answer?.markdown ?? '' : ''),
+    () =>
+      message.role === 'assistant' ? (buildReplyView(message, false).answer?.markdown ?? '') : '',
     [message]
   )
   return (

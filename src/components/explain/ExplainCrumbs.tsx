@@ -10,7 +10,7 @@ export const ExplainCrumbs = ({ tree }: { tree: ExplainTree }) => {
     <nav className={styles.crumbs} aria-label={t('explainPanelTitle')}>
       {tree.focusPath.map((id, index) => {
         const isLast = index === tree.focusPath.length - 1
-        const label = index === 0 ? t('explainRootCrumb') : findNode(tree, id)?.term ?? ''
+        const label = index === 0 ? t('explainRootCrumb') : (findNode(tree, id)?.term ?? '')
         return (
           <span key={id} className={styles.crumbItem}>
             {index > 0 ? <span className={styles.crumbSep}>›</span> : null}
@@ -19,11 +19,7 @@ export const ExplainCrumbs = ({ tree }: { tree: ExplainTree }) => {
                 {label}
               </span>
             ) : (
-              <button
-                type="button"
-                className={styles.crumbLink}
-                onClick={() => jumpToCrumb(index)}
-              >
+              <button type="button" className={styles.crumbLink} onClick={() => jumpToCrumb(index)}>
                 {label}
               </button>
             )}

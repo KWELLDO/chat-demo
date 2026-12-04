@@ -5,11 +5,7 @@
 import { useState } from 'react'
 import clsx from 'clsx'
 import { useTranslate } from '../../i18n/index.js'
-import {
-  IconChevronRightOutline14,
-  IconCloseFill14,
-  IconLoadingOutline16,
-} from '../base/icons.js'
+import { IconChevronRightOutline14, IconCloseFill14, IconLoadingOutline16 } from '../base/icons.js'
 import { IconButton } from '../base/IconButton.js'
 import { formatDate } from '../../utils/format.js'
 import {
@@ -27,8 +23,7 @@ import {
 } from './explainPanelState.js'
 import styles from './ExplainPanel.module.css'
 
-const depthClass = (depth: number) =>
-  styles[`depth${Math.min(depth, 4)}`] ?? styles.depth4
+const depthClass = (depth: number) => styles[`depth${Math.min(depth, 4)}`] ?? styles.depth4
 
 const StatusIcon = ({ node }: { node: ExplainNode }) => {
   const t = useTranslate()

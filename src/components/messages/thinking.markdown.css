@@ -1,6 +1,7 @@
+/* 思考过程的小号 markdown 排版：跟随时间线的次要色，不与正文争抢注意力 */
 .ds-think-content .ds-markdown {
-  font: var(--dsw-font-markdown-small);
-  color: var(--dsw-alias-label-secondary);
+  font: var(--ob-md-small);
+  color: var(--ob-text-secondary);
 
   h1,
   h2,
@@ -9,7 +10,7 @@
   h5,
   h6,
   .ds-markdown-paragraph {
-    margin: 12px 0;
+    margin: var(--ob-space-3) 0;
   }
   h1,
   h2,
@@ -17,31 +18,31 @@
   h4,
   h5,
   h6 {
-    font: var(--dsw-font-markdown-small-strong);
+    font: var(--ob-md-small-strong);
   }
 
   code {
-    font: var(--dsw-font-markdown-code-block);
+    font: var(--ob-md-code-block);
   }
 
   hr {
-    margin: 28px 0;
+    margin: var(--ob-space-7) 0;
   }
 
   blockquote {
-    margin: 12px 0 0;
+    margin: var(--ob-space-3) 0 0;
   }
 
   ul,
   ol {
-    margin: 12px 0;
+    margin: var(--ob-space-3) 0;
   }
 
   th {
-    font: var(--dsw-font-markdown-small-strong);
+    font: var(--ob-md-small-strong);
   }
   td {
-    font: var(--dsw-font-markdown-small);
+    font: var(--ob-md-small);
   }
 
   h3 + ul,
@@ -52,7 +53,7 @@
   h4 + ol,
   h5 + ol,
   h6 + ol {
-    margin-top: 4px;
+    margin-top: var(--ob-space-1);
   }
   h3:has(+ ul),
   h4:has(+ ul),
@@ -62,15 +63,15 @@
   h4:has(+ ol),
   h5:has(+ ol),
   h6:has(+ ol) {
-    margin-bottom: 4px;
+    margin-bottom: var(--ob-space-1);
   }
   .ds-markdown-paragraph + ul,
   .ds-markdown-paragraph + ol {
-    margin-top: 4px;
+    margin-top: var(--ob-space-1);
   }
   .ds-markdown-paragraph:has(+ ol),
   .ds-markdown-paragraph:has(+ ol) {
-    margin-bottom: 4px;
+    margin-bottom: var(--ob-space-1);
   }
 
   li > ul,

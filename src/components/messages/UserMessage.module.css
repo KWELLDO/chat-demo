@@ -2,10 +2,10 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  padding-bottom: 16px;
+  padding-bottom: var(--ob-space-4);
 
   &.isFirst {
-    padding-top: 34px;
+    padding-top: var(--ob-space-8);
   }
 
   &:hover .actions {
@@ -18,24 +18,29 @@
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: flex-end;
-  gap: 10px;
+  gap: var(--ob-space-2);
   max-width: 100%;
-  margin-bottom: 8px;
+  margin-bottom: var(--ob-space-2);
 }
 
 .filesWithDocuments {
   --message-file-image-size: 64px;
 }
 
+/* 用户气泡：黑曜石层 2 + 发丝描边 + 顶边高光，左下角收窄成「指向自己」的断口 */
 .bubble {
   max-width: calc(100% - 88px);
   box-sizing: border-box;
-  padding: 10px 16px;
-  border-radius: 22px;
-  font-size: 16px;
-  line-height: 24px;
-  color: var(--dsw-alias-label-primary);
-  background-color: var(--dsw-specific-bubble);
+  padding: var(--ob-space-3) var(--ob-space-4);
+  border: 1px solid var(--ob-border-hairline);
+  border-radius: var(--ob-radius-l) var(--ob-radius-l) var(--ob-radius-xs) var(--ob-radius-l);
+  box-shadow:
+    var(--ob-highlight),
+    var(--ob-shadow-s);
+  font-size: var(--ob-text-l);
+  line-height: var(--ob-leading-normal);
+  color: var(--ob-text-primary);
+  background-color: var(--ob-bg-layer-2);
   white-space: pre-wrap;
   word-break: break-word;
 }
@@ -49,17 +54,17 @@
 .bottom {
   display: flex;
   align-items: center;
-  gap: 10px;
-  height: 28px;
-  margin-top: 6px;
+  gap: var(--ob-space-2);
+  height: var(--ob-control-xs);
+  margin-top: var(--ob-space-1);
 }
 
 .actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--ob-space-1);
   opacity: 0;
-  transition: opacity var(--ds-transition-duration) var(--ds-ease-in-out);
+  transition: opacity var(--ob-duration) var(--ob-ease);
 
   &:focus-within {
     opacity: 1;
@@ -73,9 +78,12 @@
 .editor {
   width: 100%;
   box-sizing: border-box;
-  border: 1px solid var(--dsw-alias-brand-primary);
-  border-radius: 22px;
-  background-color: var(--dsw-alias-bg-base);
+  border: 1px solid var(--ob-brand-border);
+  border-radius: var(--ob-radius-l);
+  background-color: var(--ob-bg-layer-2);
+  box-shadow:
+    var(--ob-highlight),
+    0 0 0 4px var(--ob-brand-wash);
   overflow: hidden;
 }
 
@@ -83,22 +91,23 @@
   display: block;
   width: 100%;
   box-sizing: border-box;
-  min-height: 44px;
+  min-height: var(--ob-control-xl);
   max-height: 202px;
-  padding: 10px 16px;
+  padding: var(--ob-space-3) var(--ob-space-4);
   border: none;
   outline: none;
   resize: none;
   font: inherit;
-  font-size: 16px;
-  line-height: 24px;
-  color: var(--dsw-alias-label-primary);
+  font-size: var(--ob-text-l);
+  line-height: var(--ob-leading-normal);
+  color: var(--ob-text-primary);
+  caret-color: var(--ob-brand-text);
   background: transparent;
 }
 
 .editorActions {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
-  margin: 6px 10px 10px;
+  gap: var(--ob-space-2);
+  margin: var(--ob-space-1) var(--ob-space-3) var(--ob-space-3);
 }

@@ -1,34 +1,45 @@
+/*
+ * Markdown 正文排版。
+ * 类名由 MarkdownAstRenderer / CodeBlock 产出，CSS 侧不改名。
+ * 基调：中性灰白文字 + 发丝描边；深红只出现在链接、引用竖线、勾选框与焦点上。
+ */
+
 .ds-markdown {
-  font: var(--dsw-font-markdown-base);
-  color: var(--dsw-alias-label-primary);
+  font: var(--ob-md-body);
+  color: var(--ob-text-primary);
 }
 
 .ds-markdown strong {
-  font-weight: 600;
+  font-weight: var(--ob-weight-semibold);
 }
 
 .ds-markdown img {
   max-width: 100%;
 }
 
+/* ---------- 标题 ---------- */
+
 .ds-markdown {
   h1 {
-    font: var(--dsw-font-markdown-h1);
+    font: var(--ob-md-h1);
+    letter-spacing: var(--ob-tracking-tight);
   }
   h2 {
-    font: var(--dsw-font-markdown-h2);
+    font: var(--ob-md-h2);
+    letter-spacing: var(--ob-tracking-tight);
   }
   h3 {
-    font: var(--dsw-font-markdown-h3);
+    font: var(--ob-md-h3);
   }
   h4 {
-    font: var(--dsw-font-markdown-h4);
+    font: var(--ob-md-h4);
   }
   h5,
   h6 {
-    font: var(--dsw-font-markdown-base-strong);
+    font: var(--ob-md-body-strong);
   }
 }
+
 .ds-markdown {
   h1 strong,
   h2 strong,
@@ -39,22 +50,25 @@
     font-weight: inherit;
   }
 }
+
 .ds-markdown {
   h1,
   h2,
   h3 {
-    margin: 32px 0 16px 0;
+    margin: var(--ob-space-8) 0 var(--ob-space-4);
   }
 }
+
 .ds-markdown {
   h4,
   h5,
   h6,
   .ds-markdown-paragraph {
-    margin: 16px 0;
+    margin: var(--ob-space-4) 0;
   }
 }
 
+/* 标题后紧跟列表：收紧上下间距，让层级归属一眼可辨 */
 .ds-markdown {
   h4 + ul,
   h5 + ul,
@@ -62,7 +76,7 @@
   h4 + ol,
   h5 + ol,
   h6 + ol {
-    margin-top: 8px;
+    margin-top: var(--ob-space-2);
   }
   h4:has(+ ul),
   h5:has(+ ul),
@@ -70,59 +84,71 @@
   h4:has(+ ol),
   h5:has(+ ol),
   h6:has(+ ol) {
-    margin-bottom: 8px;
+    margin-bottom: var(--ob-space-2);
   }
 }
 
+/* ---------- 链接 ---------- */
+
+/* 用透明边框占位，hover 时切换成下划线不引起文字抖动 */
 .ds-markdown a:not(.ds-a) {
-  color: var(--dsw-alias-brand-text);
-  transition: box-shadow var(--ds-transition-duration) var(--ds-ease-in-out);
   position: relative;
-  text-decoration: none;
-  border-left: 3px solid rgba(255 255 255 / 0);
-  border-right: 3px solid rgba(255 255 255 / 0);
-  border-top: 2px solid rgba(255 255 255 / 0);
-  border-bottom: 2px solid rgba(255 255 255 / 0);
-  margin-left: -3px;
   margin-right: -3px;
+  margin-left: -3px;
+  border-top: 2px solid transparent;
+  border-right: 3px solid transparent;
+  border-bottom: 2px solid transparent;
+  border-left: 3px solid transparent;
+  color: var(--ob-brand-text);
+  text-decoration: none;
+  transition: color var(--ob-duration) var(--ob-ease);
+
   &:hover,
   :focus {
     outline: none;
-    text-decoration: underline var(--dsw-alias-brand-text);
+    color: var(--ob-brand-text-hover);
+    text-decoration: underline var(--ob-brand-text);
   }
 }
 
 .ds-markdown a:not(.ds-a):focus-visible {
-  box-shadow: 0 0 0 2px var(--dsw-alias-brand-text);
+  box-shadow: 0 0 0 2px var(--ob-brand-border);
 }
+
+/* ---------- 列表 ---------- */
 
 .ds-markdown li > ul,
 .ds-markdown li > ol {
-  margin-top: 4px;
+  margin-top: var(--ob-space-1);
 }
 
 .ds-markdown ul,
 .ds-markdown ol {
-  margin: 16px 0;
+  margin: var(--ob-space-4) 0;
   padding-left: 18px;
 }
+
 .ds-markdown li:not(:first-child) {
   margin-top: 6px;
 }
+
 .ds-markdown li::marker {
   line-height: 28px;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--ob-text-tertiary);
 }
 
 .ds-markdown ul > .ds-markdown-task-list-item {
   list-style: none;
 }
+
 .ds-markdown ul > .ds-markdown-task-list-item > .ds-markdown-task-checkbox {
   margin-left: -18px;
 }
+
 .ds-markdown .ds-markdown-task-list-item > .ds-markdown-task-checkbox {
-  color: var(--dsw-alias-label-secondary);
+  color: var(--ob-brand-text);
 }
+
 .ds-markdown .ds-markdown-task-list-item > .ds-markdown-task-checkbox + .ds-markdown-paragraph {
   display: inline;
 }
@@ -131,75 +157,108 @@
 .ds-markdown ol ol {
   list-style-position: inside;
   padding-left: 0;
+
   li p {
     display: inline;
   }
 }
 
+/* ---------- 分隔线 / 引用 ---------- */
+
 .ds-markdown hr {
   display: block;
-  border: none;
   height: 1px;
-  margin: 32px 0;
-  background: var(--dsw-alias-border-l2);
+  margin: var(--ob-space-8) 0;
+  border: none;
+  background: var(--ob-border-hairline);
 }
 
+/* 引用块：左侧 2px 深红竖线 + 极淡底，是正文中唯一的红色面 */
 .ds-markdown blockquote {
-  border-left: 2px solid var(--dsw-alias-label-caption);
-  margin: 16px 0 0;
-  padding-left: 14px;
+  margin: var(--ob-space-4) 0 0;
+  padding: var(--ob-space-2) var(--ob-space-4);
+  border-left: 2px solid var(--ob-brand);
+  border-radius: 0 var(--ob-radius-s) var(--ob-radius-s) 0;
+  background: var(--ob-brand-wash);
+  color: var(--ob-text-secondary);
 }
+
+.ds-markdown blockquote > *:first-child {
+  margin-top: 0;
+}
+
+.ds-markdown blockquote > *:last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- 表格 ---------- */
 
 .ds-markdown table {
-  border-collapse: collapse;
   width: max-content;
   max-width: max-content;
+  border-collapse: collapse;
 }
+
 .ds-markdown th {
-  text-align: start;
-  padding: 10px 16px;
-  border-bottom: 1px solid var(--dsw-alias-border-l3);
-  border-top: none;
-  font: var(--dsw-font-markdown-table-head);
   max-width: 320px;
   max-width: min(30vw, 320px);
   min-width: 100px;
+  padding: var(--ob-space-2) var(--ob-space-4);
+  border-top: none;
+  border-bottom: 1px solid var(--ob-border-strong);
+  font: var(--ob-md-table-head);
+  color: var(--ob-text-primary);
+  text-align: start;
 }
+
 .ds-markdown th:first-child {
   padding-left: 0;
 }
+
 .ds-markdown td {
-  padding: 10px 16px;
-  border-bottom: 1px solid var(--dsw-alias-border-l2);
-  font: var(--dsw-font-markdown-table);
   max-width: 320px;
   max-width: min(30vw, 320px);
   min-width: 100px;
+  padding: var(--ob-space-2) var(--ob-space-4);
+  border-bottom: 1px solid var(--ob-border-hairline);
+  font: var(--ob-md-table);
+  color: var(--ob-text-secondary);
 }
+
 .ds-markdown td:first-child {
   padding-left: 0;
 }
+
 .ds-markdown td:last-child {
   padding-right: 0;
 }
 
+.markdown-table-wrapper {
+  overflow-x: auto;
+}
+
+/* ---------- 代码 ---------- */
+
 .ds-markdown pre {
-  margin: 16px 0;
-  font-family: var(--ds-font-family-code);
+  margin: var(--ob-space-4) 0;
   overflow: auto;
+  font-family: var(--ob-font-family-code);
 }
 
 .ds-markdown code {
   display: inline-flex;
   align-items: center;
   box-sizing: border-box;
-  font: var(--dsw-font-markdown-code);
-  font-family: var(--ds-font-family-code);
-  font-size: 0.875em !important;
-  background-color: var(--dsw-alias-markdown-inline-code);
-  border-radius: 6px;
   padding: 0 5px;
+  border: 1px solid var(--ob-border-hairline);
+  border-radius: var(--ob-radius-xs);
+  background-color: var(--ob-bg-layer-3);
+  color: var(--ob-text-primary);
+  font: var(--ob-md-code);
+  font-family: var(--ob-font-family-code);
+  font-size: 0.875em !important;
 }
+
 .ds-markdown {
   h1,
   h2,
@@ -208,29 +267,78 @@
   h5,
   h6 {
     code {
+      border-color: transparent;
+      background-color: var(--ob-bg-layer-2);
       font: inherit;
-      font-family: var(--ds-font-family-code);
+      font-family: var(--ob-font-family-code);
     }
   }
 }
 
 .ds-markdown {
   table code {
-    font-size: 13px;
+    font-size: var(--ob-text-s);
   }
 }
 
+/* 代码块：黑曜石表面 + 发丝描边 + 顶边高光 */
+.md-code-block {
+  --dsl-code-block-border-radius: var(--ob-radius-m);
+
+  margin: var(--ob-space-4) 0;
+  border: 1px solid var(--ob-border-hairline);
+  border-radius: var(--dsl-code-block-border-radius);
+  background: var(--ob-bg-layer-1);
+  box-shadow: var(--ob-highlight);
+  color: var(--ob-text-primary);
+}
+
+.md-code-block:not(:last-child) {
+  margin-bottom: 11px;
+}
+
+.md-code-block-banner {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--ob-border-hairline);
+  border-top-left-radius: var(--dsl-code-block-border-radius);
+  border-top-right-radius: var(--dsl-code-block-border-radius);
+  background: var(--ob-bg-layer-2);
+  font: var(--ob-text-s) / 1.5 var(--ob-font-family);
+  color: var(--ob-text-tertiary);
+}
+
+.md-code-block > pre {
+  margin: 0 !important;
+  padding: var(--ob-space-4);
+  font: var(--ob-md-code-block);
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.md-code-block-switch {
+  display: flex;
+  gap: var(--ob-space-1);
+
+  [aria-pressed='true'] {
+    background: var(--ob-brand-wash);
+    color: var(--ob-brand-text);
+  }
+}
+
+/* ---------- 公式 ---------- */
+
 .ds-markdown-math.katex-display {
   display: block;
-  text-align: center;
+  max-width: 100%;
+  padding: var(--ob-space-1);
   overflow-x: auto;
   overflow-y: hidden;
-  max-width: 100%;
-  padding: 4px;
+  text-align: center;
 }
 
 .ds-markdown > * .ds-markdown-math {
-  margin: 16px 0;
+  margin: var(--ob-space-4) 0;
 }
 
 .ds-markdown > * .ds-markdown-math:first-child {
@@ -241,8 +349,10 @@
   margin-bottom: 0;
 }
 
+/* ---------- 段落与首尾边距收敛 ---------- */
+
 .ds-markdown li > .ds-markdown-paragraph {
-  margin: 8px 0;
+  margin: var(--ob-space-2) 0;
 }
 
 .ds-markdown li > *:first-child {
@@ -270,94 +380,50 @@
 }
 
 .ds-markdown-html {
-  font-family: var(--ds-font-family-code);
+  font-family: var(--ob-font-family-code);
 }
+
+/* ---------- 引用角标 ---------- */
 
 .ds-markdown-cite {
   position: relative;
   top: -5px;
-  height: 14px;
-  padding: 0 4px;
-  min-width: 14px;
-  font-variant: tabular-nums;
-  border-radius: 6px 6px 6px 0;
-  box-shadow: inset 0 0 0 0.5px var(--dsw-alias-border-l1);
-  box-sizing: border-box;
-  user-select: none;
-  white-space: nowrap;
-
-  background: var(--dsw-alias-markdown-placeholder);
-  font: 500 9px/14px var(--ds-font-family-code);
-  color: var(--dsw-alias-label-tertiary);
-
   display: inline-flex;
-  justify-content: center;
-  align-items: center;
   flex-shrink: 0;
-
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 14px;
+  height: 14px;
   margin: 0 2px;
+  padding: 0 4px;
+  border-radius: var(--ob-radius-xs) var(--ob-radius-xs) var(--ob-radius-xs) 0;
+  background: var(--ob-bg-layer-3);
+  box-shadow: inset 0 0 0 0.5px var(--ob-border);
+  color: var(--ob-text-tertiary);
+  font: var(--ob-weight-medium) 9px/14px var(--ob-font-family-code);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  user-select: none;
   cursor: pointer;
+  transition:
+    background-color var(--ob-duration-fast) var(--ob-ease),
+    color var(--ob-duration-fast) var(--ob-ease);
+
   + .ds-markdown-cite {
     margin-left: 0;
   }
 }
 
 .ds-markdown-cite:hover {
-  background: var(--dsw-alias-markdown-citation);
+  background: var(--ob-brand-wash);
+  color: var(--ob-brand-text);
 }
 
-.ds-markdown .md-code-block {
-  margin: 16px 0;
-}
-
-.md-code-block {
-  --dsl-code-block-banner-background-color: var(--dsw-alias-markdown-code-block-banner);
-  --dsl-code-block-border-radius: 12px;
-  --dsl-code-block-banner-font: var(--dsw-font-xs-13);
-  --dsl-code-block-content-font: var(--dsw-font-markdown-code-block);
-
-  color: var(--dsw-alias-label-primary);
-  background: var(--dsw-alias-markdown-code-block);
-  border-radius: var(--dsl-code-block-border-radius);
-}
-
-.md-code-block:not(:last-child) {
-  margin-bottom: 11px;
-}
-
-.md-code-block-banner {
-  background: var(--dsl-code-block-banner-background-color);
-  display: flex;
-  justify-content: space-between;
-  font: var(--dsl-code-block-banner-font);
-  border-top-left-radius: var(--dsl-code-block-border-radius);
-  border-top-right-radius: var(--dsl-code-block-border-radius);
-}
-
-.md-code-block > pre {
-  font: var(--dsl-code-block-content-font);
-  padding: 16px;
-  margin: 0 !important;
-  white-space: pre-wrap;
-  word-break: break-all;
-}
-
-.markdown-table-wrapper {
-  overflow-x: auto;
-}
-
-.md-code-block-switch {
-  display: flex;
-  gap: 4px;
-
-  [aria-pressed='true'] {
-    background: var(--dsw-alias-markdown-code-block);
-    color: var(--dsw-alias-label-primary);
-  }
-}
+/* ---------- Mermaid ---------- */
 
 .md-mermaid-diagram {
-  padding: 16px;
+  padding: var(--ob-space-4);
   overflow: auto;
   text-align: center;
 
@@ -374,7 +440,7 @@
   align-items: center;
   justify-content: center;
   min-height: 160px;
-  padding: 16px;
-  color: var(--dsw-alias-label-secondary);
-  font-size: 14px;
+  padding: var(--ob-space-4);
+  color: var(--ob-text-secondary);
+  font-size: var(--ob-text-m);
 }

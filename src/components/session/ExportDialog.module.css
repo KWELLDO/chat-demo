@@ -1,41 +1,46 @@
-.dialog {
+/* 导出弹窗：玻璃浮层，顶边高光 + 深阴影。写两遍类名以稳定压过 Modal 的底色 */
+.dialog.dialog {
   width: 480px;
   max-height: calc(100vh - 64px);
+  background-color: var(--ob-glass-bg);
+  backdrop-filter: var(--ob-glass-blur);
 }
 
 .dialogMain {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--ob-space-3);
   min-height: 0;
 }
 
 .toolbar {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--ob-space-3);
 }
 
 .search {
   flex: 1;
   min-width: 0;
   box-sizing: border-box;
-  height: 36px;
-  padding: 0 14px;
-  border: 1px solid var(--dsw-alias-border-l2);
-  border-radius: 18px;
+  height: var(--ob-control-m);
+  padding: 0 var(--ob-space-4);
+  border: 1px solid var(--ob-border-hairline);
+  border-radius: var(--ob-radius-m);
   outline: none;
-  background: transparent;
-  color: var(--dsw-alias-label-primary);
+  background-color: var(--ob-bg-layer-2);
+  color: var(--ob-text-primary);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--ob-text-m);
+  box-shadow: var(--ob-highlight);
+  transition: border-color var(--ob-duration) var(--ob-ease);
 
   &:focus {
-    border-color: var(--dsw-alias-brand-primary);
+    border-color: var(--ob-brand-border);
   }
 
   &::placeholder {
-    color: var(--dsw-alias-label-caption);
+    color: var(--ob-text-caption);
   }
 }
 
@@ -44,93 +49,106 @@
   padding: 0;
   border: none;
   background: none;
-  color: var(--dsw-alias-brand-text);
+  color: var(--ob-brand-text);
   font: inherit;
-  font-size: 14px;
-  line-height: 22px;
+  font-size: var(--ob-text-s);
+  line-height: var(--ob-leading-normal);
   cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--ob-brand-text-hover);
+    }
+  }
 }
 
 .formatRow {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--ob-space-3);
 }
 
 .formatLabel {
-  font-size: 12px;
-  color: var(--dsw-alias-label-tertiary);
+  font-size: var(--ob-text-xs);
+  color: var(--ob-text-tertiary);
 }
 
+/* 格式分段器：一块下沉的槽，选中项抬起并带顶边高光 */
 .formatSeg {
   display: flex;
   gap: 2px;
   padding: 2px;
-  border-radius: 8px;
-  background: var(--dsw-alias-interactive-bg-hover);
+  border: 1px solid var(--ob-border-hairline);
+  border-radius: var(--ob-radius-s);
+  background-color: var(--ob-bg-layer-2);
 }
 
 .formatBtn {
-  padding: 4px 12px;
+  padding: var(--ob-space-1) var(--ob-space-3);
   border: none;
-  border-radius: 6px;
+  border-radius: var(--ob-radius-xs);
   background: transparent;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--ob-text-tertiary);
   font: inherit;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 18px;
+  font-size: var(--ob-text-xs);
+  font-weight: var(--ob-weight-medium);
+  line-height: var(--ob-leading-normal);
   cursor: pointer;
-  transition: background-color 0.15s, color 0.15s;
+  transition:
+    background-color var(--ob-duration-fast) var(--ob-ease),
+    color var(--ob-duration-fast) var(--ob-ease);
 
-  &:hover {
-    color: var(--dsw-alias-label-primary);
+  @media (hover: hover) {
+    &:hover {
+      color: var(--ob-text-primary);
+    }
   }
 }
 
 .formatBtnActive {
-  background: var(--dsw-alias-bg-primary);
-  color: var(--dsw-alias-label-primary);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+  background-color: var(--ob-bg-layer-4);
+  color: var(--ob-text-primary);
+  box-shadow: var(--ob-highlight);
 }
 
 .error {
-  font-size: 12px;
-  line-height: 18px;
-  color: var(--dsw-alias-state-error-primary);
+  font-size: var(--ob-text-xs);
+  line-height: var(--ob-leading-normal);
+  color: var(--ob-danger);
 }
 
 .list {
   flex: 1;
   min-height: 120px;
   max-height: 380px;
+  padding: var(--ob-space-1);
+  border: 1px solid var(--ob-border-hairline);
+  border-radius: var(--ob-radius-m);
+  background-color: var(--ob-bg-layer-2);
   overflow-y: auto;
 }
 
 .empty {
-  padding: 24px 0;
+  padding: var(--ob-space-6) 0;
   text-align: center;
-  color: var(--dsw-alias-label-tertiary);
-}
-
-.groupLabel {
-  padding: 8px 4px 4px;
-  font-size: 12px;
-  line-height: 18px;
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--ob-text-tertiary);
 }
 
 .item {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 8px;
-  border-radius: 10px;
+  gap: var(--ob-space-3);
+  padding: var(--ob-space-2) var(--ob-space-2);
+  border-radius: var(--ob-radius-s);
+  font-size: var(--ob-text-s);
+  color: var(--ob-text-secondary);
   cursor: pointer;
   user-select: none;
 
-  &:hover {
-    background-color: var(--dsw-alias-interactive-bg-hover);
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--ob-bg-hover);
+    }
   }
 
   input {
@@ -138,38 +156,29 @@
     width: 16px;
     height: 16px;
     margin: 0;
-    accent-color: var(--dsw-alias-brand-primary);
+    accent-color: var(--ob-brand);
     cursor: pointer;
   }
 }
 
-.itemActive {
-  background-color: var(--dsw-alias-interactive-bg-hover);
-}
-
-.itemContent {
-  flex: 1;
-  min-width: 0;
-}
-
 .roleTag {
   flex-shrink: 0;
-  padding: 1px 6px;
-  border-radius: 4px;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 16px;
-  letter-spacing: 0.02em;
+  padding: 1px var(--ob-space-2);
+  border-radius: var(--ob-radius-xs);
+  font-size: var(--ob-text-2xs);
+  font-weight: var(--ob-weight-semibold);
+  line-height: var(--ob-leading-normal);
+  letter-spacing: var(--ob-tracking-wide);
 }
 
 .roleUser {
-  background: var(--dsw-alias-interactive-bg-hover);
-  color: var(--dsw-alias-label-secondary);
+  background-color: var(--ob-bg-hover-strong);
+  color: var(--ob-text-tertiary);
 }
 
 .roleAsst {
-  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 12%, transparent);
-  color: var(--dsw-alias-brand-text);
+  background-color: var(--ob-brand-wash);
+  color: var(--ob-brand-text);
 }
 
 .itemTitle {
@@ -180,18 +189,10 @@
   text-overflow: ellipsis;
 }
 
-.itemReply {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font-size: 12px;
-  color: var(--dsw-alias-label-tertiary);
-}
-
 .itemDate {
   flex-shrink: 0;
-  font-size: 12px;
-  color: var(--dsw-alias-label-tertiary);
+  font-size: var(--ob-text-xs);
+  color: var(--ob-text-caption);
   font-variant-numeric: tabular-nums;
 }
 
@@ -199,23 +200,22 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--ob-space-2);
   width: 100%;
 }
 
 .count {
   margin-right: auto;
-  font-size: 12px;
-  color: var(--dsw-alias-label-tertiary);
+  font-size: var(--ob-text-xs);
+  color: var(--ob-text-tertiary);
 }
 
 @media not all and (min-width: 768px) {
-  .dialog {
+  .dialog.dialog {
     align-self: flex-end;
     width: 100%;
     max-width: none;
     max-height: calc(100% - 64px);
-    border-radius: 24px 24px 0 0;
   }
 
   .list {

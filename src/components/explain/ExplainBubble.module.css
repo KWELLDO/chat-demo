@@ -1,20 +1,32 @@
+/* 划选气泡：黑曜石小浮层。深红文字是它与选区的唯一视觉联系。 */
+
 .bubble {
   position: fixed;
-  z-index: 940;
-  padding: 6px 14px;
-  border: none;
-  border-radius: 999px;
-  background-color: var(--dsw-specific-menu);
-  box-shadow:
-    0 0 1px rgba(0, 0, 0, 0.2),
-    0 4px 16px rgba(0, 0, 0, 0.12);
-  color: var(--dsw-alias-label-primary);
-  font-size: 13px;
+  z-index: var(--ob-z-bubble);
+  padding: 6px var(--ob-space-3);
+  border: 1px solid var(--ob-border);
+  border-radius: var(--ob-radius-m);
+  background-color: var(--ob-bg-layer-5);
+  box-shadow: var(--ob-highlight-strong), var(--ob-shadow-l);
+  color: var(--ob-brand-text);
+  font-size: var(--ob-text-s);
+  font-weight: var(--ob-weight-medium);
   line-height: 18px;
+  white-space: nowrap;
   cursor: pointer;
   user-select: none;
+  transition:
+    background-color var(--ob-duration-fast) var(--ob-ease),
+    color var(--ob-duration-fast) var(--ob-ease),
+    border-color var(--ob-duration-fast) var(--ob-ease);
 
   &:hover {
-    background-color: var(--dsw-alias-interactive-bg-hover);
+    border-color: var(--ob-brand-border);
+    background-color: var(--ob-bg-layer-4);
+    color: var(--ob-brand-text-hover);
+  }
+
+  &:active {
+    background-color: var(--ob-brand-wash);
   }
 }

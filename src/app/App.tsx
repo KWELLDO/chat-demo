@@ -27,6 +27,7 @@ import { Toast } from '../components/base/Toast.js'
 import { showToast } from '../components/base/toastState.js'
 import { onUploadNotice } from '../services/attachments.js'
 import { Button } from '../components/base/Button.js'
+import { IconLoadingOutline16, IconWarningOutline16 } from '../components/base/icons.js'
 import { stopReadAloud } from '../services/speech/readAloud.js'
 import { CollapsedSider } from '../components/sider/CollapsedSider.js'
 import { closeMobileSider } from '../components/sider/mobileSiderState.js'
@@ -90,6 +91,8 @@ export const App = () => {
     ensureApiKey()
   }, [])
 
+  const failed = !ready ? initError : sessionLoadError
+
   return (
     <>
       <div ref={frameRef} className={styles.frame}>
@@ -97,6 +100,7 @@ export const App = () => {
         <main className={styles.main}>
           {saveError ? (
             <div className={styles.saveError} role="alert">
+              <IconWarningOutline16 className={styles.saveErrorIcon} />
               <span>{t('sessionSaveFailed')}</span>
               <Button
                 variant="outlined"
@@ -114,12 +118,15 @@ export const App = () => {
               <div className={styles.loadingView}>
                 {isMobile ? <MobileHeader /> : null}
                 <div className={styles.loadingState} role="status" aria-live="polite">
+                  {failed ? null : (
+                    <IconLoadingOutline16 size={18} className={styles.loadingIcon} />
+                  )}
                   <span>
-                    {(!ready ? initError : sessionLoadError)
+                    {failed
                       ? t(!ready ? 'sessionListLoadFailed' : 'sessionLoadFailed')
                       : t('sessionLoading')}
                   </span>
-                  {(!ready ? initError : sessionLoadError) ? (
+                  {failed ? (
                     <Button
                       variant="outlined"
                       size="m"

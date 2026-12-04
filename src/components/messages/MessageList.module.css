@@ -5,7 +5,7 @@
   flex-direction: column;
   overflow-y: auto;
   scrollbar-gutter: stable both-edges;
-  scrollbar-color: var(--scroll-color) transparent;
+  scrollbar-color: var(--ob-scroll-color) transparent;
 }
 
 .scroll {
@@ -25,13 +25,14 @@
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior-y: contain;
-    scrollbar-color: var(--scroll-color) transparent;
+    scrollbar-color: var(--ob-scroll-color) transparent;
   }
 }
 
 .column {
-  width: calc(var(--message-list-max-width) - 2 * var(--message-list-padding-horizontal));
-  max-width: calc(100% - 40px);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--ob-content-max-width);
   margin: 0 auto;
-  padding-bottom: 24px;
+  padding: 0 var(--ob-content-padding) var(--ob-space-6);
 }
