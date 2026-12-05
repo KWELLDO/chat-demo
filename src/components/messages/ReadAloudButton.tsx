@@ -16,6 +16,8 @@ export const ReadAloudButton = ({ messageId, text }: { messageId: string; text: 
   return (
     <IconButton
       icon={status === 'idle' ? <IconPlayMediaOutline16 /> : <ReadingBars mode={status} />}
+      // 朗读激活态是唯一会染红的操作按钮，用来标出当前正在发声的那条回答
+      tone={status === 'idle' ? 'tertiary' : 'brand'}
       tooltip={status === 'idle' ? t('ttsPlay') : t('ttsStop')}
       tooltipPlacement="bottom"
       onClick={() =>

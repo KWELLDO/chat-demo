@@ -3,8 +3,8 @@
   align-items: center;
   flex-shrink: 0;
   box-sizing: border-box;
-  height: calc(60px + var(--safe-top));
-  padding: calc(12px + var(--safe-top)) 12px 4px;
+  height: calc(var(--ob-header-height) + var(--safe-top));
+  padding: var(--safe-top) var(--ob-space-2) 0;
 }
 
 /* 欢迎页没有标题：占满剩余宽度，把右侧按钮推到边缘 */
@@ -16,10 +16,12 @@
 .title {
   flex: 1;
   min-width: 0;
-  margin: 0 12px;
+  margin: 0 var(--ob-space-3);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  font: var(--dsw-font-s-strong-14);
-  color: var(--dsw-alias-label-primary);
+  font-size: var(--ob-text-s);
+  line-height: var(--ob-leading-normal);
+  font-weight: var(--ob-weight-medium);
+  color: var(--ob-text-secondary);
 }

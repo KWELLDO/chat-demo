@@ -1,255 +1,223 @@
+/*
+ * Obsidian 设计系统 —— 全部设计 token。
+ *
+ * 黑曜石只存在暗色形态：本文件只提供一套值，不做明暗双写。
+ * 质感来源：近黑底色 + 逐层抬升的表面 + 顶边 1px 高光 + 发丝描边 + 深红唯一强调色。
+ */
+
 :root {
-  --dsw-font-family:
-    system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell,
-    'Open Sans', 'Helvetica Neue', sans-serif;
-  font-variant-ligatures: no-contextual;
+  /* ── 字体 ───────────────────────────────────────────── */
+  --ob-font-family:
+    'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text', 'Segoe UI',
+    Roboto, 'PingFang SC', 'HarmonyOS Sans SC', 'MiSans', 'Microsoft YaHei UI', 'Noto Sans SC',
+    sans-serif;
+  --ob-font-family-code:
+    'JetBrains Mono', 'SF Mono', Menlo, Monaco, Consolas, 'Cascadia Mono', 'Ubuntu Mono',
+    'DejaVu Sans Mono', 'Liberation Mono', 'Fira Code', 'Roboto Mono', 'Courier New', monospace;
+
+  /* 字号与行高成对定义，行高取 1.5 附近的整数 */
+  --ob-text-2xs: 11px;
+  --ob-text-xs: 12px;
+  --ob-text-s: 13px;
+  --ob-text-m: 14px;
+  --ob-text-l: 15px;
+  --ob-text-xl: 17px;
+  --ob-text-2xl: 20px;
+  --ob-text-3xl: 26px;
+  --ob-text-4xl: 34px;
+
+  --ob-leading-tight: 1.25;
+  --ob-leading-normal: 1.5;
+  --ob-leading-relaxed: 1.7;
+
+  --ob-weight-regular: 400;
+  --ob-weight-medium: 500;
+  --ob-weight-semibold: 600;
+
+  /* 大写小标签用宽字距，中文不适用 */
+  --ob-tracking-wide: 0.08em;
+  --ob-tracking-tight: -0.01em;
+
+  /* ── 间距：4px 基准 ─────────────────────────────────── */
+  --ob-space-1: 4px;
+  --ob-space-2: 8px;
+  --ob-space-3: 12px;
+  --ob-space-4: 16px;
+  --ob-space-5: 20px;
+  --ob-space-6: 24px;
+  --ob-space-7: 32px;
+  --ob-space-8: 40px;
+  --ob-space-9: 48px;
+  --ob-space-10: 64px;
+
+  /* ── 圆角：黑曜石的断口是锐利的，整体偏小 ───────────── */
+  --ob-radius-xs: 4px;
+  --ob-radius-s: 6px;
+  --ob-radius-m: 10px;
+  --ob-radius-l: 14px;
+  --ob-radius-xl: 20px;
+  --ob-radius-full: 999px;
+
+  /* ── 控件高度 ───────────────────────────────────────── */
+  --ob-control-xs: 28px;
+  --ob-control-s: 32px;
+  --ob-control-m: 36px;
+  --ob-control-l: 40px;
+  --ob-control-xl: 44px;
+
+  /* ── 动效 ───────────────────────────────────────────── */
+  --ob-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --ob-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ob-duration-fast: 0.12s;
+  --ob-duration: 0.2s;
+  --ob-duration-slow: 0.32s;
+
+  /* ── 层级 ───────────────────────────────────────────── */
+  --ob-z-base: 1;
+  --ob-z-sticky: 10;
+  --ob-z-raised: 20;
+  --ob-z-scrim: 699;
+  --ob-z-drawer: 700;
+  --ob-z-panel: 800;
+  --ob-z-bubble: 940;
+  --ob-z-modal: 1000;
+  --ob-z-menu: 1050;
+  --ob-z-tooltip: 1100;
+  --ob-z-toast: 1200;
+
+  /* ── 黑曜石表面：从底到浮层逐级抬升 ─────────────────── */
+  --ob-bg-void: #060608;
+  --ob-bg-base: #08080a;
+  --ob-bg-layer-1: #0c0c0f;
+  --ob-bg-layer-2: #111114;
+  --ob-bg-layer-3: #16161a;
+  --ob-bg-layer-4: #1c1c21;
+  --ob-bg-layer-5: #24242a;
+
+  /* 悬浮态叠在任意表面上 */
+  --ob-bg-hover: rgba(255, 255, 255, 0.045);
+  --ob-bg-hover-strong: rgba(255, 255, 255, 0.075);
+  --ob-bg-active: rgba(255, 255, 255, 0.1);
+  --ob-bg-skeleton: rgba(255, 255, 255, 0.06);
+
+  /* ── 发丝描边 ───────────────────────────────────────── */
+  --ob-border-hairline: rgba(255, 255, 255, 0.055);
+  --ob-border: rgba(255, 255, 255, 0.085);
+  --ob-border-strong: rgba(255, 255, 255, 0.14);
+  --ob-border-focus: rgba(224, 74, 87, 0.55);
+
+  /* 顶边高光：黑曜石玻璃的断面反光，叠在阴影里用 */
+  --ob-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+  --ob-highlight-strong: inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+
+  /* ── 文字 ───────────────────────────────────────────── */
+  --ob-text-primary: #ededf0;
+  --ob-text-secondary: #a3a3ad;
+  --ob-text-tertiary: #74747f;
+  --ob-text-caption: #56565f;
+  --ob-text-dimmed: #3a3a42;
+  --ob-text-on-brand: #ffffff;
+
+  /* ── 深红主题色 ─────────────────────────────────────── */
+  /* 填充用深红，文字用提亮红：深红直接作文字在黑底上对比度不足 */
+  --ob-red-950: #1f0609;
+  --ob-red-900: #2e090e;
+  --ob-red-800: #4d0d15;
+  --ob-red-700: #6f121c;
+  --ob-red-600: #8a1520;
+  --ob-red-500: #a81c28;
+  --ob-red-400: #c82836;
+  --ob-red-300: #e04a57;
+  --ob-red-200: #ee7982;
+  --ob-red-100: #f8b4ba;
+
+  --ob-brand: var(--ob-red-500);
+  --ob-brand-hover: var(--ob-red-400);
+  --ob-brand-pressed: var(--ob-red-600);
+  --ob-brand-text: var(--ob-red-300);
+  --ob-brand-text-hover: var(--ob-red-200);
+  --ob-brand-wash: rgba(168, 28, 40, 0.12);
+  --ob-brand-wash-strong: rgba(168, 28, 40, 0.2);
+  --ob-brand-border: rgba(200, 40, 54, 0.36);
+  --ob-brand-glow: rgba(168, 28, 40, 0.28);
+
+  /* ── 语义状态色：与品牌红拉开色相，避免误读 ─────────── */
+  --ob-danger: #e5484d;
+  --ob-danger-wash: rgba(229, 72, 77, 0.13);
+  --ob-danger-border: rgba(229, 72, 77, 0.3);
+  --ob-warning: #d99a4b;
+  --ob-warning-wash: rgba(217, 154, 75, 0.12);
+  --ob-success: #4fb286;
+  --ob-success-wash: rgba(79, 178, 134, 0.12);
+  --ob-info: #6b9bd8;
+  --ob-info-wash: rgba(107, 155, 216, 0.12);
+
+  /* ── 阴影：黑底上阴影几乎不可见，靠高光与描边塑造层次 ─ */
+  --ob-shadow-s: 0 2px 8px -2px rgba(0, 0, 0, 0.6);
+  --ob-shadow-m: 0 8px 24px -8px rgba(0, 0, 0, 0.72), 0 2px 6px -2px rgba(0, 0, 0, 0.5);
+  --ob-shadow-l: 0 24px 56px -16px rgba(0, 0, 0, 0.82), 0 6px 16px -6px rgba(0, 0, 0, 0.6);
+  --ob-shadow-brand: 0 8px 28px -10px var(--ob-brand-glow), var(--ob-highlight);
+
+  /* 浮层玻璃：模糊 + 高光 + 深阴影 */
+  --ob-glass-blur: saturate(140%) blur(20px);
+  --ob-glass-bg: rgba(22, 22, 26, 0.82);
+
+  /* ── 焦点环 ─────────────────────────────────────────── */
+  --ob-focus-ring: 0 0 0 2px rgba(8, 8, 10, 0.9), 0 0 0 4px var(--ob-border-focus);
+
+  /* ── Markdown 排版 ──────────────────────────────────── */
+  --ob-md-h1: 600 var(--ob-text-2xl) / 1.35 var(--ob-font-family);
+  --ob-md-h2: 600 var(--ob-text-xl) / 1.4 var(--ob-font-family);
+  --ob-md-h3: 600 var(--ob-text-l) / 1.5 var(--ob-font-family);
+  --ob-md-h4: 600 var(--ob-text-m) / 1.6 var(--ob-font-family);
+  --ob-md-body: var(--ob-text-l) / 1.72 var(--ob-font-family);
+  --ob-md-body-strong: 600 var(--ob-text-l) / 1.72 var(--ob-font-family);
+  --ob-md-small: var(--ob-text-m) / 1.65 var(--ob-font-family);
+  --ob-md-small-strong: 600 var(--ob-text-m) / 1.65 var(--ob-font-family);
+  --ob-md-table: var(--ob-text-m) / 1.6 var(--ob-font-family);
+  --ob-md-table-head: 500 var(--ob-text-m) / 1.6 var(--ob-font-family);
+  --ob-md-code: var(--ob-text-m) / 1.6 var(--ob-font-family-code);
+  --ob-md-code-block: var(--ob-text-s) / 1.7 var(--ob-font-family-code);
+
+  /* ── 布局 ───────────────────────────────────────────── */
+  --ob-content-max-width: 780px;
+  --ob-content-padding: 40px;
+  --ob-sider-width: 264px;
+  --ob-header-height: 56px;
+  --ob-panel-width: 400px;
 }
 
-body {
-  --ds-control-height-xl: 44px;
-  --ds-control-height-l: 40px;
-  --ds-control-height-m: 36px;
-  --ds-control-height-s: 32px;
-  --ds-control-height-xs: 28px;
-
-  --ds-font-size-m: 14px;
-
-  --ds-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
-
-  --ds-font-family-code:
-    Menlo, Monaco, Consolas, 'Cascadia Mono', 'Ubuntu Mono', 'DejaVu Sans Mono', 'Liberation Mono',
-    'JetBrains Mono', 'Fira Code', Cousine, 'Roboto Mono', 'Courier New', Courier, sans-serif,
-    system-ui;
-
-  --ds-transition-duration: 0.2s;
-  --ds-transition-duration-slow: 0.3s;
+@media (max-width: 1023px) {
+  :root {
+    --ob-content-max-width: 700px;
+    --ob-content-padding: 28px;
+  }
 }
 
-body {
-  --dsw-static-amber-100: rgb(254, 245, 231);
-  --dsw-static-amber-400: rgb(247, 173, 49);
-  --dsw-static-amber-500: rgb(245, 158, 11);
-  --dsw-static-amber-600: rgb(221, 134, 41);
-  --dsw-static-amber-900: rgb(39, 36, 31);
-  --dsw-static-blue-100: rgb(228, 237, 253);
-  --dsw-static-blue-200: rgb(211, 226, 255);
-  --dsw-static-blue-300: rgb(183, 200, 254);
-  --dsw-static-blue-400: rgb(103, 158, 254);
-  --dsw-static-blue-450: rgb(86, 134, 254);
-  --dsw-static-blue-500: rgb(57, 100, 254);
-  --dsw-static-blue-50: rgb(237, 243, 254);
-  --dsw-static-blue-600: rgb(72, 104, 178);
-  --dsw-static-blue-800: rgb(52, 65, 91);
-  --dsw-static-blue-900: rgb(40, 49, 66);
-  --dsw-static-green-100: rgb(230, 250, 237);
-  --dsw-static-green-400: rgb(78, 209, 126);
-  --dsw-static-green-500: rgb(34, 197, 94);
-  --dsw-static-green-900: rgb(35, 60, 44);
-  --dsw-static-neutral-850: rgb(33, 33, 35);
-  --dsw-static-neutral-bluish-00: rgb(255, 255, 255);
-  --dsw-static-neutral-bluish-1000: rgb(15, 17, 21);
-  --dsw-static-neutral-bluish-100: rgb(235, 238, 242);
-  --dsw-static-neutral-bluish-150: rgb(233, 236, 242);
-  --dsw-static-neutral-bluish-200: rgb(225, 229, 238);
-  --dsw-static-neutral-bluish-300: rgb(207, 211, 214);
-  --dsw-static-neutral-bluish-400: rgb(173, 178, 184);
-  --dsw-static-neutral-bluish-50: rgb(249, 250, 251);
-  --dsw-static-neutral-bluish-600: rgb(129, 133, 140);
-  --dsw-static-neutral-bluish-60: rgb(245, 246, 247);
-  --dsw-static-neutral-bluish-700: rgb(97, 102, 107);
-  --dsw-static-neutral-bluish-750: rgb(67, 69, 74);
-  --dsw-static-neutral-bluish-75: rgb(241, 243, 245);
-  --dsw-static-neutral-bluish-800: rgb(53, 54, 56);
-  --dsw-static-neutral-bluish-850: rgb(44, 44, 46);
-  --dsw-static-neutral-bluish-900: rgb(27, 27, 28);
-  --dsw-static-neutral-bluish-950: rgb(21, 21, 23);
-  --dsw-static-neutral-100: rgb(245, 245, 245);
-  --dsw-static-neutral-300: rgb(212, 212, 212);
-  --dsw-static-neutral-550: rgb(101, 103, 107);
-  --dsw-static-red-400: rgb(242, 90, 90);
-  --dsw-static-red-600: rgb(236, 19, 19);
+@media not all and (min-width: 768px) {
+  :root {
+    --ob-content-padding: 18px;
+  }
 }
 
-body[data-ds-dark-theme] {
-  --dsw-static-amber-100: rgb(254, 245, 231);
-  --dsw-static-amber-400: rgb(247, 173, 49);
-  --dsw-static-amber-500: rgb(245, 158, 11);
-  --dsw-static-amber-600: rgb(221, 134, 41);
-  --dsw-static-amber-900: rgb(39, 36, 31);
-  --dsw-static-blue-100: rgb(228, 237, 253);
-  --dsw-static-blue-200: rgb(211, 226, 255);
-  --dsw-static-blue-300: rgb(183, 200, 254);
-  --dsw-static-blue-400: rgb(103, 158, 254);
-  --dsw-static-blue-450: rgb(86, 134, 254);
-  --dsw-static-blue-500: rgb(57, 100, 254);
-  --dsw-static-blue-50: rgb(237, 243, 254);
-  --dsw-static-blue-600: rgb(72, 104, 178);
-  --dsw-static-blue-800: rgb(52, 65, 91);
-  --dsw-static-blue-900: rgb(40, 49, 66);
-  --dsw-static-green-100: rgb(230, 250, 237);
-  --dsw-static-green-400: rgb(78, 209, 126);
-  --dsw-static-green-500: rgb(34, 197, 94);
-  --dsw-static-green-900: rgb(35, 60, 44);
-  --dsw-static-neutral-850: rgb(33, 33, 35);
-  --dsw-static-neutral-bluish-00: rgb(255, 255, 255);
-  --dsw-static-neutral-bluish-1000: rgb(15, 17, 21);
-  --dsw-static-neutral-bluish-100: rgb(235, 238, 242);
-  --dsw-static-neutral-bluish-150: rgb(233, 236, 242);
-  --dsw-static-neutral-bluish-200: rgb(225, 229, 238);
-  --dsw-static-neutral-bluish-300: rgb(207, 211, 214);
-  --dsw-static-neutral-bluish-400: rgb(173, 178, 184);
-  --dsw-static-neutral-bluish-50: rgb(249, 250, 251);
-  --dsw-static-neutral-bluish-600: rgb(129, 133, 140);
-  --dsw-static-neutral-bluish-60: rgb(249, 250, 251);
-  --dsw-static-neutral-bluish-700: rgb(97, 102, 107);
-  --dsw-static-neutral-bluish-750: rgb(67, 69, 74);
-  --dsw-static-neutral-bluish-75: rgb(241, 243, 245);
-  --dsw-static-neutral-bluish-800: rgb(53, 54, 56);
-  --dsw-static-neutral-bluish-850: rgb(44, 44, 46);
-  --dsw-static-neutral-bluish-900: rgb(27, 27, 28);
-  --dsw-static-neutral-bluish-950: rgb(21, 21, 23);
-  --dsw-static-neutral-100: rgb(245, 245, 245);
-  --dsw-static-neutral-300: rgb(212, 212, 212);
-  --dsw-static-neutral-550: rgb(101, 103, 107);
-  --dsw-static-red-400: rgb(242, 90, 90);
-  --dsw-static-red-600: rgb(236, 19, 19);
+/* ── 滚动条 ───────────────────────────────────────────── */
+:root {
+  --ob-scroll-color: rgba(255, 255, 255, 0.1);
+  --ob-scroll-color-hover: rgba(255, 255, 255, 0.2);
 }
 
-body {
-  --dsw-alias-bg-base: var(--dsw-static-neutral-bluish-00);
-  --dsw-alias-bg-layer-2: var(--dsw-static-neutral-bluish-00);
-  --dsw-alias-bg-layer-3: var(--dsw-static-neutral-bluish-00);
-  --dsw-alias-bg-skeleton: rgba(0, 0, 0, 0.04);
-  --dsw-alias-border-inverted: rgba(0, 0, 0, 0);
-  --dsw-alias-border-l1: rgba(0, 0, 0, 0.04);
-  --dsw-alias-border-l2-darkmode-thin: rgba(0, 0, 0, 0.1);
-  --dsw-alias-border-l2: rgba(0, 0, 0, 0.1);
-  --dsw-alias-border-l3: rgba(0, 0, 0, 0.12);
-  /* 原生 DeepSeek：品牌蓝 #426EFE，文字灰阶 #0F0F0F 起 */
-  --dsw-alias-brand-primary-invert: var(--dsw-static-blue-500);
-  --dsw-alias-brand-primary: #426efe;
-  --dsw-alias-brand-text: #426efe;
-  --dsw-alias-button-contrast-fill: var(--dsw-static-neutral-bluish-700);
-  --dsw-alias-button-elevated-fill: var(--dsw-static-neutral-bluish-00);
-  --dsw-alias-button-ghost-active-border: #6799fe;
-  --dsw-alias-button-ghost-active-fill: #edf3fe;
-  --dsw-alias-button-ghost-active-hover: #deeaff;
-  --dsw-alias-button-primary-fill: var(--dsw-alias-brand-primary);
-  --dsw-alias-button-primary-hover: #507bf2;
-  --dsw-alias-interactive-bg-active: rgba(15, 15, 15, 0.1);
-  --dsw-alias-interactive-bg-hover-danger: rgba(236, 19, 19, 0.05);
-  --dsw-alias-interactive-bg-hover: rgba(15, 15, 15, 0.06);
-  --dsw-alias-interactive-bg-hover-accent: rgba(15, 15, 15, 0.14);
-  --dsw-alias-label-caption: #a2a4a6;
-  --dsw-alias-label-dimmed: var(--dsw-static-neutral-bluish-200);
-  --dsw-alias-label-primary-foreground: var(--dsw-static-neutral-bluish-00);
-  --dsw-alias-label-primary-inverted: var(--dsw-static-neutral-bluish-00);
-  --dsw-alias-label-primary: #0f0f0f;
-  --dsw-alias-label-secondary: #5e6063;
-  --dsw-alias-label-tertiary: #8e9094;
-  --dsw-alias-markdown-citation: var(--dsw-static-neutral-bluish-100);
-  --dsw-alias-markdown-code-block-banner: var(--dsw-static-neutral-bluish-50);
-  --dsw-alias-markdown-code-block: var(--dsw-static-neutral-bluish-50);
-  --dsw-alias-markdown-inline-code: var(--dsw-static-neutral-bluish-100);
-  --dsw-alias-markdown-placeholder: var(--dsw-static-neutral-bluish-60);
-  --dsw-alias-markdown-tag: var(--dsw-static-neutral-bluish-75);
-  --dsw-alias-state-error-primary: var(--dsw-static-red-600);
-  --dsw-alias-state-error-secondary: var(--dsw-static-red-400);
-  --dsw-alias-toast-bg: var(--dsw-static-neutral-bluish-800);
-  --dsw-specific-bubble: var(--dsw-static-blue-50);
-  --dsw-specific-input-major: #f5f5f5;
-  --dsw-specific-login-input: var(--dsw-static-neutral-bluish-50);
-  --dsw-specific-menu: var(--dsw-alias-bg-layer-3);
-  --dsw-alias-tooltip-bg: var(--dsw-static-neutral-bluish-850);
-  --dsw-specific-selector: var(--dsw-static-neutral-bluish-75);
-  --dsw-specific-sidebar-fill: #f8f8f8;
-  --dsw-specific-sidebar-nav-item-active-accent: var(--dsw-static-blue-100);
-  --dsw-specific-sidebar-nav-item-hover: var(--dsw-static-neutral-bluish-75);
-}
-
-body[data-ds-dark-theme] {
-  /* 原生 DeepSeek 夜间：底色 #0F0F0F，卡片/抽屉 #1E1E1E，输入框 #292929 */
-  --dsw-alias-bg-base: #0f0f0f;
-  --dsw-alias-bg-layer-2: #1e1e1e;
-  --dsw-alias-bg-layer-3: #292929;
-  --dsw-alias-bg-skeleton: rgba(255, 255, 255, 0.08);
-  --dsw-alias-border-inverted: rgba(255, 255, 255, 0.06);
-  --dsw-alias-border-l1: rgba(255, 255, 255, 0.06);
-  --dsw-alias-border-l2-darkmode-thin: rgba(255, 255, 255, 0.06);
-  --dsw-alias-border-l2: rgba(255, 255, 255, 0.12);
-  --dsw-alias-border-l3: rgba(255, 255, 255, 0.16);
-  --dsw-alias-brand-primary-invert: var(--dsw-static-neutral-bluish-00);
-  --dsw-alias-brand-primary: #507bf2;
-  --dsw-alias-brand-text: #6799fe;
-  --dsw-alias-button-contrast-fill: var(--dsw-static-neutral-bluish-50);
-  --dsw-alias-button-elevated-fill: #292929;
-  --dsw-alias-button-ghost-active-border: var(--dsw-static-blue-600);
-  --dsw-alias-button-ghost-active-fill: var(--dsw-static-blue-900);
-  --dsw-alias-button-ghost-active-hover: var(--dsw-static-blue-800);
-  --dsw-alias-button-primary-fill: var(--dsw-alias-brand-primary);
-  --dsw-alias-button-primary-hover: #6799fe;
-  --dsw-alias-interactive-bg-active: rgba(255, 255, 255, 0.14);
-  --dsw-alias-interactive-bg-hover-danger: rgba(242, 90, 90, 0.15);
-  --dsw-alias-interactive-bg-hover: rgba(255, 255, 255, 0.08);
-  --dsw-alias-interactive-bg-hover-accent: rgba(255, 255, 255, 0.24);
-  --dsw-alias-label-caption: #7d7f85;
-  --dsw-alias-label-dimmed: var(--dsw-static-neutral-bluish-750);
-  --dsw-alias-label-primary-foreground: var(--dsw-static-neutral-bluish-00);
-  --dsw-alias-label-primary-inverted: var(--dsw-static-neutral-bluish-800);
-  --dsw-alias-label-primary: #f5f5f5;
-  --dsw-alias-label-secondary: #b9babb;
-  --dsw-alias-label-tertiary: #a2a4a6;
-  --dsw-alias-markdown-citation: var(--dsw-static-neutral-bluish-800);
-  --dsw-alias-markdown-code-block-banner: #1e1e1e;
-  --dsw-alias-markdown-code-block: #1e1e1e;
-  --dsw-alias-markdown-inline-code: #292929;
-  --dsw-alias-markdown-placeholder: #292929;
-  --dsw-alias-markdown-tag: #292929;
-  --dsw-alias-state-error-primary: var(--dsw-static-red-400);
-  --dsw-alias-state-error-secondary: var(--dsw-static-red-400);
-  --dsw-alias-toast-bg: #292929;
-  --dsw-specific-bubble: #292929;
-  --dsw-specific-input-major: #292929;
-  --dsw-specific-login-input: #1e1e1e;
-  --dsw-specific-menu: var(--dsw-alias-bg-layer-3);
-  --dsw-alias-tooltip-bg: #292929;
-  --dsw-specific-selector: var(--dsw-static-neutral-bluish-750);
-  --dsw-specific-sidebar-fill: #1e1e1e;
-  --dsw-specific-sidebar-nav-item-active-accent: #292929;
-  --dsw-specific-sidebar-nav-item-hover: #292929;
-}
-
-body {
-  --dsw-shadow-lv3:
-    0 0 1px 0 rgba(0, 0, 0, 0.2), 0 0 4px 0 rgba(0, 0, 0, 0.02), 0 12px 32px 0 rgba(0, 0, 0, 0.08);
-}
-
-body {
-  --dsw-font-markdown-h1: 700 24px/34px var(--dsw-font-family);
-
-  --dsw-font-markdown-h2: 700 22px/32px var(--dsw-font-family);
-
-  --dsw-font-markdown-h3: 700 20px/30px var(--dsw-font-family);
-
-  --dsw-font-markdown-h4: 600 16px/28px var(--dsw-font-family);
-
-  --dsw-font-markdown-base: 16px/28px var(--dsw-font-family);
-
-  --dsw-font-markdown-base-strong: 600 16px/28px var(--dsw-font-family);
-
-  --dsw-font-markdown-table: 15px/25px var(--dsw-font-family);
-
-  --dsw-font-markdown-table-head: 500 15px/25px var(--dsw-font-family);
-
-  --dsw-font-markdown-small: 14px/24px var(--dsw-font-family);
-
-  --dsw-font-markdown-small-strong: 600 14px/24px var(--dsw-font-family);
-
-  --dsw-font-markdown-code: 14px/22px var(--ds-font-family-code);
-
-  --dsw-font-markdown-code-block: 13px/22px var(--ds-font-family-code);
-
-  --dsw-font-s-strong-14: 500 14px/22px var(--dsw-font-family);
-
-  --dsw-font-xs-13: 13px/20px var(--dsw-font-family);
+/* 页面顶部一层极淡的红色余烬光晕，赋予黑曜石内部微弱的透光感 */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 420px;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(
+    60% 100% at 50% 0%,
+    rgba(168, 28, 40, 0.07) 0%,
+    rgba(168, 28, 40, 0.02) 45%,
+    transparent 100%
+  );
 }

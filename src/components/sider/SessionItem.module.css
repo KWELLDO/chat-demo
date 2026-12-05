@@ -3,29 +3,51 @@
   display: flex;
   align-items: center;
   box-sizing: border-box;
-  height: 40px;
-  padding: 9px 6px 9px 10px;
-  border-radius: 12px;
-  font-size: 14px;
-  line-height: 22px;
-  color: var(--dsw-alias-label-primary);
+  height: var(--ob-control-m);
+  padding: 0 var(--ob-space-1) 0 var(--ob-space-3);
+  border-radius: var(--ob-radius-m);
+  font-size: var(--ob-text-s);
+  line-height: var(--ob-leading-normal);
+  color: var(--ob-text-secondary);
   cursor: pointer;
+  transition:
+    background-color var(--ob-duration-fast) var(--ob-ease),
+    color var(--ob-duration-fast) var(--ob-ease);
+
+  /* 当前项的左侧指示条：深红只在选中态出现 */
+  &::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 2px;
+    height: 16px;
+    border-radius: var(--ob-radius-full);
+    background-color: var(--ob-brand);
+    opacity: 0;
+    transform: translateY(-50%);
+    transition: opacity var(--ob-duration-fast) var(--ob-ease);
+  }
 
   &.active {
-    background-color: var(--dsw-specific-sidebar-nav-item-active-accent);
-    color: var(--dsw-alias-brand-primary-invert);
+    background-color: var(--ob-brand-wash);
+    color: var(--ob-brand-text);
+  }
+
+  &.active::before {
+    opacity: 1;
   }
 
   @media (hover: hover) {
     &:not(.active):hover {
-      background-color: var(--dsw-specific-sidebar-nav-item-hover);
+      background-color: var(--ob-bg-hover);
+      color: var(--ob-text-primary);
     }
 
-    &:hover,
-    &.active {
-      .action {
-        display: flex;
-      }
+    &:hover .action,
+    &.active .action {
+      opacity: 1;
+      visibility: visible;
     }
   }
 }
@@ -36,54 +58,52 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  line-height: 18px;
 }
 
 .action {
-  display: none;
+  display: flex;
   flex-shrink: 0;
-  margin-left: 4px;
+  margin-left: var(--ob-space-1);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--ob-duration-fast) var(--ob-ease),
+    visibility var(--ob-duration-fast);
 }
 
 .renameInput {
   box-sizing: border-box;
   width: 100%;
-  height: 40px;
-  padding: 0 10px;
-  border-radius: 12px;
-  border: 1px solid var(--dsw-alias-brand-primary);
-  background-color: var(--dsw-specific-input-major);
-  color: var(--dsw-alias-label-primary);
+  height: var(--ob-control-m);
+  padding: 0 var(--ob-space-3);
+  border: 1px solid var(--ob-brand-border);
+  border-radius: var(--ob-radius-m);
+  background-color: var(--ob-bg-layer-2);
+  color: var(--ob-text-primary);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--ob-text-s);
   outline: none;
+  box-shadow: var(--ob-highlight);
 }
 
 @media (hover: none) {
   .action {
-    display: flex;
+    opacity: 1;
+    visibility: visible;
   }
 }
 
 @media not all and (min-width: 768px) {
   .item {
-    height: 44px;
-    padding: 11px 6px 11px 12px;
-    border-radius: 16px;
-    font-size: 16px;
-    /* 屏幕外的会话项跳过布局/绘制：预挂载 300 条会话时不再一次性排版整棵列表 */
+    height: var(--ob-control-xl);
+    font-size: var(--ob-text-l);
+    /* 屏幕外会话项跳过布局/绘制，避免预挂载大量会话时一次性排版 */
     content-visibility: auto;
-    contain-intrinsic-size: auto 44px;
-  }
-
-  .title {
-    line-height: 22px;
+    contain-intrinsic-size: auto var(--ob-control-xl);
   }
 
   .renameInput {
-    height: 44px;
-    padding: 0 12px;
-    border-radius: 16px;
-    font-size: 16px;
+    height: var(--ob-control-xl);
+    font-size: var(--ob-text-l);
   }
 }

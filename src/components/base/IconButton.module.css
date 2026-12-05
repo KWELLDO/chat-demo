@@ -5,42 +5,39 @@
   flex-shrink: 0;
   padding: 0;
   border: none;
-  border-radius: 50%;
+  border-radius: var(--ob-radius-s);
   background-color: transparent;
   cursor: pointer;
-  font-size: 16px;
-  transition: background-color var(--ds-transition-duration) var(--ds-ease-in-out);
   outline: none;
+  transition:
+    background-color var(--ob-duration) var(--ob-ease),
+    color var(--ob-duration) var(--ob-ease);
 
   &:active:not(:disabled) {
-    background-color: var(--dsw-alias-interactive-bg-hover);
+    background-color: var(--ob-bg-active);
   }
 
   /* 切换类按钮（aria-pressed）的常驻激活态 */
   &[aria-pressed='true'] {
-    background-color: var(--dsw-alias-interactive-bg-hover);
-    color: var(--dsw-alias-label-primary);
+    background-color: var(--ob-bg-active);
+    color: var(--ob-text-primary);
   }
 
   @media (hover: hover) {
     &:hover:not(:disabled) {
-      background-color: var(--dsw-alias-interactive-bg-hover);
+      background-color: var(--ob-bg-hover);
     }
-  }
-
-  &:focus-visible {
-    box-shadow: 0 0 0 2px var(--dsw-alias-button-primary-fill);
   }
 
   &:disabled {
     cursor: not-allowed;
-    color: var(--dsw-alias-label-caption);
+    color: var(--ob-text-dimmed);
   }
 }
 
 .xs {
-  width: var(--ds-control-height-xs);
-  height: var(--ds-control-height-xs);
+  width: var(--ob-control-xs);
+  height: var(--ob-control-xs);
 }
 
 .m {
@@ -49,14 +46,33 @@
 }
 
 .xl {
-  width: var(--ds-control-height-xl);
-  height: var(--ds-control-height-xl);
+  width: var(--ob-control-xl);
+  height: var(--ob-control-xl);
 }
 
 .tertiary {
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--ob-text-tertiary);
+
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      color: var(--ob-text-primary);
+    }
+  }
 }
 
 .primary {
-  color: var(--dsw-alias-label-primary);
+  color: var(--ob-text-primary);
+}
+
+/* 品牌态：淡红底 + 亮红字，用于选中与激活 */
+.brand {
+  color: var(--ob-brand-text);
+  background-color: var(--ob-brand-wash);
+
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background-color: var(--ob-brand-wash-strong);
+      color: var(--ob-brand-text-hover);
+    }
+  }
 }

@@ -15,6 +15,25 @@ import { closeMobileSider, syncDrawerAfterMount, useMobileSider } from './mobile
 import { SessionItem } from './SessionItem.js'
 import styles from './Sider.module.css'
 
+/** 品牌标记：一枚带切面的碎片，颜色由 CSS 的 --ob-brand 决定 */
+const BrandMark = () => (
+  <svg
+    className={styles.brandMark}
+    width="16"
+    height="16"
+    viewBox="0 0 16 16"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.2"
+    strokeLinejoin="round"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <path d="M8 1.5 14 8l-6 6.5L2 8Z" />
+    <path d="M8 1.5 11 8 8 14.5 5 8Z" fill="currentColor" stroke="none" />
+  </svg>
+)
+
 /** 展开的侧边栏：名称与收起按钮、开启新对话、按时间分组的会话列表、底部设置；移动端放在抽屉里，收起按钮关闭抽屉 */
 export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
   const t = useTranslate()
@@ -52,7 +71,10 @@ export const Sider = ({ mobile = false }: { mobile?: boolean }) => {
   return (
     <div className={clsx(styles.sider, mobile && styles.mobile)}>
       <div className={styles.top}>
-        <div className={styles.appName}>{t('appName')}</div>
+        <div className={styles.brand}>
+          <BrandMark />
+          <div className={styles.appName}>{t('appName')}</div>
+        </div>
         <IconButton
           size="m"
           icon={<IconPanelLeftOutline16 />}

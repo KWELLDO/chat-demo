@@ -1,8 +1,11 @@
+/* 站点图标：加载中骨架、失败兜底都用中性色，不与深红主题抢戏 */
+
 .logo {
   display: inline-flex;
   overflow: hidden;
-  border-radius: 50%;
-  background-color: var(--dsw-alias-markdown-citation);
+  border-radius: var(--ob-radius-full);
+  background-color: var(--ob-bg-layer-3);
+  box-shadow: inset 0 0 0 1px var(--ob-border-hairline);
 }
 
 .img {
@@ -17,11 +20,11 @@
   justify-content: center;
   width: 100%;
   height: 100%;
-  background-color: var(--dsw-alias-markdown-citation);
+  background-color: var(--ob-bg-skeleton);
 }
 
 .fallback {
-  color: var(--dsw-alias-label-tertiary);
+  color: var(--ob-text-caption);
 
   svg {
     width: 70%;
@@ -31,7 +34,7 @@
 
 .group {
   display: inline-flex;
-  margin-left: 6px;
+  margin-left: var(--ob-space-2);
   user-select: none;
 }
 
@@ -40,10 +43,8 @@
   width: 16px;
   height: 16px;
   margin-left: -4px;
-  transition: box-shadow 0.2s;
-  box-shadow:
-    0 0 0 1px var(--search-row-site-logo-color, var(--dsw-alias-bg-base)),
-    0 0 0 1px var(--dsw-alias-bg-base);
+  box-shadow: 0 0 0 1px var(--ob-bg-base);
+  transition: box-shadow var(--ob-duration) var(--ob-ease);
 
   &:first-of-type {
     margin-left: 0;

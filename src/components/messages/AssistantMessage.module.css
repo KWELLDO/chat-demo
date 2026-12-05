@@ -1,28 +1,41 @@
 .message {
   position: relative;
 
+  /* 角色标记：正文流左侧的一小段深红断口，不占布局宽度 */
+  &::before {
+    content: '';
+    position: absolute;
+    top: 7px;
+    left: calc(-1 * var(--ob-space-4));
+    width: 2px;
+    height: 14px;
+    border-radius: var(--ob-radius-full);
+    background-color: var(--ob-brand);
+    opacity: 0.85;
+  }
+
   &:hover .actions,
   &:focus-within .actions {
     opacity: 1;
   }
 
   :global(.ds-assistant-message-main-content) {
-    padding-bottom: 6px;
+    padding-bottom: var(--ob-space-1);
   }
 }
 
 .waiting {
   display: flex;
   align-items: center;
-  gap: 6px;
-  height: 34px;
+  gap: var(--ob-space-1);
+  height: var(--ob-space-7);
 }
 
 .waitingDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: var(--dsw-alias-label-dimmed);
+  width: 5px;
+  height: 5px;
+  border-radius: var(--ob-radius-full);
+  background-color: var(--ob-brand-text);
   animation: fading 0.9s linear infinite;
 
   &:nth-child(2) {
@@ -37,7 +50,7 @@
 @keyframes fading {
   0%,
   100% {
-    opacity: 0.3;
+    opacity: 0.25;
   }
 
   33%,
@@ -49,15 +62,15 @@
 .notice {
   display: flex;
   align-items: flex-start;
-  gap: 6px;
-  margin-top: 8px;
-  font-size: 14px;
-  line-height: 22px;
-  color: var(--dsw-alias-state-error-primary);
+  gap: var(--ob-space-2);
+  margin-top: var(--ob-space-2);
+  font-size: var(--ob-text-m);
+  line-height: var(--ob-leading-normal);
+  color: var(--ob-danger);
 
   > svg {
     flex-shrink: 0;
-    margin-top: 4px;
+    margin-top: var(--ob-space-1);
   }
 
   > span {
@@ -72,32 +85,33 @@
   border: none;
   background: none;
   font: inherit;
-  color: var(--dsw-alias-brand-text);
+  color: var(--ob-brand-text);
   text-decoration: none;
   cursor: pointer;
 
   &:hover {
+    color: var(--ob-brand-text-hover);
     text-decoration: underline;
   }
 }
 
 .bottom {
   position: relative;
-  left: -6px;
+  left: calc(-1 * var(--ob-space-1));
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 10px;
-  padding-top: 12px;
-  padding-bottom: 10px;
+  gap: var(--ob-space-2);
+  padding-top: var(--ob-space-3);
+  padding-bottom: var(--ob-space-2);
 }
 
 .actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--ob-space-1);
   opacity: 0;
-  transition: opacity var(--ds-transition-duration) var(--ds-ease-in-out);
+  transition: opacity var(--ob-duration) var(--ob-ease);
 }
 
 .alwaysShow {
@@ -108,32 +122,44 @@
   margin-left: auto;
 }
 
+/* 搜索结果入口：小卡片，激活时转深红描边 */
 .summary {
   display: flex;
   align-items: center;
   width: fit-content;
-  margin-top: 16px;
-  padding: 4px 10px 4px 4px;
-  border-radius: 100px;
-  border: 1px solid var(--dsw-alias-border-l2);
-  background-color: var(--dsw-alias-bg-base);
-  color: var(--dsw-alias-label-primary);
-  font: var(--dsw-font-markdown-small);
+  margin-top: var(--ob-space-4);
+  padding: var(--ob-space-1) var(--ob-space-3) var(--ob-space-1) var(--ob-space-1);
+  border-radius: var(--ob-radius-m);
+  border: 1px solid var(--ob-border-hairline);
+  background-color: var(--ob-bg-layer-2);
+  box-shadow: var(--ob-highlight);
+  color: var(--ob-text-secondary);
+  font: var(--ob-md-small);
   cursor: pointer;
   user-select: none;
-  transition: background-color 0.3s;
+  transition:
+    background-color var(--ob-duration) var(--ob-ease),
+    border-color var(--ob-duration) var(--ob-ease),
+    color var(--ob-duration) var(--ob-ease);
 
   > span:first-child {
     margin-left: 0;
   }
 
   > span:last-child {
-    margin-left: 6px;
+    margin-left: var(--ob-space-2);
   }
 
-  &:hover,
+  &:hover {
+    background-color: var(--ob-bg-layer-3);
+    color: var(--ob-text-primary);
+    --search-row-site-logo-color: var(--ob-bg-layer-3);
+  }
+
   &.summaryActive {
-    background-color: var(--dsw-alias-interactive-bg-hover);
-    --search-row-site-logo-color: var(--dsw-alias-interactive-bg-hover);
+    border-color: var(--ob-brand-border);
+    background-color: var(--ob-brand-wash);
+    color: var(--ob-brand-text);
+    --search-row-site-logo-color: var(--ob-brand-wash);
   }
 }
