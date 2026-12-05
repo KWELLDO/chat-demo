@@ -11,6 +11,9 @@ export type ThemePreference = 'light' | 'dark' | 'system'
 /** 附件与语音通道：official 直连官方（需官方 Key）；gateway 经网关 native 透传（仅网关 Key） */
 export type MediaChannel = 'official' | 'gateway'
 
+/** 联网搜索工具协议：auto 按当前服务选择，deepseek 用私有扩展，anthropic 用标准工具 */
+export type SearchToolMode = 'auto' | 'deepseek' | 'anthropic'
+
 /** 本机设置，存 localStorage：API Key、自定义 API 地址与模型、附件/语音直连 Key、语言、主题、位置、朗读音色、深度思考与智能搜索开关、侧边栏收起状态 */
 type Settings = {
   apiKey: string | null
@@ -30,6 +33,8 @@ type Settings = {
   ttsVoice: TtsVoice
   thinking: boolean
   search: boolean
+  /** 搜索工具协议；默认自动：自定义服务走标准 web_search，默认服务走 DeepSeek 扩展 */
+  searchToolMode: SearchToolMode
   siderCollapsed: boolean
   /** 自动播报：助手回复完成后用系统语音朗读；开启状态持久化 */
   autoRead: boolean
@@ -48,6 +53,7 @@ const KEYS = {
   ttsVoice: 'chat-demo:tts-voice',
   thinking: 'chat-demo:thinking',
   search: 'chat-demo:search',
+  searchToolMode: 'chat-demo:search-tool-mode',
   siderCollapsed: 'chat-demo:sider-collapsed',
   autoRead: 'chat-demo:auto-read',
 } as const
@@ -128,6 +134,10 @@ export const useSettings = create<Settings>(() => ({
   ttsVoice: initialTtsVoice(),
   thinking: read(KEYS.thinking) === 'true',
   search: read(KEYS.search) === 'true',
+  searchToolMode:
+    read(KEYS.searchToolMode) === 'deepseek' || read(KEYS.searchToolMode) === 'anthropic'
+      ? (read(KEYS.searchToolMode) as SearchToolMode)
+      : 'auto',
   siderCollapsed: read(KEYS.siderCollapsed) === 'true',
   autoRead: read(KEYS.autoRead) === 'true',
 }))
@@ -194,6 +204,20 @@ export const setThinking = (thinking: boolean) => {
 export const setSearch = (search: boolean) => {
   write(KEYS.search, String(search))
   useSettings.setState({ search })
+}
+
+export const setSearchToolMode = (searchToolMode: SearchToolMode) => {
+  write(KEYS.searchToolMode, searchToolMode)
+  useSettings.setState({ searchToolMode })
+}
+
+/** 当前实际使用的搜索协议：auto 在自定义服务下走标准工具，默认服务走 DeepSeek 扩展 */
+export const resolveSearchToolMode = (): Exclude<SearchToolMode, 'auto'> => {
+  const { apiEndpoint, searchToolMode } = useSettings.getState()
+  if (searchToolMode !== 'auto') {
+    return searchToolMode
+  }
+  return apiEndpoint ? 'anthropic' : 'deepseek'
 }
 
 export const setSiderCollapsed = (siderCollapsed: boolean) => {

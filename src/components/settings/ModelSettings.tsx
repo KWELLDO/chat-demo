@@ -10,8 +10,10 @@ import {
   setMediaChannel,
   setModel,
   setNativeProvider,
+  setSearchToolMode,
   useSettings,
   type MediaChannel,
+  type SearchToolMode,
 } from '../../services/settings.js'
 import { useIsMobile } from '../../app/viewport.js'
 import { useTranslate } from '../../i18n/index.js'
@@ -102,7 +104,10 @@ export const ModelSettings = ({ editor }: { editor: ApiKeyEditor }) => {
       )}
       <ModelRow models={catalog.models} />
       {custom ? (
-        <MediaGroup />
+        <>
+          <MediaGroup />
+          <SearchGroup />
+        </>
       ) : (
         <SettingCell
           label={t('settingsMediaGroup')}
@@ -543,7 +548,56 @@ const MediaGroup = () => {
           </div>
         }
       />
+      {mediaChannel === 'gateway' ? (
+        <div className={styles.groupNote}>{t('settingsMediaGatewayNote')}</div>
+      ) : null}
       {mediaChannel === 'official' ? <DirectKeyRow /> : <ProviderRow />}
+    </div>
+  )
+}
+
+/** 联网搜索协议：自动按服务选择，也可强制 DeepSeek 扩展或标准 Anthropic 工具 */
+const SearchGroup = () => {
+  const t = useTranslate()
+  const searchToolMode = useSettings((state) => state.searchToolMode)
+  const options: [SearchToolMode, string][] = [
+    ['auto', t('settingsSearchAuto')],
+    ['deepseek', t('settingsSearchDeepseek')],
+    ['anthropic', t('settingsSearchAnthropic')],
+  ]
+  const description =
+    searchToolMode === 'deepseek'
+      ? t('settingsSearchDeepseekDescription')
+      : searchToolMode === 'anthropic'
+        ? t('settingsSearchAnthropicDescription')
+        : t('settingsSearchAutoDescription')
+  return (
+    <div className={styles.group}>
+      <div className={styles.groupLabel}>{t('settingsSearchGroup')}</div>
+      <SettingCell
+        label={t('settingsSearchTool')}
+        tip={t('settingsSearchToolTip')}
+        description={description}
+        status={null}
+        action={
+          <div className={styles.sourceSeg} role="group" aria-label={t('settingsSearchTool')}>
+            {options.map(([mode, label]) => (
+              <button
+                key={mode}
+                type="button"
+                aria-pressed={searchToolMode === mode}
+                className={clsx(
+                  styles.sourceSegBtn,
+                  searchToolMode === mode && styles.sourceSegBtnActive
+                )}
+                onClick={() => setSearchToolMode(mode)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        }
+      />
     </div>
   )
 }

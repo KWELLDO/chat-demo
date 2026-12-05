@@ -11,7 +11,7 @@ import {
   uploadAttachment,
   useUploads,
 } from '../attachments.js'
-import { useSettings } from '../settings.js'
+import { resolveSearchToolMode, useSettings } from '../settings.js'
 import { autoReadReply } from '../speech/autoRead.js'
 import { appendBranch, getVisibleMessages, normalizeSession, selectVersion } from './branches.js'
 import * as db from './db.js'
@@ -56,10 +56,16 @@ const FILE_RETRY_BASE_DELAY = 1000
 
 /**
  * 阅读链接始终开启，智能搜索开关控制是否另行声明搜索工具（含边想边搜）。
- * TODO: 网页搜索可配置或透传——自定义网关下 deepseek_web_search 为私有扩展，
- * 需允许配置搜索工具类型/名称，或经网关 native 透传，非 DeepSeek 供应商时降级。
+ * DeepSeek 官方用私有扩展；自定义网关默认用 Anthropic 标准工具，避免私有工具被静默忽略。
  */
 const serverTools = (search: boolean): CreateMessageRequest['tools'] => {
+  if (resolveSearchToolMode() === 'anthropic') {
+    const tools: CreateMessageRequest['tools'] = [{ type: 'web_fetch_20250910', name: 'web_fetch' }]
+    if (search) {
+      tools.push({ type: 'web_search_20250305', name: 'web_search' })
+    }
+    return tools
+  }
   const tools: CreateMessageRequest['tools'] = [
     { type: 'deepseek_read_url', name: 'deepseek_read_url' },
   ]

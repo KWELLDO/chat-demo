@@ -147,6 +147,8 @@ export const zh = {
   settingsMediaOfficialSub: '需官方 Key',
   settingsMediaChannelGateway: '服务透传',
   settingsMediaGatewaySub: '仅 magpie 等支持 native 透传的服务',
+  settingsMediaGatewayNote:
+    '附件与录音走 multipart，朗读走音频请求；Magpie 需将该供应商设为「不脱敏」，否则会返回 415。',
   settingsMediaDefaultNote: '使用当前 Key 直连官方服务，无需额外配置',
   settingsDirectKey: '官方 API Key',
   settingsDirectKeyDescription: '留空回退用聊天 Key',
@@ -155,6 +157,17 @@ export const zh = {
   settingsNativeProvider: '供应商 id',
   settingsNativeProviderTip:
     'magpie native 透传用的供应商 id，须为服务中已开启、用 API Key 添加的供应商',
+  settingsSearchGroup: '联网搜索',
+  settingsSearchTool: '工具协议',
+  settingsSearchAuto: '自动',
+  settingsSearchDeepseek: 'DeepSeek',
+  settingsSearchAnthropic: '标准',
+  settingsSearchAutoDescription:
+    '自定义服务自动使用 Anthropic 标准搜索，默认服务使用 DeepSeek 扩展',
+  settingsSearchDeepseekDescription: '发送 deepseek_web_search，适合 DeepSeek 官方或完整兼容服务',
+  settingsSearchAnthropicDescription: '发送 web_search_20250305，适合 magpie 等 Anthropic 兼容网关',
+  settingsSearchToolTip:
+    '搜不搜由输入框的智能搜索开关控制；这里只决定发送哪种工具协议。标准协议不需要网关额外配置搜索 Key。',
   settingsKeyMoved: 'API Key 在「模型设置」',
   apiKeyStart: '输入 API Key 开始使用',
   apiKeyEdit: '修改 API Key',
@@ -210,6 +223,7 @@ export const zh = {
   uploadFileStatusUploading: '上传中...',
   uploadServerBusy: '服务器繁忙',
   uploadParseFailed: '解析失败',
+  uploadGatewayMasked: '网关拒绝上传，请设为不脱敏或改直连官方',
   uploadFileCountLimit: '已上传文件数达到上限（{limit} 个），可 ',
   uploadStorageLimit: '已上传文件占用空间达到上限（{limit}GB），可 ',
   uploadDeleteFiles: '删除文件',
@@ -223,6 +237,7 @@ export const zh = {
   voiceInputNoDevice: '未检测到麦克风',
   voiceInputTooLong: '录音过长，请缩短后重试',
   voiceInputFailed: '语音识别失败，请稍后再试',
+  voiceInputGatewayMasked: '网关拒绝语音上传，请在 Magpie 将该供应商设为不脱敏，或改用直连官方',
   voiceInputEmpty: '未识别到语音内容',
   voiceInputLimitReached: '已达到单次录音时长上限',
   voiceInputRequiresHttps: '非 HTTPS 页面无法使用语音输入',

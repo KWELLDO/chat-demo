@@ -193,6 +193,13 @@
   line-height: 18px;
 }
 
+.groupNote {
+  padding: var(--ob-space-2) 0 var(--ob-space-1);
+  color: var(--ob-text-tertiary);
+  font-size: var(--ob-text-xs);
+  line-height: 18px;
+}
+
 /* ---------- 输入框：统一黑曜石质感 ---------- */
 
 .endpointField {

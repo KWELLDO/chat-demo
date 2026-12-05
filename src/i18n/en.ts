@@ -114,7 +114,8 @@ export const en = {
   settingsSourceDefault: 'Default service',
   settingsSourceCustom: 'Custom service',
   settingsSourceDefaultDesc: 'The official DeepSeek service, ready to use',
-  settingsSourceCustomDesc: 'Any Anthropic-compatible service: a provider endpoint or a relay gateway',
+  settingsSourceCustomDesc:
+    'Any Anthropic-compatible service: a provider endpoint or a relay gateway',
   settingsConnectionGroup: 'Service connection',
   settingsApiEndpoint: 'API endpoint',
   settingsApiEndpointDescription:
@@ -155,6 +156,8 @@ export const en = {
   settingsMediaOfficialSub: 'Needs an official Key',
   settingsMediaChannelGateway: 'Service passthrough',
   settingsMediaGatewaySub: 'Only services with native passthrough, e.g. magpie',
+  settingsMediaGatewayNote:
+    'Attachments and recordings use multipart bodies, and read-aloud uses audio requests. Set this provider to Unmasked in Magpie, or the gateway returns 415.',
   settingsMediaDefaultNote:
     'Uses the current Key directly with the official service; no extra setup',
   settingsDirectKey: 'Official API Key',
@@ -165,6 +168,19 @@ export const en = {
   settingsNativeProvider: 'Provider id',
   settingsNativeProviderTip:
     'The provider id for magpie native passthrough; must be a provider enabled in the service and added with an API Key',
+  settingsSearchGroup: 'Web search',
+  settingsSearchTool: 'Tool protocol',
+  settingsSearchAuto: 'Auto',
+  settingsSearchDeepseek: 'DeepSeek',
+  settingsSearchAnthropic: 'Standard',
+  settingsSearchAutoDescription:
+    'Custom services use Anthropic standard search automatically; the default service uses DeepSeek extensions',
+  settingsSearchDeepseekDescription:
+    'Sends deepseek_web_search for the official DeepSeek service or a fully compatible relay',
+  settingsSearchAnthropicDescription:
+    'Sends web_search_20250305 for Anthropic-compatible gateways such as magpie',
+  settingsSearchToolTip:
+    'The smart-search switch in the composer controls whether search is requested; this only selects the tool protocol. Standard search needs no extra search Key in the gateway.',
   settingsKeyMoved: 'API Keys are in Model settings',
   apiKeyStart: 'Enter an API Key to get started',
   apiKeyEdit: 'Edit API Key',
@@ -223,6 +239,7 @@ export const en = {
   uploadFileStatusUploading: 'Uploading...',
   uploadServerBusy: 'Server busy',
   uploadParseFailed: 'Parsing failed',
+  uploadGatewayMasked: 'The gateway rejected the upload; set it to Unmasked or use official direct',
   uploadFileCountLimit: 'Uploaded file limit reached ({limit} files). ',
   uploadStorageLimit: 'Uploaded file storage limit reached ({limit} GB). ',
   uploadDeleteFiles: 'Delete files',
@@ -237,6 +254,8 @@ export const en = {
   voiceInputNoDevice: 'No microphone detected',
   voiceInputTooLong: 'Recording is too long. Please shorten it and try again.',
   voiceInputFailed: 'Speech recognition failed. Please try again later.',
+  voiceInputGatewayMasked:
+    'The gateway rejected the recording. Set this provider to Unmasked in Magpie, or use official direct.',
   voiceInputEmpty: 'No speech detected',
   voiceInputLimitReached: 'Maximum recording length reached',
   voiceInputRequiresHttps: 'Voice input requires HTTPS',

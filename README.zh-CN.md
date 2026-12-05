@@ -43,6 +43,18 @@ API Key 和设置保存在浏览器 localStorage，会话及附件原件保存�
 
 设置 → 数据管理 → 删除所有对话，会在确认后清空全部本地会话、附件原件和未发送的草稿，停止正在生成的回复并回到新对话。API Key 和其他设置保留，已上传到 API 服务的文件不受影响。
 
+## 自定义服务与语音
+
+配置 API 地址后，设置 → 模型设置 → 联网搜索默认使用 Anthropic 标准工具（`web_search_20250305` 与 `web_fetch_20250910`）。只有服务确实实现了 DeepSeek 私有扩展 `deepseek_web_search` / `deepseek_read_url` 时，才切换到 DeepSeek 协议。搜索后端由网关提供，本应用无需另填搜索 Key。
+
+附件与语音输入使用 multipart 请求。Magpie 的隐私脱敏只处理 JSON，会以 `415` 拒绝 multipart。可以在「附件与语音」中选择「直连官方」并填写官方 Key，或允许对应 Magpie 供应商原样透传：
+
+```sh
+magpie provider set <provider-id> unmasked=yes
+```
+
+`<provider-id>` 即应用里填写的「供应商 id」。这会关闭该供应商所有请求的 Magpie 隐私脱敏，请确认可以接受这一取舍后再使用。朗读使用 JSON 格式的 TTS 请求，不受 multipart 限制。
+
 ## 开发
 
 | 命令          | 用途                |

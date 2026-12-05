@@ -43,6 +43,18 @@ History import and export in Settings use ZIP archives. After confirmation and s
 
 Settings → Data → Delete all chats clears all local conversations, original attachments, and unsent drafts after confirmation. It stops ongoing replies and returns to a new chat. Your API key and settings are preserved; files already uploaded to the API service are not deleted.
 
+## Custom services and speech
+
+When an API address is configured, Settings → Model settings → Web search defaults to the Anthropic standard tools (`web_search_20250305` and `web_fetch_20250910`). Use the DeepSeek protocol option only when the service implements DeepSeek's private `deepseek_web_search` / `deepseek_read_url` extensions. The gateway supplies the search backend, so no separate search key is entered in this app.
+
+Attachments and voice input use multipart requests. Magpie's privacy masking handles JSON only and rejects multipart bodies with `415`. Either choose Official direct for Attachments & speech and provide an official Key, or let the Magpie provider pass these requests through unmasked:
+
+```sh
+magpie provider set <provider-id> unmasked=yes
+```
+
+`<provider-id>` is the Provider id configured in the app. This disables Magpie's privacy masking for every request sent to that provider, so use it only when that trade-off is acceptable. Read-aloud uses a JSON TTS request and is not subject to the multipart restriction.
+
 ## Development
 
 | Command       | Description                  |

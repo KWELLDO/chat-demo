@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { TranslationMessage } from '../../i18n/index.js'
 import { transcribe } from '../../services/api/speech.js'
+import { isGatewayMaskingError } from '../../services/api/errors.js'
 import { startRecording, type Recording } from '../../services/speech/recorder.js'
 import { showToast } from '../base/toastState.js'
 
@@ -23,6 +24,9 @@ const describeRecordingError = (error: unknown): TranslationMessage => {
   }
   return { key: 'voiceInputFailed' }
 }
+
+const describeTranscribeError = (error: unknown): TranslationMessage =>
+  isGatewayMaskingError(error) ? { key: 'voiceInputGatewayMasked' } : { key: 'voiceInputFailed' }
 
 /**
  * 语音输入（oneshot）：点击开始录音，再次点击结束并转写，结果交给 onText 填入输入框。
@@ -83,9 +87,9 @@ export const useVoiceInput = (onText: (text: string) => void) => {
       } else {
         showToast({ key: 'voiceInputEmpty' })
       }
-    } catch {
+    } catch (error) {
       if (operationRef.current === operation && !controller?.signal.aborted) {
-        showToast({ key: 'voiceInputFailed' })
+        showToast(describeTranscribeError(error))
       }
     } finally {
       if (operationRef.current === operation) {
