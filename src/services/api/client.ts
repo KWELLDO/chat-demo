@@ -28,10 +28,15 @@ const filesBase = (): string => {
     ? `${apiEndpoint}/v1/magpie/native/${nativeProvider}/anthropic/v1`
     : `${DEFAULT_API_ORIGIN}/anthropic/v1`
 }
-/** 附件与语音使用的 Key：gateway 通道用网关 Key，official 通道用直连 Key（回退聊天 Key） */
+/** 附件使用的 Key：gateway 通道用网关 Key，official 通道用直连 Key（回退聊天 Key） */
 export const mediaApiKey = (): string => {
   const { apiKey, directApiKey, mediaChannel } = useSettings.getState()
-  return (mediaChannel === 'gateway' ? apiKey : directApiKey ?? apiKey) ?? ''
+  return (mediaChannel === 'gateway' ? apiKey : (directApiKey ?? apiKey)) ?? ''
+}
+/** 官方语音使用的 Key：自定义服务必须单独填写，默认服务回退聊天 Key */
+export const officialApiKey = (): string => {
+  const { apiKey, directApiKey, apiEndpoint } = useSettings.getState()
+  return directApiKey ?? (apiEndpoint ? '' : apiKey) ?? ''
 }
 /** 引用 Files API 上传的图片、调用 Anthropic 兼容 Files API 时必须携带 */
 const FILES_BETA = 'files-api-2025-04-14'
@@ -152,7 +157,10 @@ export type GatewayModel = { id: string; name: string }
  * 拉取模型目录（GET /models，OpenAI 格式）：自定义服务用 <地址>/v1/models，
  * 默认服务用官方 /models。失败由调用方降级为手动输入。
  */
-export const fetchModels = async (apiKey: string, signal?: AbortSignal): Promise<GatewayModel[]> => {
+export const fetchModels = async (
+  apiKey: string,
+  signal?: AbortSignal
+): Promise<GatewayModel[]> => {
   const custom = useSettings.getState().apiEndpoint
   const base = custom ? `${custom}/v1` : DEFAULT_API_ORIGIN
   const response = await request(`${base}/models`, {
@@ -165,10 +173,17 @@ export const fetchModels = async (apiKey: string, signal?: AbortSignal): Promise
     return []
   }
   return body.data.flatMap((item): GatewayModel[] => {
-    if (typeof item !== 'object' || item === null || !('id' in item) || typeof item.id !== 'string' || !item.id) {
+    if (
+      typeof item !== 'object' ||
+      item === null ||
+      !('id' in item) ||
+      typeof item.id !== 'string' ||
+      !item.id
+    ) {
       return []
     }
-    const name = 'display_name' in item && typeof item.display_name === 'string' ? item.display_name : ''
+    const name =
+      'display_name' in item && typeof item.display_name === 'string' ? item.display_name : ''
     return [{ id: item.id, name: name || item.id }]
   })
 }

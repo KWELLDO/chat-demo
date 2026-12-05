@@ -45,15 +45,20 @@ API Key 和设置保存在浏览器 localStorage，会话及附件原件保存�
 
 ## 自定义服务与语音
 
-配置 API 地址后，设置 → 模型设置 → 联网搜索默认使用 Anthropic 标准工具（`web_search_20250305` 与 `web_fetch_20250910`）。只有服务确实实现了 DeepSeek 私有扩展 `deepseek_web_search` / `deepseek_read_url` 时，才切换到 DeepSeek 协议。搜索后端由网关提供，本应用无需另填搜索 Key。
+配置 API 地址后，设置 → 模型设置 → 联网搜索可选两种来源：
 
-附件与语音输入使用 multipart 请求。Magpie 的隐私脱敏只处理 JSON，会以 `415` 拒绝 multipart。可以在「附件与语音」中选择「直连官方」并填写官方 Key，或允许对应 Magpie 供应商原样透传：
+- **网关**：由当前服务执行搜索。Magpie 使用它已配置的搜索源（Tavily、Brave、Exa、DeepSeek 等），可用 `magpie search` 查看、添加、排序、混用或移除；应用里不需要搜索 Key。
+- **官方**：应用先经 Magpie native 调用 DeepSeek `/v1/tools/search`，再把结果交给当前模型。复用所选 Magpie 供应商，不需要额外搜索 Key。
+
+网关搜索默认发送 Anthropic 标准工具 `web_search_20250305` 与 `web_fetch_20250910`。只有服务确实实现了 DeepSeek 私有扩展 `deepseek_web_search` / `deepseek_read_url` 时，才切换到 DeepSeek 协议。
+
+语音输入与朗读固定直连官方，需要设置中的官方 API Key。附件单独选择通道；走网关时使用 multipart，Magpie 的隐私脱敏只处理 JSON，会以 `415` 拒绝附件。可以在「附件通道」选择「直连官方」，或允许对应 Magpie 供应商原样透传：
 
 ```sh
 magpie provider set <provider-id> unmasked=yes
 ```
 
-`<provider-id>` 即应用里填写的「供应商 id」。这会关闭该供应商所有请求的 Magpie 隐私脱敏，请确认可以接受这一取舍后再使用。朗读使用 JSON 格式的 TTS 请求，不受 multipart 限制。
+`<provider-id>` 即应用里填写的「供应商 id」。这会关闭该供应商所有请求的 Magpie 隐私脱敏，请确认可以接受这一取舍后再使用。
 
 ## 开发
 

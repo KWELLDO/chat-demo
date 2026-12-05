@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { TranslationMessage } from '../../i18n/index.js'
+import { ApiError } from '../../services/api/client.js'
 import { transcribe } from '../../services/api/speech.js'
-import { isGatewayMaskingError } from '../../services/api/errors.js'
 import { startRecording, type Recording } from '../../services/speech/recorder.js'
 import { showToast } from '../base/toastState.js'
 
@@ -25,8 +25,17 @@ const describeRecordingError = (error: unknown): TranslationMessage => {
   return { key: 'voiceInputFailed' }
 }
 
-const describeTranscribeError = (error: unknown): TranslationMessage =>
-  isGatewayMaskingError(error) ? { key: 'voiceInputGatewayMasked' } : { key: 'voiceInputFailed' }
+const describeTranscribeError = (error: unknown): TranslationMessage => {
+  if (error instanceof ApiError) {
+    if (error.localMessage) {
+      return error.localMessage
+    }
+    if (error.status === 401 || error.status === 403) {
+      return { key: 'apiKeyInvalidRetry' }
+    }
+  }
+  return { key: 'voiceInputFailed' }
+}
 
 /**
  * 语音输入（oneshot）：点击开始录音，再次点击结束并转写，结果交给 onText 填入输入框。

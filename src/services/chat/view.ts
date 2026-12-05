@@ -157,12 +157,16 @@ class SourceRegistry {
  */
 const joinTextBlocks = (
   blocks: { text: string; citations?: TextCitation[] }[],
-  registry: SourceRegistry
+  registry: SourceRegistry,
+  stripWebCitations = false
 ) => {
   let markdown = ''
   let text = ''
   for (const block of blocks) {
-    text += block.text
+    const sourceText = stripWebCitations
+      ? block.text.replace(/【[^】]*†[^】]*】/g, '').replace(/\[(?:来源|source)\](?!\()/gi, '')
+      : block.text
+    text += sourceText
     const indexes = new Set<number>()
     for (const citation of block.citations ?? []) {
       const source = registry.add(citation.url, citation.title, null)
@@ -170,12 +174,12 @@ const joinTextBlocks = (
         indexes.add(source.index)
       }
     }
-    const body = indexes.size > 0 ? block.text.trimEnd() : block.text
+    const body = indexes.size > 0 ? sourceText.trimEnd() : sourceText
     markdown += body
     for (const index of indexes) {
       markdown += `[citation:${index}]`
     }
-    markdown += block.text.slice(body.length)
+    markdown += sourceText.slice(body.length)
   }
   return { markdown, text }
 }
@@ -192,6 +196,7 @@ export const buildReplyView = (reply: AssistantMessage, streaming: boolean): Rep
   const searchResults: Source[] = []
   const steps: Step[] = []
   const mergedSearch = new Map<ServerToolKind, SearchStep>()
+  const usedWeb = reply.blocks.some((block) => block.type === 'server_tool_use')
   let mergedThinking: ThinkingStep | null = null
   let pendingText: { index: number; text: string; citations?: TextCitation[] }[] = []
 
@@ -223,7 +228,7 @@ export const buildReplyView = (reply: AssistantMessage, streaming: boolean): Rep
     if (pendingText.length === 0) {
       return
     }
-    const { markdown } = joinTextBlocks(pendingText, registry)
+    const { markdown } = joinTextBlocks(pendingText, registry, usedWeb)
     if (markdown.trim()) {
       steps.push({ type: 'text', key: `text-${pendingText[0].index}`, markdown })
     }
@@ -345,7 +350,7 @@ export const buildReplyView = (reply: AssistantMessage, streaming: boolean): Rep
     }
   })
 
-  const answer = pendingText.length > 0 ? joinTextBlocks(pendingText, registry) : null
+  const answer = pendingText.length > 0 ? joinTextBlocks(pendingText, registry, usedWeb) : null
   return {
     steps,
     answer: answer && answer.text ? answer : null,

@@ -45,15 +45,20 @@ Settings → Data → Delete all chats clears all local conversations, original 
 
 ## Custom services and speech
 
-When an API address is configured, Settings → Model settings → Web search defaults to the Anthropic standard tools (`web_search_20250305` and `web_fetch_20250910`). Use the DeepSeek protocol option only when the service implements DeepSeek's private `deepseek_web_search` / `deepseek_read_url` extensions. The gateway supplies the search backend, so no separate search key is entered in this app.
+When an API address is configured, Settings → Model settings → Web search offers two sources:
 
-Attachments and voice input use multipart requests. Magpie's privacy masking handles JSON only and rejects multipart bodies with `415`. Either choose Official direct for Attachments & speech and provide an official Key, or let the Magpie provider pass these requests through unmasked:
+- **Gateway**: the service executes search. Magpie uses its configured search APIs (Tavily, Brave, Exa, DeepSeek and others). Manage them with `magpie search`; list, add, reorder, mix or remove sources there. The app sends no search Key.
+- **Official**: the app first calls DeepSeek `/v1/tools/search` through Magpie native and then gives the results to the current model. It reuses the selected Magpie Provider and needs no separate search Key.
+
+For Gateway source, the default Anthropic tools are `web_search_20250305` and `web_fetch_20250910`. Use the DeepSeek protocol option only when the service implements DeepSeek's private `deepseek_web_search` / `deepseek_read_url` extensions.
+
+Voice input and read-aloud always connect directly to the official service and require the Official API Key in Settings. Attachments follow their own channel. Gateway attachments use multipart requests; Magpie's privacy masking handles JSON only and rejects multipart bodies with `415`. Either choose Official direct for the attachment channel, or let the Magpie provider pass multipart requests through unmasked:
 
 ```sh
 magpie provider set <provider-id> unmasked=yes
 ```
 
-`<provider-id>` is the Provider id configured in the app. This disables Magpie's privacy masking for every request sent to that provider, so use it only when that trade-off is acceptable. Read-aloud uses a JSON TTS request and is not subject to the multipart restriction.
+`<provider-id>` is the Provider id configured in the app. This disables Magpie's privacy masking for every request sent to that provider, so use it only when that trade-off is acceptable.
 
 ## Development
 

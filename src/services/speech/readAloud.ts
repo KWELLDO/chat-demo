@@ -54,6 +54,9 @@ const toFloat32 = (bytes: Uint8Array) => {
 }
 
 export const describeReadAloudError = (error: unknown): TranslationMessage | string => {
+  if (error instanceof ApiError && error.localMessage) {
+    return error.localMessage
+  }
   if (error instanceof ApiError && error.kind === 'protocol') {
     return error.message
   }

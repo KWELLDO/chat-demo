@@ -151,24 +151,38 @@ export const en = {
   settingsModelEmpty: 'No matching models',
   settingsModelManualItem: 'Enter a model id manually…',
   settingsMediaGroup: 'Attachments & speech',
-  settingsMediaChannel: 'Channel',
+  settingsSpeechOfficialNote:
+    'Voice input and read-aloud always connect directly to the official service and use the Official API Key below.',
+  settingsMediaChannel: 'Attachment channel',
   settingsMediaChannelOfficial: 'Official direct',
   settingsMediaOfficialSub: 'Needs an official Key',
   settingsMediaChannelGateway: 'Service passthrough',
   settingsMediaGatewaySub: 'Only services with native passthrough, e.g. magpie',
   settingsMediaGatewayNote:
-    'Attachments and recordings use multipart bodies, and read-aloud uses audio requests. Set this provider to Unmasked in Magpie, or the gateway returns 415.',
+    'Attachments use multipart bodies. Set this Magpie provider to Unmasked, or the attachment upload returns 415.',
   settingsMediaDefaultNote:
     'Uses the current Key directly with the official service; no extra setup',
   settingsDirectKey: 'Official API Key',
-  settingsDirectKeyDescription: 'Leave empty to reuse the chat Key',
+  settingsDirectKeyDescription:
+    'Used by voice; also used when the attachment channel connects directly to the official service',
   settingsDirectKeyTip:
-    'Used when attachments and speech go directly to the official DeepSeek service; a gateway Key is not valid there',
+    'Required for voice when using a custom service; a gateway Key is not valid for official speech',
   settingsDirectKeyPlaceholder: 'Official API Key (sk-...)',
   settingsNativeProvider: 'Provider id',
   settingsNativeProviderTip:
     'The provider id for magpie native passthrough; must be a provider enabled in the service and added with an API Key',
   settingsSearchGroup: 'Web search',
+  settingsSearchSource: 'Search source',
+  settingsSearchSourceGateway: 'Gateway',
+  settingsSearchSourceOfficial: 'Official',
+  settingsSearchSourceTip:
+    'Gateway lets the service run search; Official first fetches web results from DeepSeek and then asks the current model to organize them',
+  settingsSearchGatewayDescription:
+    'The gateway searches with its configured sources (Magpie supports Tavily, Brave, DeepSeek and others)',
+  settingsSearchOfficialDescription:
+    'Uses DeepSeek official search, then adds the results to the current model request',
+  settingsSearchOfficialNote:
+    'Official search calls /v1/tools/search through Magpie native and reuses the configured Provider id; the default service uses the Official API Key.',
   settingsSearchTool: 'Tool protocol',
   settingsSearchAuto: 'Auto',
   settingsSearchDeepseek: 'DeepSeek',
@@ -182,6 +196,7 @@ export const en = {
   settingsSearchToolTip:
     'The smart-search switch in the composer controls whether search is requested; this only selects the tool protocol. Standard search needs no extra search Key in the gateway.',
   settingsKeyMoved: 'API Keys are in Model settings',
+  officialKeyRequired: 'Add the Official API Key under Attachments & speech first',
   apiKeyStart: 'Enter an API Key to get started',
   apiKeyEdit: 'Edit API Key',
   apiKeyPlaceholder: 'Enter API Key',
@@ -254,8 +269,6 @@ export const en = {
   voiceInputNoDevice: 'No microphone detected',
   voiceInputTooLong: 'Recording is too long. Please shorten it and try again.',
   voiceInputFailed: 'Speech recognition failed. Please try again later.',
-  voiceInputGatewayMasked:
-    'The gateway rejected the recording. Set this provider to Unmasked in Magpie, or use official direct.',
   voiceInputEmpty: 'No speech detected',
   voiceInputLimitReached: 'Maximum recording length reached',
   voiceInputRequiresHttps: 'Voice input requires HTTPS',

@@ -139,7 +139,12 @@ const assistantFragments = (message: AssistantMessage): Fragment[] => {
         response = { type, content: '' }
         fragments.push(response)
       }
-      response.content += usedWeb ? block.text.replace(/\[citation:\d+\]/g, '') : block.text
+      response.content += usedWeb
+        ? block.text
+            .replace(/\[citation:\d+\]/g, '')
+            .replace(/【[^】]*†[^】]*】/g, '')
+            .replace(/\[(?:来源|source)\](?!\()/gi, '')
+        : block.text
       continue
     }
     const converted: Fragment[] =

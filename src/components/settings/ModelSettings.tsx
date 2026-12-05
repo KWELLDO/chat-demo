@@ -10,9 +10,11 @@ import {
   setMediaChannel,
   setModel,
   setNativeProvider,
+  setSearchSource,
   setSearchToolMode,
   useSettings,
   type MediaChannel,
+  type SearchSource,
   type SearchToolMode,
 } from '../../services/settings.js'
 import { useIsMobile } from '../../app/viewport.js'
@@ -509,7 +511,7 @@ const ModelCombobox = ({
   )
 }
 
-/** 附件与语音：通道二选一，对应字段在组内内联展开，不再跨 tab */
+/** 附件与语音：语音固定官方直连，附件可单独选择通道 */
 const MediaGroup = () => {
   const t = useTranslate()
   const mediaChannel = useSettings((state) => state.mediaChannel)
@@ -520,6 +522,8 @@ const MediaGroup = () => {
   return (
     <div className={styles.group}>
       <div className={styles.groupLabel}>{t('settingsMediaGroup')}</div>
+      <div className={styles.groupNote}>{t('settingsSpeechOfficialNote')}</div>
+      <DirectKeyRow />
       <SettingCell
         label={t('settingsMediaChannel')}
         status={null}
@@ -551,16 +555,22 @@ const MediaGroup = () => {
       {mediaChannel === 'gateway' ? (
         <div className={styles.groupNote}>{t('settingsMediaGatewayNote')}</div>
       ) : null}
-      {mediaChannel === 'official' ? <DirectKeyRow /> : <ProviderRow />}
+      {mediaChannel === 'gateway' ? <ProviderRow /> : null}
     </div>
   )
 }
 
-/** 联网搜索协议：自动按服务选择，也可强制 DeepSeek 扩展或标准 Anthropic 工具 */
+/** 联网搜索：选择网关搜索或官方搜索，网关搜索再选择工具协议 */
 const SearchGroup = () => {
   const t = useTranslate()
+  const searchSource = useSettings((state) => state.searchSource)
   const searchToolMode = useSettings((state) => state.searchToolMode)
-  const options: [SearchToolMode, string][] = [
+  const mediaChannel = useSettings((state) => state.mediaChannel)
+  const sourceOptions: [SearchSource, string][] = [
+    ['gateway', t('settingsSearchSourceGateway')],
+    ['official', t('settingsSearchSourceOfficial')],
+  ]
+  const protocolOptions: [SearchToolMode, string][] = [
     ['auto', t('settingsSearchAuto')],
     ['deepseek', t('settingsSearchDeepseek')],
     ['anthropic', t('settingsSearchAnthropic')],
@@ -575,22 +585,26 @@ const SearchGroup = () => {
     <div className={styles.group}>
       <div className={styles.groupLabel}>{t('settingsSearchGroup')}</div>
       <SettingCell
-        label={t('settingsSearchTool')}
-        tip={t('settingsSearchToolTip')}
-        description={description}
+        label={t('settingsSearchSource')}
+        tip={t('settingsSearchSourceTip')}
+        description={
+          searchSource === 'official'
+            ? t('settingsSearchOfficialDescription')
+            : t('settingsSearchGatewayDescription')
+        }
         status={null}
         action={
-          <div className={styles.sourceSeg} role="group" aria-label={t('settingsSearchTool')}>
-            {options.map(([mode, label]) => (
+          <div className={styles.sourceSeg} role="group" aria-label={t('settingsSearchSource')}>
+            {sourceOptions.map(([source, label]) => (
               <button
-                key={mode}
+                key={source}
                 type="button"
-                aria-pressed={searchToolMode === mode}
+                aria-pressed={searchSource === source}
                 className={clsx(
                   styles.sourceSegBtn,
-                  searchToolMode === mode && styles.sourceSegBtnActive
+                  searchSource === source && styles.sourceSegBtnActive
                 )}
-                onClick={() => setSearchToolMode(mode)}
+                onClick={() => setSearchSource(source)}
               >
                 {label}
               </button>
@@ -598,11 +612,42 @@ const SearchGroup = () => {
           </div>
         }
       />
+      {searchSource === 'gateway' ? (
+        <SettingCell
+          label={t('settingsSearchTool')}
+          tip={t('settingsSearchToolTip')}
+          description={description}
+          status={null}
+          action={
+            <div className={styles.sourceSeg} role="group" aria-label={t('settingsSearchTool')}>
+              {protocolOptions.map(([mode, label]) => (
+                <button
+                  key={mode}
+                  type="button"
+                  aria-pressed={searchToolMode === mode}
+                  className={clsx(
+                    styles.sourceSegBtn,
+                    searchToolMode === mode && styles.sourceSegBtnActive
+                  )}
+                  onClick={() => setSearchToolMode(mode)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          }
+        />
+      ) : (
+        <>
+          <div className={styles.groupNote}>{t('settingsSearchOfficialNote')}</div>
+          {mediaChannel === 'gateway' ? null : <ProviderRow />}
+        </>
+      )}
     </div>
   )
 }
 
-/** 官方 Key：official 通道直连官方服务用；留空回退用聊天 Key */
+/** 官方 Key：语音固定直连官方；附件选择官方通道时也会使用 */
 const DirectKeyRow = () => {
   const t = useTranslate()
   const directApiKey = useSettings((state) => state.directApiKey)
