@@ -5,6 +5,7 @@ import {
   getVisibleMessages,
   type MessageVersions,
 } from '../../services/chat/branches.js'
+import { takeScrollTarget } from '../../services/chat/scrollToMessage.js'
 import { selectMessageVersion } from '../../services/chat/store.js'
 import type { Session } from '../../services/chat/types.js'
 import { closeSearchPanel } from '../search/searchPanelState.js'
@@ -136,6 +137,44 @@ export const MessageList = ({
   }, [session.id, lastMessageId, scrollToBottom])
 
   useEffect(closeSearchPanel, [session.id, lastMessageId])
+
+  // 从搜索结果打开时滚到命中的那条消息；消息还在从库里读时按帧重试
+  useEffect(() => {
+    const target = takeScrollTarget(session.id)
+    const scroll = scrollRef.current
+    if (!target || !scroll) {
+      return
+    }
+    let frames = 0
+    let raf = 0
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const jump = () => {
+      const element = scroll.querySelector<HTMLElement>(
+        `[data-message-id="${CSS.escape(target.messageId)}"]`
+      )
+      if (!element) {
+        if (frames < 30) {
+          frames += 1
+          raf = requestAnimationFrame(jump)
+        }
+        return
+      }
+      stickyRef.current = false
+      const top =
+        element.getBoundingClientRect().top - scroll.getBoundingClientRect().top + scroll.scrollTop
+      scroll.scrollTop = Math.max(0, top - 12)
+      scrollTopRef.current = scroll.scrollTop
+      element.classList.add(styles.hitFlash)
+      timer = setTimeout(() => element.classList.remove(styles.hitFlash), 1600)
+    }
+    raf = requestAnimationFrame(jump)
+    return () => {
+      cancelAnimationFrame(raf)
+      if (timer) {
+        clearTimeout(timer)
+      }
+    }
+  }, [session.id, messages.length])
 
   const selectVersion = useCallback(
     (messageId: string, anchorTop: number) => {

@@ -35,3 +35,21 @@
   margin: 0 auto;
   padding-bottom: 24px;
 }
+
+/* 搜索结果定位到某条消息时的短暂高亮 */
+.hitFlash {
+  animation: hit-flash 1.6s var(--ds-ease-in-out);
+}
+
+@keyframes hit-flash {
+  0%,
+  55% {
+    border-radius: 12px;
+    box-shadow: inset 0 0 0 2px var(--dsw-alias-brand-primary);
+  }
+
+  100% {
+    border-radius: 12px;
+    box-shadow: inset 0 0 0 2px transparent;
+  }
+}

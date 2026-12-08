@@ -34,6 +34,12 @@
   color: var(--dsw-alias-brand-primary);
 }
 
+.topActions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .newChat {
   position: relative;
   display: flex;
