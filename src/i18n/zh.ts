@@ -249,4 +249,12 @@ export const zh = {
   latestReminderLanguage: '中文',
   settingsLocaleZhCN: '简体中文',
   settingsLocaleEnUS: 'English',
+  previewTab: '预览',
+  previewCodeTab: '代码',
+  previewSwitchLabel: '切换预览或代码',
+  previewFullscreen: '全屏',
+  previewDownload: '下载',
+  previewFrameTitle: '网页预览',
+  imageExpand: '查看大图',
+  imageLoadFailed: '图片加载失败',
 } as const

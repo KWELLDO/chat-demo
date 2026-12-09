@@ -263,4 +263,12 @@ export const en = {
   latestReminderLanguage: 'English',
   settingsLocaleZhCN: 'Simplified Chinese',
   settingsLocaleEnUS: 'English',
+  previewTab: 'Preview',
+  previewCodeTab: 'Code',
+  previewSwitchLabel: 'Toggle between preview and code',
+  previewFullscreen: 'Fullscreen',
+  previewDownload: 'Download',
+  previewFrameTitle: 'Web page preview',
+  imageExpand: 'View full image',
+  imageLoadFailed: 'Image failed to load',
 } satisfies Record<keyof typeof zh, string>

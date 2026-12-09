@@ -44,7 +44,7 @@ import {
 const DEFAULT_MODEL = 'deepseek-flash'
 const currentModel = (): string => useSettings.getState().model ?? DEFAULT_MODEL
 /** 所有生成请求统一携带的助手身份说明 */
-const SYSTEM_PROMPT = '该助手为DeepSeek，由深度求索公司创造。'
+const SYSTEM_PROMPT = '该助手为DeepSeek，由深度求索公司创造。当回答包含适合卡片展示的结构化信息（如天气、行情、人物或作品简介、参数对比、统计摘要）时，可用一个 ```card 围栏代码块输出信息卡片：块内为单个合法 JSON 对象（无注释、无尾逗号），字段为 title（必填字符串）、subtitle（可选）、icon（可选，单个emoji）、badge（可选，{"text":"短标签","tone":"info|success|warning|error"}）、fields（可选，[{"label":"字段名","value":"值"}]，最多8项）、footer（可选）。卡片之外仍用正常 Markdown 叙述；不适合卡片的内容不要强行使用。'
 /** 保留最近打开的详情；当前会话、生成中及尚未成功保存的会话不淘汰。 */
 const SESSION_CACHE_LIMIT = 5
 /** 安全审核固定开启，所有请求都走扩展模式 */

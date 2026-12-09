@@ -384,3 +384,8 @@
   color: var(--dsw-alias-label-secondary);
   font-size: 14px;
 }
+
+/* 预览 iframe 随代码块圆角裁切，避免白色画布覆盖外层背景。 */
+.md-code-block.md-code-block-preview {
+  overflow: hidden;
+}

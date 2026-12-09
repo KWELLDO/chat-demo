@@ -582,3 +582,12 @@ export const IconToastError16 = () => (
     />
   </svg>
 )
+
+export const IconExpandOutline16 = () => (
+  <svg width={16} height={16} viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path
+      d="M2 2H7V3.5H3.5V7H2V2ZM9 2H14V7H12.5V3.5H9V2ZM2 9H3.5V12.5H7V14H2V9ZM12.5 9H14V14H9V12.5H12.5V9Z"
+      fill="currentColor"
+    />
+  </svg>
+)
