@@ -203,6 +203,103 @@
   overflow-wrap: anywhere;
 }
 
+
+/* ---- stats：大数字指标块 ---- */
+.stats .fields {
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 10px;
+}
+
+.stats .field {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--tone-tile-bg);
+}
+
+.stats .label {
+  color: var(--dsw-alias-label-secondary);
+}
+
+.stats .value {
+  margin-top: 2px;
+  font-size: 22px;
+  font-weight: 650;
+  line-height: 28px;
+}
+
+/* ---- rows：左名右值规格清单 ---- */
+.rows .fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.rows .field {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--dsw-alias-border-l1);
+}
+
+.rows .field:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.rows .label {
+  flex: 0 1 auto;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+}
+
+.rows .value {
+  flex: 0 1 auto;
+  margin: 0;
+  font-size: 14px;
+  text-align: right;
+}
+
+/* ---- hero：主色渐变头图 ---- */
+.hero::before {
+  display: none;
+}
+
+.hero .header {
+  margin: -18px -18px 16px;
+  padding: 16px 18px;
+  background: linear-gradient(
+    135deg,
+    var(--tone-accent),
+    color-mix(in srgb, var(--tone-accent) 55%, #000)
+  );
+  color: #fff;
+}
+
+.hero .title {
+  color: #fff;
+}
+
+.hero .subtitle {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.hero .icon {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.hero .badge {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+
+.hero .fields {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
 @media (max-width: 479px) {
   .fields {
     grid-template-columns: minmax(0, 1fr);

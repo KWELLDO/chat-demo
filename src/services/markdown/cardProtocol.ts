@@ -1,4 +1,8 @@
+/** 版式：panel 默认网格 / stats 大数字指标 / rows 左名右值清单 / hero 渐变头图 */
+export type CardVariant = 'panel' | 'stats' | 'rows' | 'hero'
+
 export interface CardData {
+  variant?: CardVariant
   title: string
   subtitle?: string
   icon?: string
@@ -20,6 +24,9 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 const isBadgeTone = (value: unknown): value is BadgeTone =>
   value === 'info' || value === 'success' || value === 'warning' || value === 'error'
+
+const isCardVariant = (value: unknown): value is CardVariant =>
+  value === 'panel' || value === 'stats' || value === 'rows' || value === 'hero'
 
 /** 校验必填短文本，返回去掉首尾空白后的值 */
 const parseRequiredText = (value: unknown, maxLength: number): string | null => {
@@ -86,8 +93,12 @@ export const parseCard = (raw: string): CardData | null => {
       fields = parsedFields
     }
 
+    // 版式非法时回退默认版式，而非让整张卡降级为代码块
+    const variant: CardVariant = isCardVariant(parsed.variant) ? parsed.variant : 'panel'
+
     return {
       title,
+      variant,
       ...(subtitle === undefined ? {} : { subtitle }),
       ...(icon === undefined ? {} : { icon }),
       ...(badge === undefined ? {} : { badge }),

@@ -13,13 +13,6 @@ const toneClass: Record<BadgeTone, string> = {
   error: styles.toneError,
 }
 
-const badgeToneClass: Record<BadgeTone, string> = {
-  info: styles.badgeInfo,
-  success: styles.badgeSuccess,
-  warning: styles.badgeWarning,
-  error: styles.badgeError,
-}
-
 /** 结构化信息卡：合法卡片协议渲染为卡片，其余情况回退代码块 */
 export const InfoCard = memo(function InfoCard({
   code,
@@ -34,8 +27,11 @@ export const InfoCard = memo(function InfoCard({
   }
 
   const tone = data.badge?.tone ?? 'info'
+  const variant = data.variant ?? 'panel'
   return (
-    <section className={clsx(styles.card, toneClass[tone])}>
+    <section
+      className={clsx(styles.card, toneClass[tone], variant !== 'panel' && styles[variant])}
+    >
       <div className={styles.header}>
         {data.icon ? (
           <span className={styles.icon} aria-hidden>
@@ -47,7 +43,7 @@ export const InfoCard = memo(function InfoCard({
           {data.subtitle ? <div className={styles.subtitle}>{data.subtitle}</div> : null}
         </div>
         {data.badge ? (
-          <span className={clsx(styles.badge, badgeToneClass[data.badge.tone])}>
+          <span className={styles.badge}>
             {data.badge.text}
           </span>
         ) : null}
