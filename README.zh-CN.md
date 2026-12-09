@@ -4,14 +4,16 @@
 
 基于 DeepSeek API 的静态聊天示例。无需应用后端，浏览器直接请求配置的 API 服务。
 
-点击 [在线体验](https://deepseek-ai.github.io/chat-demo/) 即可使用，也可以前往 [Releases](https://github.com/deepseek-ai/deepseek-chat-demo/releases) 下载压缩包，解压后双击 `index.html` 在本地使用，无需安装或构建。首次使用时，请在设置中填写 API Key。
+本仓库 fork 自 [deepseek-ai/chat-demo](https://github.com/deepseek-ai/chat-demo)，在上游基础上增加卡片式输出等增强功能。
+
+点击 [在线体验](https://kwelldo.github.io/chat-demo/) 即可使用，也可以前往 [Releases](https://github.com/KWELLDO/chat-demo/releases) 下载 Android APK 安装到手机。本地使用请按下方说明构建静态产物，直接打开 `dist/index.html` 或将 `dist/` 部署到任意静态服务器。首次使用时，请在设置中填写 API Key。
 
 ## 运行
 
 准备 Node.js 22.12+ 和 pnpm：
 
 ```sh
-git clone https://github.com/deepseek-ai/chat-demo.git
+git clone https://github.com/KWELLDO/chat-demo.git
 cd chat-demo
 pnpm install
 pnpm dev
@@ -33,6 +35,7 @@ pnpm build
 - 流式回答、深度思考、智能搜索、链接阅读与来源引用；支持停止和符合条件的继续生成。
 - 附件上传、粘贴与拖拽，语音输入和回复朗读；移动端录音时输入框首行显示实时频谱。移动端顶栏的喇叭按钮开启自动播报：每条回复结束后用设备语音朗读（APK 内为 Android TextToSpeech，浏览器内为 Speech Synthesis），超过 1200 字只读前半段。
 - Markdown、代码高亮、KaTeX 公式和 Mermaid 图表。
+- 卡片式输出：HTML/SVG 代码块沙箱实时预览（预览/代码切换、全屏、下载）；图片自动加载卡片与灯箱放大；```card JSON 协议渲染的结构化信息卡。
 - 简体中文与英文、浅色与深色主题、移动端布局、位置设置、历史导入导出。
 
 ## 数据
