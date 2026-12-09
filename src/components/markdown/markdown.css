@@ -325,6 +325,7 @@
   color: var(--dsw-alias-label-primary);
   background: var(--dsw-alias-markdown-code-block);
   border-radius: var(--dsl-code-block-border-radius);
+  overflow: hidden;
 }
 
 .md-code-block:not(:last-child) {
@@ -333,6 +334,7 @@
 
 .md-code-block-banner {
   background: var(--dsl-code-block-banner-background-color);
+  border-bottom: 1px solid var(--dsw-alias-border-l1);
   display: flex;
   justify-content: space-between;
   font: var(--dsl-code-block-banner-font);
@@ -357,8 +359,10 @@
   gap: 4px;
 
   [aria-pressed='true'] {
-    background: var(--dsw-alias-markdown-code-block);
+    background: var(--dsw-alias-bg-layer-3);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
     color: var(--dsw-alias-label-primary);
+    font-weight: 500;
   }
 }
 

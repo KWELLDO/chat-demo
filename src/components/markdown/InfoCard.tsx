@@ -6,6 +6,13 @@ import styles from './InfoCard.module.css'
 
 type BadgeTone = NonNullable<CardData['badge']>['tone']
 
+const toneClass: Record<BadgeTone, string> = {
+  info: styles.toneInfo,
+  success: styles.toneSuccess,
+  warning: styles.toneWarning,
+  error: styles.toneError,
+}
+
 const badgeToneClass: Record<BadgeTone, string> = {
   info: styles.badgeInfo,
   success: styles.badgeSuccess,
@@ -26,8 +33,9 @@ export const InfoCard = memo(function InfoCard({
     return <CodeBlock code={code} infostring="card" loading={loading} />
   }
 
+  const tone = data.badge?.tone ?? 'info'
   return (
-    <section className={styles.card}>
+    <section className={clsx(styles.card, toneClass[tone])}>
       <div className={styles.header}>
         {data.icon ? (
           <span className={styles.icon} aria-hidden>

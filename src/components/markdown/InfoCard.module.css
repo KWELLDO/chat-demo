@@ -1,11 +1,93 @@
+/* 语义色令牌：主色 / 徽章底 / 徽章字 / 图标底，明暗主题各自取值 */
 .card {
+  --tone-accent: var(--dsw-static-blue-500);
+  --tone-chip-bg: var(--dsw-static-blue-50);
+  --tone-chip-text: var(--dsw-static-blue-600);
+  --tone-tile-bg: var(--dsw-static-blue-50);
+
+  position: relative;
   box-sizing: border-box;
   width: 100%;
-  padding: 16px;
-  border: 1px solid var(--dsw-alias-border-l2);
+  padding: 18px 18px 16px;
+  overflow: hidden;
+  border: 1px solid var(--dsw-alias-border-l1);
   border-radius: 16px;
   background: var(--dsw-alias-bg-layer-2);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.05),
+    0 12px 32px -18px rgba(15, 23, 42, 0.18);
   color: var(--dsw-alias-label-primary);
+}
+
+/* 顶部主色发丝线：赋予卡片身份，又不喧宾夺主 */
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--tone-accent), transparent 78%);
+  opacity: 0.9;
+}
+
+.toneInfo {
+  /* 默认信息色，令牌见 .card */
+}
+
+.toneSuccess {
+  --tone-accent: var(--dsw-static-green-500);
+  --tone-chip-bg: var(--dsw-static-green-100);
+  --tone-chip-text: var(--dsw-static-green-900);
+  --tone-chip-text: color-mix(in srgb, var(--dsw-static-green-500) 65%, #000);
+  --tone-tile-bg: var(--dsw-static-green-100);
+}
+
+.toneWarning {
+  --tone-accent: var(--dsw-static-amber-500);
+  --tone-chip-bg: var(--dsw-static-amber-100);
+  --tone-chip-text: var(--dsw-static-amber-900);
+  --tone-chip-text: color-mix(in srgb, var(--dsw-static-amber-500) 70%, #000);
+  --tone-tile-bg: var(--dsw-static-amber-100);
+}
+
+.toneError {
+  --tone-accent: var(--dsw-static-red-600);
+  --tone-chip-bg: rgba(236, 19, 19, 0.08);
+  --tone-chip-text: var(--dsw-static-red-600);
+  --tone-tile-bg: rgba(236, 19, 19, 0.08);
+}
+
+:global(body[data-ds-dark-theme]) .card {
+  border-color: var(--dsw-alias-border-l1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+:global(body[data-ds-dark-theme]) .toneInfo,
+:global(body[data-ds-dark-theme]) .card {
+  --tone-accent: var(--dsw-static-blue-450);
+  --tone-chip-bg: var(--dsw-static-blue-900);
+  --tone-chip-text: var(--dsw-static-blue-300);
+  --tone-tile-bg: var(--dsw-static-blue-900);
+}
+
+:global(body[data-ds-dark-theme]) .toneSuccess {
+  --tone-accent: var(--dsw-static-green-400);
+  --tone-chip-bg: var(--dsw-static-green-900);
+  --tone-chip-text: var(--dsw-static-green-400);
+  --tone-tile-bg: var(--dsw-static-green-900);
+}
+
+:global(body[data-ds-dark-theme]) .toneWarning {
+  --tone-accent: var(--dsw-static-amber-400);
+  --tone-chip-bg: var(--dsw-static-amber-900);
+  --tone-chip-text: var(--dsw-static-amber-400);
+  --tone-tile-bg: var(--dsw-static-amber-900);
+}
+
+:global(body[data-ds-dark-theme]) .toneError {
+  --tone-accent: var(--dsw-static-red-400);
+  --tone-chip-bg: rgba(242, 90, 90, 0.14);
+  --tone-chip-text: var(--dsw-static-red-400);
+  --tone-tile-bg: rgba(242, 90, 90, 0.14);
 }
 
 .header {
@@ -17,13 +99,13 @@
 
 .icon {
   display: inline-flex;
-  flex: 0 0 40px;
+  flex: 0 0 42px;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   border-radius: 12px;
-  background: var(--dsw-alias-markdown-inline-code);
+  background: var(--tone-tile-bg);
   font-size: 22px;
   line-height: 1;
 }
@@ -37,9 +119,9 @@
 }
 
 .title {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
-  line-height: 22px;
+  line-height: 24px;
   overflow-wrap: anywhere;
 }
 
@@ -51,42 +133,39 @@
 }
 
 .badge {
+  display: inline-flex;
   flex: 0 1 auto;
+  align-items: center;
+  gap: 6px;
   max-width: 45%;
-  padding: 2px 9px;
+  padding: 3px 10px;
   border-radius: 999px;
+  background: var(--tone-chip-bg);
+  color: var(--tone-chip-text);
   font-size: 12px;
   font-weight: 500;
-  line-height: 20px;
+  line-height: 18px;
   text-align: center;
   overflow-wrap: anywhere;
 }
 
-.badgeInfo {
-  background: var(--dsw-static-blue-100);
-  color: var(--dsw-static-blue-900);
-}
-
-.badgeSuccess {
-  background: var(--dsw-static-green-100);
-  color: var(--dsw-static-green-900);
-}
-
-.badgeWarning {
-  background: var(--dsw-static-amber-100);
-  color: var(--dsw-static-amber-900);
-}
-
-.badgeError {
-  background: var(--dsw-alias-interactive-bg-hover-danger);
-  color: var(--dsw-alias-state-error-primary);
+/* 状态圆点：让徽章一眼可读 */
+.badge::before {
+  content: '';
+  flex: 0 0 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 .fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px 20px;
+  gap: 14px 24px;
   margin: 16px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--dsw-alias-border-l1);
 }
 
 .field {
@@ -95,17 +174,20 @@
 
 .label {
   margin: 0;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--dsw-alias-label-tertiary);
   font-size: 12px;
   line-height: 18px;
+  letter-spacing: 0.01em;
   overflow-wrap: anywhere;
 }
 
 .value {
   margin: 2px 0 0;
   color: var(--dsw-alias-label-primary);
-  font-size: 14px;
-  line-height: 22px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 24px;
+  font-variant-numeric: tabular-nums;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -113,8 +195,8 @@
 .footer {
   margin-top: 16px;
   padding-top: 12px;
-  border-top: 1px solid var(--dsw-alias-border-l2);
-  color: var(--dsw-alias-label-secondary);
+  border-top: 1px solid var(--dsw-alias-border-l1);
+  color: var(--dsw-alias-label-tertiary);
   font-size: 12px;
   line-height: 19px;
   white-space: pre-wrap;
