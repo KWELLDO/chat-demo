@@ -954,13 +954,34 @@
         position: relative;
       }
 
-      .whiteboardPanel {
-        margin-bottom: var(--ob-space-3);
+      .composerSurface {
+        position: relative;
         overflow: hidden;
-        border: 1px solid var(--ob-border);
+        border: 1px solid var(--ob-border-hairline);
         border-radius: var(--ob-radius-xl);
         background-color: var(--ob-bg-layer-2);
         box-shadow: var(--ob-highlight-strong), var(--ob-shadow-l);
+        transition:
+          border-color var(--ob-duration) var(--ob-ease),
+          box-shadow var(--ob-duration) var(--ob-ease);
+      }
+
+      .composerSurface:focus-within {
+        border-color: var(--ob-brand-border);
+        box-shadow:
+          var(--ob-highlight-strong),
+          var(--ob-shadow-l),
+          0 0 0 4px var(--ob-brand-wash);
+      }
+
+      .whiteboardPanel {
+        margin: 0;
+        overflow: hidden;
+        border: 0;
+        border-bottom: 1px solid var(--ob-border-hairline);
+        border-radius: 0;
+        background-color: color-mix(in srgb, var(--ob-bg-layer-1) 46%, transparent);
+        box-shadow: none;
         animation: boardIn var(--ob-duration-slow) var(--ob-ease-out) both;
         transform-origin: center bottom;
       }
@@ -980,12 +1001,12 @@
       .wbHeader {
         display: flex;
         align-items: center;
-        gap: var(--ob-space-3);
-        min-height: 56px;
-        padding: var(--ob-space-2) var(--ob-space-3);
+        gap: var(--ob-space-2);
+        min-height: var(--ob-control-xl);
+        padding: var(--ob-space-1) var(--ob-space-2);
         border-bottom: 1px solid var(--ob-border-hairline);
-        background-color: var(--ob-bg-layer-2);
-        box-shadow: var(--ob-highlight);
+        background-color: transparent;
+        box-shadow: none;
       }
 
       .wbIdentity {
@@ -999,13 +1020,13 @@
         display: grid;
         place-items: center;
         flex-shrink: 0;
-        width: var(--ob-control-m);
-        height: var(--ob-control-m);
-        border: 1px solid var(--ob-brand-border);
-        border-radius: var(--ob-radius-m);
-        color: var(--ob-brand-text);
-        background-color: var(--ob-brand-wash);
-        box-shadow: var(--ob-highlight);
+        width: var(--ob-space-6);
+        height: var(--ob-space-6);
+        border: 0;
+        border-radius: var(--ob-radius-s);
+        color: var(--ob-text-tertiary);
+        background-color: transparent;
+        box-shadow: none;
       }
 
       .wbTitles {
@@ -1021,7 +1042,8 @@
 
       .wbTitleLine h2 {
         margin: 0;
-        font-size: var(--ob-text-s);
+        color: var(--ob-text-secondary);
+        font-size: var(--ob-text-xs);
         font-weight: var(--ob-weight-medium);
         line-height: var(--ob-leading-tight);
       }
@@ -1037,7 +1059,7 @@
       }
 
       .wbMeta {
-        margin: 3px 0 0;
+        margin: 0;
         overflow: hidden;
         color: var(--ob-text-caption);
         font-size: var(--ob-text-2xs);
@@ -1074,11 +1096,11 @@
         gap: var(--ob-space-2);
         height: var(--ob-control-m);
         padding: 0 var(--ob-space-3);
-        border: 1px solid transparent;
+        border: 1px solid var(--ob-border-hairline);
         border-radius: var(--ob-radius-m);
-        color: var(--ob-text-on-brand);
-        background-color: var(--ob-brand);
-        box-shadow: var(--ob-highlight), var(--ob-shadow-brand);
+        color: var(--ob-text-secondary);
+        background-color: transparent;
+        box-shadow: none;
         font-size: var(--ob-text-xs);
         font-weight: var(--ob-weight-medium);
         white-space: nowrap;
@@ -1088,11 +1110,13 @@
       }
 
       .wbExport.btnPrimary:hover {
-        background-color: var(--ob-brand-hover);
+        color: var(--ob-text-primary);
+        border-color: var(--ob-border-strong);
+        background-color: var(--ob-bg-hover);
       }
 
       .wbExport.btnPrimary:active {
-        background-color: var(--ob-brand-pressed);
+        background-color: var(--ob-bg-active);
         transform: scale(0.985);
       }
 
@@ -1108,7 +1132,7 @@
         gap: var(--ob-space-1);
         padding: var(--ob-space-1) var(--ob-space-2);
         border-bottom: 1px solid var(--ob-border-hairline);
-        background-color: var(--ob-bg-layer-2);
+        background-color: transparent;
       }
 
       .wbToolGroup,
@@ -1237,7 +1261,7 @@
 
       .wbStage {
         position: relative;
-        height: clamp(250px, 32vh, 340px);
+        height: clamp(224px, 27vh, 300px);
         min-height: 180px;
         overflow: hidden;
         background-color: var(--ob-bg-layer-1);
@@ -1380,6 +1404,132 @@
         line-height: var(--ob-leading-normal);
       }
 
+      .boardCollapsed {
+        display: flex;
+        align-items: center;
+        gap: var(--ob-space-1);
+        padding: var(--ob-space-1) var(--ob-space-2);
+        border-bottom: 1px solid var(--ob-border-hairline);
+        background-color: transparent;
+      }
+
+      .boardCollapsedMain {
+        display: flex;
+        align-items: center;
+        gap: var(--ob-space-2);
+        flex: 1;
+        min-width: 0;
+        min-height: var(--ob-control-m);
+        padding: 0 var(--ob-space-1);
+        border: 1px solid transparent;
+        border-radius: var(--ob-radius-s);
+        color: var(--ob-text-secondary);
+        background-color: transparent;
+        text-align: left;
+        transition:
+          color var(--ob-duration) var(--ob-ease),
+          background-color var(--ob-duration) var(--ob-ease);
+      }
+
+      .boardCollapsedMain:hover {
+        color: var(--ob-text-primary);
+        background-color: var(--ob-bg-hover);
+      }
+
+      .boardCollapsedMain:active {
+        background-color: var(--ob-bg-active);
+      }
+
+      .boardCollapsedMain:focus-visible,
+      .boardShapeButton:focus-visible {
+        box-shadow: inset 0 0 0 2px var(--ob-border-focus);
+      }
+
+      .boardThumbFrame {
+        display: block;
+        flex-shrink: 0;
+        width: 58px;
+        height: 38px;
+        overflow: hidden;
+        border: 1px solid var(--ob-border-hairline);
+        border-radius: var(--ob-radius-xs);
+        background-color: var(--ob-bg-layer-1);
+        background-image: radial-gradient(
+          circle,
+          var(--ob-border) 0.7px,
+          transparent 0.8px
+        );
+        background-size: 10px 10px;
+      }
+
+      .boardThumbImage {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+
+      .boardCollapsedCopy {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        min-width: 0;
+      }
+
+      .boardCollapsedTitle {
+        overflow: hidden;
+        color: var(--ob-text-secondary);
+        font-size: var(--ob-text-xs);
+        font-weight: var(--ob-weight-medium);
+        line-height: var(--ob-leading-tight);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .boardCollapsedMeta {
+        overflow: hidden;
+        color: var(--ob-text-caption);
+        font-size: var(--ob-text-2xs);
+        font-variant-numeric: tabular-nums;
+        line-height: var(--ob-leading-tight);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .boardCollapsedChevron {
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        margin-left: auto;
+        color: var(--ob-text-caption);
+      }
+
+      .boardShapeButton {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--ob-space-1);
+        flex-shrink: 0;
+        height: var(--ob-control-m);
+        padding: 0 var(--ob-space-2);
+        border: 1px solid var(--ob-border-hairline);
+        border-radius: var(--ob-radius-s);
+        color: var(--ob-text-tertiary);
+        background-color: transparent;
+        font-size: var(--ob-text-2xs);
+        white-space: nowrap;
+        transition:
+          color var(--ob-duration) var(--ob-ease),
+          background-color var(--ob-duration) var(--ob-ease),
+          border-color var(--ob-duration) var(--ob-ease);
+      }
+
+      .boardShapeButton:hover {
+        color: var(--ob-text-primary);
+        border-color: var(--ob-border-strong);
+        background-color: var(--ob-bg-hover);
+      }
+
       .composer {
         position: relative;
       }
@@ -1388,7 +1538,8 @@
         display: flex;
         flex-direction: column;
         gap: var(--ob-space-2);
-        margin-bottom: var(--ob-space-2);
+        margin: 0;
+        padding: var(--ob-space-2) var(--ob-space-2) 0;
         animation: draftIn var(--ob-duration-slow) var(--ob-ease-out) both;
       }
 
@@ -1531,22 +1682,16 @@
       }
 
       .inputWrap {
-        overflow: hidden;
-        border: 1px solid var(--ob-border-hairline);
-        border-radius: var(--ob-radius-xl);
-        background-color: var(--ob-bg-layer-2);
-        box-shadow: var(--ob-highlight-strong), var(--ob-shadow-l);
-        transition:
-          border-color var(--ob-duration) var(--ob-ease),
-          box-shadow var(--ob-duration) var(--ob-ease);
+        overflow: visible;
+        border: 0;
+        border-radius: 0;
+        background-color: transparent;
+        box-shadow: none;
       }
 
       .inputWrap:focus-within {
-        border-color: var(--ob-brand-border);
-        box-shadow:
-          var(--ob-highlight-strong),
-          var(--ob-shadow-l),
-          0 0 0 4px var(--ob-brand-wash);
+        border-color: transparent;
+        box-shadow: none;
       }
 
       .promptInput {
@@ -2244,12 +2389,12 @@
         }
 
         .whiteboardPanel {
-          margin-bottom: var(--ob-space-2);
-          border-radius: var(--ob-radius-l);
+          margin-bottom: 0;
+          border-radius: 0;
         }
 
         .wbHeader {
-          min-height: 54px;
+          min-height: var(--ob-control-xl);
           padding: var(--ob-space-1) var(--ob-space-2);
           gap: var(--ob-space-2);
         }
@@ -2259,8 +2404,8 @@
         }
 
         .wbMark {
-          width: var(--ob-control-s);
-          height: var(--ob-control-s);
+          width: var(--ob-space-6);
+          height: var(--ob-space-6);
           border-radius: var(--ob-radius-s);
         }
 
@@ -2270,12 +2415,18 @@
         }
 
         .wbTitleLine h2 {
-          font-size: var(--ob-text-s);
+          font-size: var(--ob-text-xs);
+        }
+
+        .wbTitleLine {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 0;
         }
 
         .wbMeta {
-          margin-top: 1px;
-          max-width: 126px;
+          margin-top: 0;
+          max-width: 132px;
         }
 
         .wbHeaderActions {
@@ -2303,7 +2454,7 @@
         }
 
         .wbToolbar {
-          flex-wrap: wrap;
+          flex-wrap: nowrap;
           gap: 0;
           max-width: 100%;
           overflow-x: auto;
@@ -2327,11 +2478,41 @@
         }
 
         .wbStage {
-          height: clamp(220px, 31dvh, 280px);
+          height: clamp(200px, 29dvh, 260px);
           margin: 0 var(--ob-space-2) var(--ob-space-2);
           border: 1px solid var(--ob-border-hairline);
           border-radius: var(--ob-radius-m);
           background-size: 16px 16px;
+        }
+
+        .boardCollapsed {
+          gap: 0;
+          padding: var(--ob-space-1);
+        }
+
+        .boardCollapsedMain {
+          min-height: var(--ob-control-xl);
+          gap: var(--ob-space-2);
+          padding: 0 var(--ob-space-1);
+        }
+
+        .boardThumbFrame {
+          width: 52px;
+          height: 36px;
+        }
+
+        .boardShapeButton {
+          width: var(--ob-control-xl);
+          height: var(--ob-control-xl);
+          padding: 0;
+        }
+
+        .boardShapeButton span {
+          display: none;
+        }
+
+        .draftArea {
+          padding: var(--ob-space-2) var(--ob-space-2) 0;
         }
 
         .wbStageHint {
@@ -2482,7 +2663,7 @@
         }
 
         body.isKeyboardOpen .whiteboardPanel {
-          margin-bottom: var(--ob-space-1);
+          margin-bottom: 0;
         }
       }
 
@@ -2521,7 +2702,7 @@
           </span>
           <span class="brandCopy">
             <span class="brandName">Obsidian</span>
-            <span class="brandTag">白板对话 · 设计原型</span>
+            <span class="brandTag">输入模态 · 设计原型</span>
           </span>
         </div>
 
@@ -2543,10 +2724,10 @@
 
         <div class="sideGroup">今天</div>
         <nav class="history" aria-label="最近会话">
-          <button class="historyItem isActive" type="button" data-chat-title="白板输入">
+          <button class="historyItem isActive" type="button" data-chat-title="输入形态讨论">
             <span class="historyDot"></span>
-            <span>白板输入</span>
-            <span class="historyMeta">草稿</span>
+            <span>输入形态讨论</span>
+            <span class="historyMeta">刚刚</span>
           </button>
           <button class="historyItem" type="button" data-chat-title="白板与 Mermaid">
             <span class="historyDot"></span>
@@ -2578,7 +2759,7 @@
               </svg>
               原型提示
             </div>
-            <p>画两个形状，再用箭头连接。只有绑定的两端会写进 Mermaid。</p>
+            <p>画板是输入框的展开态。收起后会作为这条消息的一部分等待发送。</p>
           </div>
 
           <button class="profile" type="button">
@@ -2612,36 +2793,19 @@
               </svg>
             </span>
             <div class="topbarCopy">
-              <h1 id="conversationTitle">白板输入</h1>
+              <h1 id="conversationTitle">输入形态讨论</h1>
               <div class="topbarMeta">
                 <span class="statusDot"></span>
                 <span>本地原型 · 可交互</span>
               </div>
             </div>
           </div>
-          <div class="topbarRight">
-            <span class="draftPill">
-              <svg
-                width="12"
-                height="12"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M12 3v18M3 12h18" />
-              </svg>
-              白板草稿
-            </span>
-          </div>
         </header>
 
         <div class="chatScroll" id="chatScroll">
           <div class="chatColumn" id="chatMessages" aria-live="polite">
             <div class="messageUser">
-              <div class="userBubble">把这次讨论画成一张图，再带回输入框。</div>
+              <div class="userBubble">画板应该就是输入框的一部分，不是另一个草稿。</div>
               <div class="messageTime">刚刚</div>
             </div>
 
@@ -2650,10 +2814,10 @@
               <div class="assistantContent">
                 <div class="assistantHead">
                   <span class="assistantName">Obsidian</span>
-                  <span class="assistantBadge">白板草稿</span>
+                  <span class="assistantBadge">输入形态</span>
                 </div>
                 <p class="assistantBody">
-                  白板已经展开在输入区上方。<strong>形状会成为节点，箭头负责连线</strong>；手绘只留在图片里，不会污染 Mermaid 结构。
+                  画板已内联展开在输入框里。<strong>收起后仍属于这条消息</strong>；发送形态只决定它如何呈现，不会另立草稿或文档。
                 </p>
                 <div class="semanticChips">
                   <span class="semanticChip">
@@ -2697,6 +2861,7 @@
 
         <div class="composerDock" id="composerDock">
           <div class="composerCol">
+            <div class="composerSurface" id="composerSurface">
             <section
               class="whiteboardPanel"
               id="whiteboardPanel"
@@ -2721,11 +2886,9 @@
                   </span>
                   <div class="wbTitles">
                     <div class="wbTitleLine">
-                      <h2 id="whiteboardTitle">白板</h2>
-                      <span class="wbKind">Canvas</span>
+                      <h2 id="whiteboardTitle">画板</h2>
+                      <p class="wbMeta" id="wbMeta">4 个形状 · 3 条绑定连线</p>
                     </div>
-                    <p class="wbMeta" id="wbMeta">4 个形状 · 3 条绑定连线</p>
-                    <p class="wbSubtitle">手绘留在图片，形状与绑定箭头进入 Mermaid</p>
                   </div>
                 </div>
                 <div class="wbHeaderActions">
@@ -2777,8 +2940,9 @@
                     class="wbExport btnPrimary"
                     id="exportButton"
                     type="button"
-                    aria-label="导出白板"
+                    aria-label="选择发送形态"
                     aria-haspopup="dialog"
+                    title="选择发送形态"
                   >
                     <svg
                       width="15"
@@ -2791,18 +2955,18 @@
                       stroke-linejoin="round"
                       aria-hidden="true"
                     >
-                      <path d="M12 15.5V4.5" />
-                      <path d="m7.5 9 4.5-4.5L16.5 9" />
-                      <path d="M5 14v4.5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5V14" />
+                      <rect x="4" y="4.5" width="7" height="7" rx="1.5" />
+                      <rect x="13" y="12.5" width="7" height="7" rx="1.5" />
+                      <path d="M8 11.5v4.8a1.2 1.2 0 0 0 1.2 1.2H13" />
                     </svg>
-                    <span class="wbExportLabel">导出</span>
+                    <span class="wbExportLabel">形态</span>
                   </button>
                   <button
                     class="iconBtn"
                     id="closeWhiteboardButton"
                     type="button"
                     aria-label="收起白板"
-                    title="收起白板"
+                    title="收起画板（保留在输入框）"
                   >
                     <svg
                       width="16"
@@ -3142,9 +3306,70 @@
               </p>
             </section>
 
+            <div class="boardCollapsed" id="boardCollapsed" hidden>
+              <button
+                class="boardCollapsedMain"
+                id="boardCollapsedButton"
+                type="button"
+                aria-label="展开画板"
+                aria-controls="whiteboardPanel"
+                aria-expanded="false"
+              >
+                <span class="boardThumbFrame" aria-hidden="true">
+                  <img class="boardThumbImage" id="boardThumbImage" alt="" />
+                </span>
+                <span class="boardCollapsedCopy">
+                  <span class="boardCollapsedTitle">画板随这条消息一起发送</span>
+                  <span class="boardCollapsedMeta" id="boardCollapsedMeta">
+                    图片 + Mermaid · 4 个形状
+                  </span>
+                </span>
+                <span class="boardCollapsedChevron" aria-hidden="true">
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M6 14.5 12 8.5 18 14.5" />
+                  </svg>
+                </span>
+              </button>
+              <button
+                class="boardShapeButton"
+                id="boardShapeButton"
+                type="button"
+                aria-label="选择发送形态"
+                title="选择发送形态"
+                aria-haspopup="dialog"
+                aria-controls="exportModal"
+              >
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="4" y="4.5" width="7" height="7" rx="1.5" />
+                  <rect x="13" y="12.5" width="7" height="7" rx="1.5" />
+                  <path d="M8 11.5v4.8a1.2 1.2 0 0 0 1.2 1.2H13" />
+                </svg>
+                <span>形态</span>
+              </button>
+            </div>
+
             <div class="composerShell">
               <div class="draftArea" id="draftArea" hidden>
-                <div class="draftEyebrow" id="draftEyebrow">待发送 · 0 个块</div>
+                <div class="draftEyebrow" id="draftEyebrow">这条消息的附件</div>
                 <div id="draftBlocks"></div>
               </div>
 
@@ -3192,11 +3417,11 @@
                       class="iconBtn brushEntry isActive"
                       id="brushButton"
                       type="button"
-                      aria-label="白板输入"
+                      aria-label="收起画板"
                       aria-pressed="true"
                       aria-expanded="true"
                       aria-controls="whiteboardPanel"
-                      title="白板输入"
+                      title="收起画板"
                     >
                       <svg
                         width="18"
@@ -3259,6 +3484,7 @@
                 </div>
               </div>
             </div>
+            </div>
           </div>
         </div>
       </main>
@@ -3290,15 +3516,15 @@
             </svg>
           </span>
           <div class="exportHeaderCopy">
-            <p class="eyebrow">Whiteboard export</p>
-            <h2 id="exportTitle">导出白板</h2>
-            <p id="exportDescription">图片保留全部笔迹，Mermaid 只取语义图元。</p>
+            <p class="eyebrow">MESSAGE SHAPE</p>
+            <h2 id="exportTitle">发送形态预览</h2>
+            <p id="exportDescription">画板已经在这条消息里；这里只决定它如何呈现。</p>
           </div>
           <button
             class="iconBtn exportClose"
             id="closeExportButton"
             type="button"
-            aria-label="关闭导出"
+            aria-label="关闭发送形态预览"
           >
             <svg
               width="18"
@@ -3317,12 +3543,12 @@
         <div class="exportBody">
           <div class="exportOptionRow">
             <div>
-              <p class="fieldLabel">导出选择</p>
+              <p class="fieldLabel">这条消息里的画板</p>
               <p class="fieldHint" id="formatHint">
-                两者会把图片作为附件、Mermaid 作为文本块放回输入区。
+                选择发送时画板以图片、Mermaid 文本块，或两者一起呈现。
               </p>
             </div>
-            <div class="exportFormats" role="radiogroup" aria-label="导出选择">
+            <div class="exportFormats" role="radiogroup" aria-label="发送形态">
               <button
                 class="formatButton"
                 type="button"
@@ -3356,7 +3582,7 @@
           <div class="exportPreview" id="exportPreview" data-format="both">
             <figure class="imagePreview" id="imagePreview">
               <figcaption class="previewCap">
-                <span>图片</span>
+                <span>图片附件</span>
                 <span>PNG · 2×</span>
               </figcaption>
               <div class="imageFrame">
@@ -3434,7 +3660,7 @@
         </div>
 
         <footer class="exportFooter">
-          <span class="exportFooterHint">加入后仍可继续删改；Mermaid 文本块会随下一条消息发送。</span>
+          <span class="exportFooterHint">确认后画板会收起在输入框内，仍可继续补充文字或再次展开。</span>
           <div class="exportFooterActions">
             <button class="btn btnOutlined" id="downloadExportButton" type="button">
               <svg
@@ -3454,7 +3680,7 @@
               </svg>
               下载
             </button>
-            <button class="btn btnPrimary" id="addToInputButton" type="button">
+            <button class="btn btnPrimary" id="confirmShapeButton" type="button">
               <svg
                 width="15"
                 height="15"
@@ -3466,10 +3692,9 @@
                 stroke-linejoin="round"
                 aria-hidden="true"
               >
-                <path d="M12 19.5V5" />
-                <path d="M5.5 11.5 12 5l6.5 6.5" />
+                <path d="M4.5 12.5 9.5 17.5 19.5 6.5" />
               </svg>
-              加入输入框
+              确认并收起
             </button>
           </div>
         </footer>
@@ -3502,6 +3727,11 @@
           redoButton: $('#redoButton'),
           exportButton: $('#exportButton'),
           closeWhiteboardButton: $('#closeWhiteboardButton'),
+          boardCollapsed: $('#boardCollapsed'),
+          boardCollapsedButton: $('#boardCollapsedButton'),
+          boardCollapsedMeta: $('#boardCollapsedMeta'),
+          boardThumbImage: $('#boardThumbImage'),
+          boardShapeButton: $('#boardShapeButton'),
           clearBoardButton: $('#clearBoardButton'),
           brushButton: $('#brushButton'),
           promptInput: $('#promptInput'),
@@ -3527,7 +3757,7 @@
           formatHint: $('#formatHint'),
           exportSemanticMeta: $('#exportSemanticMeta'),
           downloadExportButton: $('#downloadExportButton'),
-          addToInputButton: $('#addToInputButton'),
+          confirmShapeButton: $('#confirmShapeButton'),
           toast: $('#toast'),
           newChatButton: $('#newChatButton'),
         }
@@ -3559,9 +3789,9 @@
         }
 
         const FORMAT_HINTS = {
-          image: 'PNG 会保留手绘与全部图元，作为附件加入草稿。',
-          mermaid: '只把形状、文字标签与绑定箭头写成 Mermaid，可在发送前继续编辑。',
-          both: '两者会把图片作为附件、Mermaid 作为文本块放回输入区。',
+          image: '发送时把画板渲染成 PNG 附件；手绘与全部图元都会保留。',
+          mermaid: '发送时只把形状、标签与绑定箭头写成 Mermaid 文本块；手绘留在图片里。',
+          both: '发送时同时带上 PNG 附件与 Mermaid 文本块；两者都来自这条输入里的画板。',
         }
 
         const ICONS = {
@@ -3594,6 +3824,10 @@
           lastFocus: null,
           draftBlocks: [],
           unboundArrowHinted: false,
+          boardAttached: true,
+          boardRevision: 0,
+          confirmedMermaid: '',
+          confirmedRevision: -1,
         }
 
         let nextObjectId = 1
@@ -3694,6 +3928,12 @@
           ).length
         }
 
+        function formatLabel(format = state.exportFormat) {
+          if (format === 'image') return '图片'
+          if (format === 'mermaid') return 'Mermaid'
+          return '图片 + Mermaid'
+        }
+
         function updateMeta() {
           const shapeCount = shapes().length
           const labelCount =
@@ -3703,6 +3943,7 @@
           els.wbMeta.textContent = `${shapeCount} 个形状 · ${links} 条绑定连线`
           els.wbMeta.title = `${labelCount} 个语义标签；手绘仅进入图片`
           els.exportSemanticMeta.textContent = `${shapeCount + texts().length} 个节点 · ${links} 条连线 · ${labelCount} 个标签`
+          els.boardCollapsedMeta.textContent = `${formatLabel(state.exportFormat)} · ${shapeCount} 个形状`
         }
 
         function updateBoardControls() {
@@ -3713,6 +3954,7 @@
           els.exportButton.disabled = empty
           els.wbEmpty.hidden = !empty
           updateMeta()
+          syncSendState()
         }
 
         function markForUndo() {
@@ -3720,6 +3962,7 @@
           if (state.history.length > 60) state.history.shift()
           state.future = []
           state.userTouched = true
+          state.boardRevision += 1
           updateBoardControls()
         }
 
@@ -3729,6 +3972,7 @@
           state.objects = state.history.pop()
           state.selectedId = null
           state.userTouched = true
+          state.boardRevision += 1
           render()
           updateBoardControls()
           showToast('已撤销一步')
@@ -3740,6 +3984,7 @@
           state.objects = state.future.pop()
           state.selectedId = null
           state.userTouched = true
+          state.boardRevision += 1
           render()
           updateBoardControls()
           showToast('已重做一步')
@@ -4892,12 +5137,34 @@
           editor.style.height = `${Math.min(140, Math.max(44, editor.scrollHeight))}px`
         }
 
-        function setBoardOpen(open, { focusBrush = false, focusCanvas = false } = {}) {
+        function refreshBoardThumb() {
+          els.boardThumbImage.src = createExportImage()
+        }
+
+        function setBoardOpen(
+          open,
+          { focusBrush = false, focusCanvas = false, hideCollapsed = false } = {},
+        ) {
           const shouldOpen = Boolean(open)
+          if (shouldOpen) state.boardAttached = true
           els.whiteboardPanel.hidden = !shouldOpen
+          const showCollapsed = !shouldOpen && state.boardAttached && !hideCollapsed
+          els.boardCollapsed.hidden = !showCollapsed
+          if (showCollapsed) {
+            refreshBoardThumb()
+            updateMeta()
+          }
           els.brushButton.setAttribute('aria-expanded', String(shouldOpen))
-          els.brushButton.setAttribute('aria-pressed', String(shouldOpen))
-          els.brushButton.classList.toggle('isActive', shouldOpen)
+          els.brushButton.setAttribute('aria-pressed', String(state.boardAttached))
+          els.brushButton.classList.toggle('isActive', state.boardAttached)
+          const brushLabel = shouldOpen
+            ? '收起画板'
+            : state.boardAttached
+              ? '展开画板'
+              : '打开画板'
+          els.brushButton.setAttribute('aria-label', brushLabel)
+          els.brushButton.title = brushLabel
+          els.boardCollapsedButton.setAttribute('aria-expanded', String(shouldOpen))
           if (shouldOpen) {
             requestAnimationFrame(() => {
               scheduleResize()
@@ -4916,10 +5183,14 @@
 
         function syncSendState() {
           const hasText = els.promptInput.value.trim().length > 0
-          els.sendButton.disabled = !hasText && state.draftBlocks.length === 0
-          els.promptInput.placeholder = state.draftBlocks.length
-            ? '补充说明，或直接发送附件…'
-            : '继续追问，或补充一句说明…'
+          const hasBoard = state.boardAttached && state.objects.length > 0
+          els.sendButton.disabled =
+            !hasText && state.draftBlocks.length === 0 && !hasBoard
+          els.promptInput.placeholder = hasBoard
+            ? '补充一句说明，或直接发送画板…'
+            : state.draftBlocks.length
+              ? '补充说明，或直接发送附件…'
+              : '继续追问，或补充一句说明…'
         }
 
         function draftIcon(name) {
@@ -4929,7 +5200,7 @@
         function renderDrafts() {
           els.draftBlocks.replaceChildren()
           els.draftArea.hidden = state.draftBlocks.length === 0
-          els.draftEyebrow.textContent = `待发送 · ${state.draftBlocks.length} 个块`
+          els.draftEyebrow.textContent = `这条消息的附件 · ${state.draftBlocks.length} 个块`
           state.draftBlocks.forEach((block) => {
             if (block.type === 'image') {
               const wrapper = document.createElement('div')
@@ -5127,33 +5398,65 @@
             return { shape, label: label || '' }
           }
 
-          for (const sourceLine of lines.slice(1)) {
-            const line = sourceLine.text
-            const edgeMatch = line.match(
-              /^([A-Za-z_][\w-]*)\s*(-->|==>|-.->|---)\s*(?:\|([^|]*)\|\s*)?([A-Za-z_][\w-]*)\s*;?$/,
-            )
-            if (edgeMatch) {
-              const [, from, , label = '', to] = edgeMatch
-              addNode(from)
-              addNode(to)
-              edges.push({ from, to, label: label.trim() })
-              continue
-            }
-            const nodeMatch = line.match(
-              /^([A-Za-z_][\w-]*)\s*(\(\[.*?\]\)|\[\[.*?\]\]|\[\(.*?\)\]|\[.*?\]|\{.*?\}|\(.*?\))\s*;?$/,
+          function parseNodeSegment(segment, lineNumber) {
+            const cleaned = segment.trim().replace(/;$/, '').trim()
+            const nodeMatch = cleaned.match(
+              /^([A-Za-z_][\w-]*)\s*(\(\[.*?\]\)|\[\[.*?\]\]|\[\(.*?\)\]|\[.*?\]|\{.*?\}|\(.*?\))?$/,
             )
             if (!nodeMatch) {
-              throw new Error(`第 ${sourceLine.number} 行暂不支持，可先使用生成的语法`)
+              throw new Error(`第 ${lineNumber} 行暂不支持，请使用节点 ID 与箭头连线`)
             }
             const [, id, token] = nodeMatch
-            const parsed = parseNodeToken(token)
-            const existing = nodeMap.get(id)
-            if (existing) {
-              existing.shape = parsed.shape
-              existing.label = parsed.label
+            if (token) {
+              const parsed = parseNodeToken(token)
+              const existing = nodeMap.get(id)
+              if (existing) {
+                existing.shape = parsed.shape
+                existing.label = parsed.label
+              } else {
+                addNode(id, parsed.shape, parsed.label)
+              }
             } else {
-              addNode(id, parsed.shape, parsed.label)
+              addNode(id)
             }
+            return id
+          }
+
+          function parseInstruction(instruction, lineNumber) {
+            const text = instruction.trim()
+            if (!text) return
+            const arrowMatches = [...text.matchAll(/-->|==>|-\.->|---/g)]
+            if (!arrowMatches.length) {
+              parseNodeSegment(text, lineNumber)
+              return
+            }
+            const segments = []
+            let cursor = 0
+            arrowMatches.forEach((match) => {
+              segments.push(text.slice(cursor, match.index))
+              cursor = match.index + match[0].length
+            })
+            segments.push(text.slice(cursor))
+            let fromId = parseNodeSegment(segments[0], lineNumber)
+            for (let index = 0; index < arrowMatches.length; index += 1) {
+              let segment = segments[index + 1]
+              let label = ''
+              const labelMatch = segment.match(/^\s*\|([^|]*)\|\s*/)
+              if (labelMatch) {
+                label = labelMatch[1].trim()
+                segment = segment.slice(labelMatch[0].length)
+              }
+              const toId = parseNodeSegment(segment, lineNumber)
+              edges.push({ from: fromId, to: toId, label })
+              fromId = toId
+            }
+          }
+
+          for (const sourceLine of lines.slice(1)) {
+            sourceLine.text
+              .split(';')
+              .filter((instruction) => instruction.trim())
+              .forEach((instruction) => parseInstruction(instruction, sourceLine.number))
           }
 
           return {
@@ -5228,7 +5531,7 @@
             const strong = document.createElement('strong')
             strong.textContent = '预览暂不支持这段语法'
             const copy = document.createElement('span')
-            copy.textContent = `${error.message}。源码仍会原样带回输入框。`
+            copy.textContent = `${error.message}。可继续修正，或切换为图片形态。`
             card.append(strong, copy)
             container.appendChild(card)
             return { ok: false, error: error.message, nodes: 0, edges: 0 }
@@ -5349,7 +5652,7 @@
             els.mermaidStatus.textContent = '源码有误'
             els.mermaidError.hidden = false
             els.mermaidError.textContent =
-              '这是轻量预览，只支持 flowchart 的节点与 --> 连线；应用内会使用完整 Mermaid 渲染器。'
+              '这是轻量预览，支持 flowchart 节点与 --> 连线；复杂语法请在应用内使用完整渲染器。'
             els.mermaidSource.setAttribute('aria-invalid', 'true')
           }
           return result
@@ -5368,6 +5671,7 @@
               String(button.dataset.exportFormat === format),
             )
           })
+          updateMeta()
         }
 
         function openExportModal() {
@@ -5467,39 +5771,35 @@
           showToast(format === 'both' ? '已生成 PNG 与 Mermaid 文件' : '文件已生成')
         }
 
-        function addExportToInput() {
+        function confirmSendShape() {
           const format = state.exportFormat
-          let added = 0
-          if (format !== 'mermaid') {
-            const image = createExportImage()
-            state.exportImage = image
-            els.exportImage.src = image
-            addDraftImage(image, '白板导出 · PNG')
-            added += 1
-          }
-          if (format !== 'image') {
-            const source = els.mermaidSource.value.trim()
-            if (source && hasSemanticContent()) {
-              addDraftMermaid(source)
-              added += 1
+          const source = els.mermaidSource.value.trim()
+          if (format !== 'image' && hasSemanticContent()) {
+            if (!source) {
+              showToast('Mermaid 源码为空，请补充或切换为图片')
+              return
             }
-          }
-          if (!added) {
-            showToast('没有可加入输入框的内容')
+            const result = refreshMermaidPreview()
+            if (!result.ok) {
+              showToast('Mermaid 源码有误，请先修正再确认')
+              return
+            }
+          } else if (format === 'mermaid') {
+            showToast('Mermaid 需要形状或文字标注；手绘请选择图片')
             return
           }
-          closeExportModal()
-          setBoardOpen(false)
+          const openedFromCollapsed = !els.boardCollapsed.hidden
+          state.confirmedMermaid =
+            format !== 'image' && hasSemanticContent() ? source : ''
+          state.confirmedRevision = state.boardRevision
+          closeExportModal({ restoreFocus: false })
+          setBoardOpen(false, { focusBrush: !openedFromCollapsed })
           if (!mobileQuery.matches) {
             els.promptInput.focus({ preventScroll: true })
+          } else if (openedFromCollapsed) {
+            els.boardShapeButton.focus({ preventScroll: true })
           }
-          showToast(
-            format === 'both'
-              ? '已加入图片附件与 Mermaid 文本块'
-              : format === 'image'
-                ? '图片已变成附件缩略图'
-                : 'Mermaid 已变成消息文本块',
-          )
+          showToast(`已确认发送形态：${formatLabel(format)}`)
         }
 
         function scrollChatToBottom() {
@@ -5613,16 +5913,70 @@
           scrollChatToBottom()
         }
 
+        function buildBoardPayload() {
+          if (!state.boardAttached || state.objects.length === 0) return []
+          const format = state.exportFormat
+          const blocks = []
+          if (format !== 'mermaid') {
+            blocks.push({
+              type: 'image',
+              src: createExportImage(),
+              name: '画板 · PNG',
+            })
+          }
+          if (format !== 'image' && hasSemanticContent()) {
+            const source =
+              state.confirmedMermaid &&
+              state.confirmedRevision === state.boardRevision
+                ? state.confirmedMermaid
+                : generateMermaid()
+            if (source.trim()) blocks.push({ type: 'mermaid', source })
+          }
+          return blocks
+        }
+
+        function resetBoardAfterSend() {
+          if (!state.boardAttached) return
+          state.objects = []
+          state.history = []
+          state.future = []
+          state.selectedId = null
+          state.hoverTargetId = null
+          state.boardAttached = false
+          state.boardRevision += 1
+          state.confirmedMermaid = ''
+          state.confirmedRevision = -1
+          state.userTouched = true
+          state.seeded = true
+          setBoardOpen(false, { hideCollapsed: true })
+          render()
+          updateBoardControls()
+        }
+
         function sendMessage() {
           const text = els.promptInput.value.trim()
-          const blocks = state.draftBlocks.map((block) => ({ ...block }))
-          if (!text && !blocks.length) return
+          const blocks = [
+            ...state.draftBlocks.map((block) => ({ ...block })),
+            ...buildBoardPayload(),
+          ]
+          if (!text && !blocks.length) {
+            if (
+              state.boardAttached &&
+              state.objects.length > 0 &&
+              state.exportFormat === 'mermaid' &&
+              !hasSemanticContent()
+            ) {
+              showToast('当前只有手绘；Mermaid 形态需要形状或文字')
+            }
+            return
+          }
           appendUserMessage(text, blocks)
           els.promptInput.value = ''
           state.draftBlocks = []
           renderDrafts()
           syncSendState()
           syncPromptHeight()
+          resetBoardAfterSend()
           window.setTimeout(() => appendAssistantReply(blocks), 620)
         }
 
@@ -5634,7 +5988,7 @@
           const reader = new FileReader()
           reader.addEventListener('load', () => {
             addDraftImage(String(reader.result), file.name)
-            showToast('图片已加入草稿')
+            showToast('图片已加入这条消息')
           })
           reader.addEventListener('error', () => {
             showToast('图片读取失败')
@@ -5754,6 +6108,10 @@
           els.closeWhiteboardButton.addEventListener('click', () => {
             setBoardOpen(false, { focusBrush: true })
           })
+          els.boardCollapsedButton.addEventListener('click', () => {
+            setBoardOpen(true, { focusCanvas: true })
+          })
+          els.boardShapeButton.addEventListener('click', openExportModal)
           els.brushButton.addEventListener('click', () => {
             const open = els.whiteboardPanel.hidden
             setBoardOpen(open, { focusCanvas: open })
@@ -5810,7 +6168,7 @@
             void copyText(els.mermaidSource.value)
           })
           els.downloadExportButton.addEventListener('click', downloadCurrentExport)
-          els.addToInputButton.addEventListener('click', addExportToInput)
+          els.confirmShapeButton.addEventListener('click', confirmSendShape)
 
           els.promptInput.addEventListener('input', () => {
             syncPromptHeight()
@@ -5836,7 +6194,8 @@
             button.addEventListener('click', () => {
               $$('.historyItem').forEach((item) => item.classList.remove('isActive'))
               button.classList.add('isActive')
-              els.conversationTitle.textContent = button.dataset.chatTitle || '白板输入'
+              els.conversationTitle.textContent =
+                button.dataset.chatTitle || '输入形态讨论'
             })
           })
           els.newChatButton.addEventListener('click', () => {
