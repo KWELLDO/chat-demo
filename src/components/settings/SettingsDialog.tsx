@@ -26,6 +26,7 @@ import {
   setLocation,
   setThemePreference,
   setTtsVoice,
+  setUiStyle,
   useSettings,
   type ThemePreference,
 } from '../../services/settings.js'
@@ -34,15 +35,18 @@ import { Button } from '../base/Button.js'
 import { Modal } from '../base/Modal.js'
 import { Select } from '../base/Select.js'
 import { showToast } from '../base/toastState.js'
+import { useSkin } from '../base/useSkin.js'
 import { useApiKeyEditor } from './ApiKeyField.js'
 import { ModelSettings } from './ModelSettings.js'
 import { SettingCell, type Status } from './SettingCell.js'
 import { resetApiKeyForm } from './useApiKeyForm.js'
 import { closeSettings, useSettingsDialog, type SettingsSection } from './settingsDialogState.js'
-import styles from './Settings.module.css'
+import official from './Settings.module.css'
+import obsidian from './Settings.ob.module.css'
 
 /**
- * 设置弹窗：分「通用设置」（主题、语言、朗读音色、位置）、「模型设置」（服务来源、连接、模型、附件与语音）与「数据管理」（导入、导出、删除）。
+ * 设置弹窗：分「通用设置」（界面风格、主题、语言、朗读音色、位置）、「模型设置」（服务来源、连接、模型、附件与语音）与「数据管理」（导入、导出、删除）。
+ * 黑曜石只有暗色形态，主题选择器在该风格下禁用。
  * 桌面端为居中弹窗、左侧导航；移动端为底部弹层、导航横排在内容上方
  */
 export const SettingsDialog = () => {
@@ -67,6 +71,7 @@ const SettingsContent = ({
   historyImport: ReturnType<typeof useHistoryImport>
 }) => {
   const t = useTranslate()
+  const styles = useSkin(official, obsidian)
   // 打开时按调用方指定的分组选中，之后在弹窗内切换
   const [section, setSection] = useState(() => useSettingsDialog.getState().section)
   // 切换分组不丢失正在输入的 API Key
@@ -108,6 +113,7 @@ const SettingsContent = ({
         <div role="tabpanel" className={styles.content}>
           {section === 'general' ? (
             <>
+              <InterfaceStyleSetting />
               <ThemeSetting />
               <LocaleSetting />
               <TtsVoiceSetting />
@@ -153,6 +159,7 @@ const DeleteAllConfirm = ({
   historyDelete: ReturnType<typeof useHistoryDelete>
 }) => {
   const t = useTranslate()
+  const styles = useSkin(official, obsidian)
   return (
     <Modal
       title={t('deleteAllSessionsModalTitle')}
@@ -222,6 +229,7 @@ const useHistoryDelete = () => {
 /** 安装包识别：显示构建时写入的版本号与 Android versionCode */
 const VersionLabel = () => {
   const t = useTranslate()
+  const styles = useSkin(official, obsidian)
   return (
     <div className={styles.version}>{t('settingsVersionLabel', { version: APP_VERSION_LABEL })}</div>
   )
@@ -229,6 +237,7 @@ const VersionLabel = () => {
 
 const LocationSetting = () => {
   const t = useTranslate()
+  const styles = useSkin(official, obsidian)
   const locale = useSettings((state) => state.locale)
   const location = useSettings((state) => state.location)
   const province =
@@ -336,6 +345,30 @@ const TtsVoiceSetting = () => {
   )
 }
 
+/** 界面风格：官方自带（含明暗）或黑曜石（仅暗色） */
+const InterfaceStyleSetting = () => {
+  const t = useTranslate()
+  const uiStyle = useSettings((state) => state.uiStyle)
+  return (
+    <SettingCell
+      label={t('settingsUiStyle')}
+      description={t('settingsUiStyleDescription')}
+      status={null}
+      action={
+        <Select
+          ariaLabel={t('settingsUiStyle')}
+          value={uiStyle}
+          options={[
+            { value: 'official', label: t('settingsUiStyleOfficial') },
+            { value: 'obsidian', label: t('settingsUiStyleObsidian') },
+          ]}
+          onChange={setUiStyle}
+        />
+      }
+    />
+  )
+}
+
 const themeOptions: { value: ThemePreference; label: TranslationKey; icon: ReactNode }[] = [
   {
     value: 'light',
@@ -356,12 +389,37 @@ const themeOptions: { value: ThemePreference; label: TranslationKey; icon: React
 
 /**
  * 主题项：标题下方浅色 / 深色 / 跟随系统三个选块。
- * 与下方语言选项连续排列。
+ * 黑曜石恒为暗色，此时明暗选择禁用并给出说明。
  */
 const ThemeSetting = () => {
   const t = useTranslate()
+  const styles = useSkin(official, obsidian)
+  const uiStyle = useSettings((state) => state.uiStyle)
   const themePreference = useSettings((state) => state.themePreference)
   const label = t('avatarMenuSettingsDialogThemeItemLabel')
+  if (uiStyle === 'obsidian') {
+    return (
+      <SettingCell
+        label={label}
+        description={t('settingsThemeObsidianDarkOnly')}
+        status={null}
+        action={
+          <Select
+            ariaLabel={label}
+            value="dark"
+            disabled
+            options={[
+              {
+                value: 'dark',
+                label: t('avatarMenuSettingsDialogThemeSelectDarkOption'),
+              },
+            ]}
+            onChange={() => {}}
+          />
+        }
+      />
+    )
+  }
   return (
     <div className={styles.theme}>
       {label}
@@ -394,6 +452,7 @@ const ImportConfirm = ({
   historyImport: ReturnType<typeof useHistoryImport>
 }) => {
   const t = useTranslate()
+  const styles = useSkin(official, obsidian)
   return (
     <Modal
       title={t('historyImportConfirmTitle')}
@@ -476,6 +535,7 @@ const ImportHistory = ({
   disabled: boolean
 }) => {
   const t = useTranslate()
+  const styles = useSkin(official, obsidian)
   const inputRef = useRef<HTMLInputElement>(null)
   const { progress } = historyImport
 
@@ -548,6 +608,7 @@ const ImportHistory = ({
 /** 将全部会话及图片导出为 ZIP 文件并下载 */
 const ExportHistory = ({ disabled }: { disabled: boolean }) => {
   const t = useTranslate()
+  const styles = useSkin(official, obsidian)
   const empty = useChatStore((state) => state.sessions.length === 0)
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState<Status>(null)

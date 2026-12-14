@@ -1,7 +1,9 @@
 import clsx from 'clsx'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { Tooltip, type TooltipPlacement } from './Tooltip.js'
-import styles from './IconButton.module.css'
+import { useSkin } from './useSkin.js'
+import official from './IconButton.module.css'
+import obsidian from './IconButton.ob.module.css'
 
 /**
  * xs 为 28px、m 为 34px、xl 为 44px。
@@ -22,6 +24,7 @@ export const IconButton = ({
   tooltip?: string
   tooltipPlacement?: TooltipPlacement
 } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'title'>) => {
+  const styles = useSkin(official, obsidian)
   const button = (
     <button
       type="button"

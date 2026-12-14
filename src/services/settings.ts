@@ -5,6 +5,9 @@ import { isWebUrl } from '../utils/url.js'
 
 export type Locale = 'zh-CN' | 'en-US'
 
+/** 界面风格：官方自带（明暗可选）或黑曜石（仅暗色） */
+export type UiStyle = 'official' | 'obsidian'
+
 /** 主题偏好；默认跟随系统 */
 export type ThemePreference = 'light' | 'dark' | 'system'
 
@@ -31,6 +34,7 @@ type Settings = {
   /** gateway 通道下 magpie 的供应商 id（native 路径用），默认 deepseek */
   nativeProvider: string
   locale: Locale
+  uiStyle: UiStyle
   themePreference: ThemePreference
   location: UserLocation | null
   ttsVoice: TtsVoice
@@ -53,6 +57,7 @@ const KEYS = {
   mediaChannel: 'chat-demo:media-channel',
   nativeProvider: 'chat-demo:native-provider',
   locale: 'chat-demo:locale',
+  uiStyle: 'chat-demo:ui-style',
   location: 'chat-demo:location',
   themePreference: 'chat-demo:theme-preference',
   ttsVoice: 'chat-demo:tts-voice',
@@ -118,6 +123,9 @@ const initialThemePreference = (): ThemePreference => {
   return saved === 'light' || saved === 'dark' ? saved : 'system'
 }
 
+/** 未保存过时使用黑曜石（本 fork 的品牌形态） */
+const initialUiStyle = (): UiStyle => (read(KEYS.uiStyle) === 'official' ? 'official' : 'obsidian')
+
 /** 未保存过时使用服务端默认音色 stella（海星） */
 const initialTtsVoice = (): TtsVoice => (read(KEYS.ttsVoice) === 'tide' ? 'tide' : 'stella')
 
@@ -135,6 +143,7 @@ export const useSettings = create<Settings>(() => ({
   mediaChannel: read(KEYS.mediaChannel) === 'gateway' ? 'gateway' : 'official',
   nativeProvider: read(KEYS.nativeProvider)?.trim() || 'deepseek',
   locale: initialLocale(),
+  uiStyle: initialUiStyle(),
   location: initialLocation(),
   themePreference: initialThemePreference(),
   ttsVoice: initialTtsVoice(),
@@ -152,6 +161,11 @@ export const useSettings = create<Settings>(() => ({
 export const setLocale = (locale: Locale) => {
   write(KEYS.locale, locale)
   useSettings.setState({ locale })
+}
+
+export const setUiStyle = (uiStyle: UiStyle) => {
+  write(KEYS.uiStyle, uiStyle)
+  useSettings.setState({ uiStyle })
 }
 
 export const setLocation = (value: UserLocation | null) => {

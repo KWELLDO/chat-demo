@@ -1,7 +1,9 @@
 import { useTheme } from '../../app/theme.js'
 import { memo } from 'react'
 import { useTranslate } from '../../i18n/index.js'
-import styles from './HtmlPreview.module.css'
+import { useSkin } from '../base/useSkin.js'
+import official from './HtmlPreview.module.css'
+import obsidian from './HtmlPreview.ob.module.css'
 
 export type HtmlPreviewKind = 'html' | 'svg'
 
@@ -15,6 +17,7 @@ export const HtmlPreview = memo(function HtmlPreview({
   kind: HtmlPreviewKind
   loading?: boolean
 }) {
+  const styles = useSkin(official, obsidian)
   const t = useTranslate()
   const dark = useTheme() === 'dark'
   // SVG 独立文档的画布默认白色且外部 CSS 不可覆盖；包一层 HTML 画布使其跟随主题，

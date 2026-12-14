@@ -18,7 +18,9 @@ import {
 } from './BranchSwitcher.js'
 import { MessageFile } from './MessageFile.js'
 import { CopyButton } from './CopyButton.js'
-import styles from './UserMessage.module.css'
+import { useSkin } from '../base/useSkin.js'
+import official from './UserMessage.module.css'
+import obsidian from './UserMessage.ob.module.css'
 
 type MessagePart =
   | { type: 'text'; content: string }
@@ -62,6 +64,7 @@ export const UserMessage = memo(function UserMessage({
   versions: MessageVersions
   onSelectVersion: SelectMessageVersion
 }) {
+  const styles = useSkin(official, obsidian)
   const t = useTranslate()
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(message.content)

@@ -1,3 +1,5 @@
+/* 黑曜石 Markdown 排版：全部规则限制在 body[data-ui='obsidian'] 内 */
+:where(body[data-ui='obsidian']) {
 /*
  * Markdown 正文排版。
  * 类名由 MarkdownAstRenderer / CodeBlock 产出，CSS 侧不改名。
@@ -449,4 +451,5 @@
   padding: var(--ob-space-4);
   color: var(--ob-text-secondary);
   font-size: var(--ob-text-m);
+}
 }

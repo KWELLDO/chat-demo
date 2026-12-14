@@ -1,0 +1,288 @@
+/*
+ * 黑曜石信息卡：品牌深红是默认强调，语义状态色仅用于 success / warning / error，
+ * 层次由表面抬升、顶边高光和发丝描边构成。
+ */
+.card {
+  --tone-accent: var(--ob-brand);
+  --tone-chip-bg: var(--ob-brand-wash);
+  --tone-chip-text: var(--ob-brand-text);
+  --tone-tile-bg: var(--ob-brand-wash);
+
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  margin: var(--ob-space-4) 0;
+  padding: var(--ob-space-4);
+  overflow: hidden;
+  border: 1px solid var(--ob-border-hairline);
+  border-radius: var(--ob-radius-l);
+  background-color: var(--ob-bg-layer-2);
+  box-shadow: var(--ob-highlight), var(--ob-shadow-s);
+  color: var(--ob-text-primary);
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--tone-accent), transparent 78%);
+  opacity: 0.9;
+}
+
+.toneInfo {
+  --tone-accent: var(--ob-brand);
+  --tone-chip-bg: var(--ob-brand-wash);
+  --tone-chip-text: var(--ob-brand-text);
+  --tone-tile-bg: var(--ob-brand-wash);
+}
+
+.toneSuccess {
+  --tone-accent: var(--ob-success);
+  --tone-chip-bg: var(--ob-success-wash);
+  --tone-chip-text: var(--ob-success);
+  --tone-tile-bg: var(--ob-success-wash);
+}
+
+.toneWarning {
+  --tone-accent: var(--ob-warning);
+  --tone-chip-bg: var(--ob-warning-wash);
+  --tone-chip-text: var(--ob-warning);
+  --tone-tile-bg: var(--ob-warning-wash);
+}
+
+.toneError {
+  --tone-accent: var(--ob-danger);
+  --tone-chip-bg: var(--ob-danger-wash);
+  --tone-chip-text: var(--ob-danger);
+  --tone-tile-bg: var(--ob-danger-wash);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ob-space-3);
+  min-width: 0;
+}
+
+.icon {
+  display: inline-flex;
+  flex: 0 0 42px;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--ob-border-hairline);
+  border-radius: var(--ob-radius-m);
+  background-color: var(--tone-tile-bg);
+  font-size: 22px;
+  line-height: 1;
+}
+
+.heading {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title {
+  color: var(--ob-text-primary);
+  font-size: var(--ob-text-xl);
+  font-weight: var(--ob-weight-semibold);
+  line-height: var(--ob-leading-tight);
+  overflow-wrap: anywhere;
+}
+
+.subtitle {
+  color: var(--ob-text-secondary);
+  font-size: var(--ob-text-s);
+  line-height: var(--ob-leading-normal);
+  overflow-wrap: anywhere;
+}
+
+.badge {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: var(--ob-space-1);
+  max-width: 45%;
+  padding: 3px var(--ob-space-2);
+  border: 1px solid var(--tone-accent);
+  border-radius: var(--ob-radius-full);
+  background-color: var(--tone-chip-bg);
+  color: var(--tone-chip-text);
+  font-size: var(--ob-text-2xs);
+  font-weight: var(--ob-weight-medium);
+  line-height: 18px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.badge::before {
+  content: '';
+  flex: 0 0 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--ob-radius-full);
+  background-color: currentColor;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ob-space-3) var(--ob-space-5);
+  margin: var(--ob-space-4) 0 0;
+  padding-top: var(--ob-space-3);
+  border-top: 1px solid var(--ob-border-hairline);
+}
+
+.field {
+  min-width: 0;
+}
+
+.label {
+  margin: 0;
+  color: var(--ob-text-tertiary);
+  font-size: var(--ob-text-xs);
+  line-height: 18px;
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+}
+
+.value {
+  margin: 2px 0 0;
+  color: var(--ob-text-primary);
+  font-size: var(--ob-text-l);
+  font-weight: var(--ob-weight-medium);
+  line-height: var(--ob-leading-normal);
+  font-variant-numeric: tabular-nums;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.footer {
+  margin-top: var(--ob-space-4);
+  padding-top: var(--ob-space-3);
+  border-top: 1px solid var(--ob-border-hairline);
+  color: var(--ob-text-tertiary);
+  font-size: var(--ob-text-xs);
+  line-height: 19px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ---- stats：大数字指标块 ---- */
+.stats .fields {
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: var(--ob-space-2);
+}
+
+.stats .field {
+  padding: var(--ob-space-2) var(--ob-space-3);
+  border: 1px solid var(--ob-border-hairline);
+  border-radius: var(--ob-radius-m);
+  background-color: var(--tone-tile-bg);
+}
+
+.stats .label {
+  color: var(--ob-text-secondary);
+}
+
+.stats .value {
+  margin-top: 2px;
+  font-size: var(--ob-text-2xl);
+  font-weight: var(--ob-weight-semibold);
+  line-height: 28px;
+}
+
+/* ---- rows：左名右值规格清单 ---- */
+.rows .fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.rows .field {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ob-space-4);
+  padding: var(--ob-space-2) 0;
+  border-bottom: 1px solid var(--ob-border-hairline);
+}
+
+.rows .field:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.rows .label {
+  flex: 0 1 auto;
+  color: var(--ob-text-secondary);
+  font-size: var(--ob-text-s);
+}
+
+.rows .value {
+  flex: 0 1 auto;
+  margin: 0;
+  font-size: var(--ob-text-m);
+  text-align: right;
+}
+
+/* ---- hero：深红（或语义色）渐变头图 ---- */
+.hero::before {
+  display: none;
+}
+
+.hero .header {
+  margin: calc(var(--ob-space-4) * -1) calc(var(--ob-space-4) * -1) var(--ob-space-4);
+  padding: var(--ob-space-4);
+  border-bottom: 1px solid var(--ob-border-hairline);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--tone-accent) 84%, var(--ob-bg-void)),
+    color-mix(in srgb, var(--tone-accent) 38%, var(--ob-bg-void))
+  );
+  color: var(--ob-text-on-brand);
+}
+
+.hero .title {
+  color: var(--ob-text-on-brand);
+}
+
+.hero .subtitle {
+  color: color-mix(in srgb, var(--ob-text-on-brand) 78%, transparent);
+}
+
+.hero .icon {
+  border-color: color-mix(in srgb, var(--ob-text-on-brand) 18%, transparent);
+  background-color: color-mix(in srgb, var(--ob-text-on-brand) 16%, transparent);
+}
+
+.hero .badge {
+  border-color: color-mix(in srgb, var(--ob-text-on-brand) 22%, transparent);
+  background-color: color-mix(in srgb, var(--ob-text-on-brand) 18%, transparent);
+  color: var(--ob-text-on-brand);
+}
+
+.hero .fields {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+@media not all and (min-width: 768px) {
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .header {
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    max-width: 100%;
+  }
+}

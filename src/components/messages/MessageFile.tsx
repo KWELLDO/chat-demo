@@ -11,7 +11,9 @@ import {
 import { Tooltip } from '../base/Tooltip.js'
 import { FileCard } from '../files/FileCard.js'
 import { useFileView } from '../files/useFileView.js'
-import styles from './MessageFile.module.css'
+import { useSkin } from '../base/useSkin.js'
+import official from './MessageFile.module.css'
+import obsidian from './MessageFile.ob.module.css'
 
 /** 历史或失效附件的补传状态：只在还没有 serverId 时显示 */
 const useUploadState = (file: FileAttachment) =>
@@ -37,6 +39,7 @@ export const MessageFile = ({
   /** 本条消息补传失败且可重试时提供 */
   onRetry: (() => void) | null
 }) => {
+  const styles = useSkin(official, obsidian)
   const t = useTranslate()
   const { image, url, link } = useFileView(file.id, file.name)
   const [failedUrl, setFailedUrl] = useState<string | null>(null)

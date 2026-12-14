@@ -4,7 +4,9 @@ import { createPortal } from 'react-dom'
 import { useTranslate } from '../../i18n/index.js'
 import { IconCloseOutline16 } from './icons.js'
 import { IconButton } from './IconButton.js'
-import styles from './Modal.module.css'
+import { useSkin } from './useSkin.js'
+import official from './Modal.module.css'
+import obsidian from './Modal.ob.module.css'
 
 /** 当前打开的弹窗，后打开的在末尾；叠放时 Esc 只关闭最上层 */
 const openModals: object[] = []
@@ -29,6 +31,7 @@ export const Modal = ({
   mainClassName?: string
   onClose: () => void
 }) => {
+  const styles = useSkin(official, obsidian)
   const t = useTranslate()
   const titleId = useId()
   const onCloseRef = useRef(onClose)

@@ -16,8 +16,10 @@ import { showToast } from '../base/toastState.js'
 import { copyText } from '../../utils/clipboard.js'
 import { MermaidDiagram } from './MermaidDiagram.js'
 import { Modal } from '../base/Modal.js'
+import { useSkin } from '../base/useSkin.js'
 import { HtmlPreview, type HtmlPreviewKind } from './HtmlPreview.js'
-import styles from './CodeBlock.module.css'
+import official from './CodeBlock.module.css'
+import obsidian from './CodeBlock.ob.module.css'
 
 /** 可预览代码块下载原始 HTML/SVG，不解析也不注入父页面。 */
 const downloadPreview = (code: string, kind: HtmlPreviewKind) => {
@@ -55,6 +57,7 @@ const CodeInfoRow = ({
   onFullscreen?: () => void
   onDownload?: () => void
 }) => {
+  const styles = useSkin(official, obsidian)
   const t = useTranslate()
   const [copied, setCopied] = useState(false)
   return (
@@ -156,6 +159,7 @@ export const CodeBlock = memo(function CodeBlock({
   infostring: string
   loading?: boolean
 }) {
+  const styles = useSkin(official, obsidian)
   const t = useTranslate()
   const normalizedInfo = infostring.toLowerCase()
   const isMermaid = normalizedInfo === 'mermaid'

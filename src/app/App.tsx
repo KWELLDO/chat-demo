@@ -29,9 +29,12 @@ import { stopAutoRead } from '../services/speech/autoRead.js'
 import { CollapsedSider } from '../components/sider/CollapsedSider.js'
 import { closeMobileSider } from '../components/sider/mobileSiderState.js'
 import { MobileSider, Sider } from '../components/sider/Sider.js'
-import styles from './App.module.css'
+import { useSkin } from '../components/base/useSkin.js'
+import official from './App.module.css'
+import obsidian from './App.ob.module.css'
 
 export const App = () => {
+  const styles = useSkin(official, obsidian)
   const t = useTranslate()
   const isMobile = useIsMobile()
   const locale = useSettings((state) => state.locale)

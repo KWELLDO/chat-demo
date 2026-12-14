@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslate } from '../../i18n/index.js'
 import { MAX_COUNT, MAX_SIZE_MB } from '../../services/attachments.js'
-import styles from './DragMask.module.css'
+import { useSkin } from '../base/useSkin.js'
+import official from './DragMask.module.css'
+import obsidian from './DragMask.ob.module.css'
 
 const hasFiles = (event: DragEvent) => event.dataTransfer?.types.includes('Files') ?? false
 
@@ -60,6 +62,7 @@ export const useFileDrop = (onDrop: (files: File[]) => void) => {
 export const DragMask = () => createPortal(<DragMaskContent />, document.body)
 
 const DragMaskContent = () => {
+  const styles = useSkin(official, obsidian)
   const t = useTranslate()
   return (
     <div className={styles.mask}>
@@ -79,6 +82,7 @@ const DragMaskContent = () => {
  * 全部颜色走 CSS 变量（见 DragMask.module.css），不写死色值。
  */
 const UploadIcon = () => {
+  const styles = useSkin(official, obsidian)
   return (
     <svg
       className={styles.art}

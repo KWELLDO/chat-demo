@@ -1,3 +1,4 @@
+:where(body[data-ui='official']) {
 .ds-think-content .ds-markdown {
   font: var(--dsw-font-markdown-small);
   color: var(--dsw-alias-label-secondary);
@@ -93,4 +94,5 @@
       margin-left: 0;
     }
   }
+}
 }

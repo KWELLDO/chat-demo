@@ -11,7 +11,9 @@ import {
 import { Tooltip } from '../base/Tooltip.js'
 import { FileCard } from '../files/FileCard.js'
 import { useFileView } from '../files/useFileView.js'
-import styles from './ChatInput.module.css'
+import { useSkin } from '../base/useSkin.js'
+import official from './ChatInput.module.css'
+import obsidian from './ChatInput.ob.module.css'
 
 const UPLOADING: UploadTask = { status: 'uploading' }
 
@@ -25,6 +27,7 @@ export const DraftAttachments = memo(function DraftAttachments({
   onRetry: (id: string) => void
   onRemove: (id: string) => void
 }) {
+  const styles = useSkin(official, obsidian)
   if (items.length === 0) {
     return null
   }
@@ -52,6 +55,7 @@ const AttachmentItem = ({
   onRetry: () => void
   onRemove: () => void
 }) => {
+  const styles = useSkin(official, obsidian)
   const t = useTranslate()
   const { image, url, link } = useFileView(item.file, item.file.name)
   const task = useUploads((state) => state.tasks[item.id] ?? UPLOADING)

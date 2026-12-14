@@ -11,7 +11,9 @@ import { Button } from '../base/Button.js'
 import { IconButton } from '../base/IconButton.js'
 import { Modal } from '../base/Modal.js'
 import { showToast } from '../base/toastState.js'
-import styles from './ExportDialog.module.css'
+import { useSkin } from '../base/useSkin.js'
+import official from './ExportDialog.module.css'
+import obsidian from './ExportDialog.ob.module.css'
 
 const messagePreview = (msg: Message): string => {
   if (msg.role === 'user') {
@@ -65,6 +67,7 @@ export const ExportButton = ({ className }: { className?: string }) => {
 
 /** 导出当前会话：按单条消息选择，可筛选，支持 MD / JSON / HTML */
 const ExportDialog = ({ onClose }: { onClose: () => void }) => {
+  const styles = useSkin(official, obsidian)
   const t = useTranslate()
   const session = useChatStore((state) =>
     state.activeId ? state.sessionCache[state.activeId] : undefined

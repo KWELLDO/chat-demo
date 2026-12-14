@@ -32,7 +32,10 @@ import { Tooltip } from '../base/Tooltip.js'
 import { Markdown } from '../markdown/Markdown.js'
 import { SiteThumbnails } from '../search/SiteLogo.js'
 import { toggleSearchPanel, useSearchPanel } from '../search/searchPanelState.js'
-import styles from './ReplyArea.module.css'
+import { useSkin } from '../base/useSkin.js'
+import official from './ReplyArea.module.css'
+import obsidian from './ReplyArea.ob.module.css'
+import './thinking.markdown.ob.css'
 import './thinking.markdown.css'
 
 /** 进行中时每秒刷新，用于思考用时与搜索词轮播 */
@@ -64,6 +67,7 @@ export const ReplyArea = memo(function ReplyArea({
   streaming: boolean
   hasResponse: boolean
 }) {
+  const styles = useSkin(official, obsidian)
   useTranslate()
   const [open, setOpen] = useState(true)
   const titleActive = streaming && !hasResponse
@@ -172,14 +176,17 @@ const ContentItem = ({
   children: ReactNode
   active: boolean
   isLast: boolean
-}) => (
-  <div className={clsx(styles.content, 'ds-think-content', isLast && styles.lastItem)}>
-    <span className={styles.dot}>
-      <span className={clsx(styles.dotInner, !active && styles.inactive)} />
-    </span>
-    {children}
-  </div>
-)
+}) => {
+  const styles = useSkin(official, obsidian)
+  return (
+    <div className={clsx(styles.content, 'ds-think-content', isLast && styles.lastItem)}>
+      <span className={styles.dot}>
+        <span className={clsx(styles.dotInner, !active && styles.inactive)} />
+      </span>
+      {children}
+    </div>
+  )
+}
 
 /** 搜索：普通搜索为「已阅读 N 个网页」，边想边搜为「搜索到 N 个网页」，点击打开搜索结果 */
 const SearchRow = ({
@@ -193,6 +200,7 @@ const SearchRow = ({
   streaming: boolean
   isLast: boolean
 }) => {
+  const styles = useSkin(official, obsidian)
   const t = useTranslate()
   const entry = useSearchPanel((state) => state.entry)
   const wip = step.status === 'wip'
@@ -269,34 +277,40 @@ const ToolRow = ({
   icon: ReactNode
   children: ReactNode
   isLast: boolean
-}) => (
-  <div className={clsx(styles.tool, !isLast && styles.withLine)}>
-    <span className={clsx(styles.rowIcon, styles.toolIcon)}>{icon}</span>
-    <div className={styles.toolBody}>{children}</div>
-  </div>
-)
+}) => {
+  const styles = useSkin(official, obsidian)
+  return (
+    <div className={clsx(styles.tool, !isLast && styles.withLine)}>
+      <span className={clsx(styles.rowIcon, styles.toolIcon)}>{icon}</span>
+      <div className={styles.toolBody}>{children}</div>
+    </div>
+  )
+}
 
-const PageLink = ({ page, failedTip }: { page: PageItem; failedTip?: string }) => (
-  <span
-    className={clsx(
-      styles.page,
-      page.status === 'failed' || !page.url ? styles.pageFailed : styles.pageDone
-    )}
-  >
-    {page.status === 'failed' ? (
-      <Tooltip content={failedTip}>
-        <span className={styles.pageText}>{page.title}</span>
-      </Tooltip>
-    ) : (
-      <a className={styles.pageText} href={page.url} target="_blank" rel="noreferrer">
-        {page.title}
-      </a>
-    )}
-    <span className={styles.pageIcon}>
-      <IconRightUpOutline14 />
+const PageLink = ({ page, failedTip }: { page: PageItem; failedTip?: string }) => {
+  const styles = useSkin(official, obsidian)
+  return (
+    <span
+      className={clsx(
+        styles.page,
+        page.status === 'failed' || !page.url ? styles.pageFailed : styles.pageDone
+      )}
+    >
+      {page.status === 'failed' ? (
+        <Tooltip content={failedTip}>
+          <span className={styles.pageText}>{page.title}</span>
+        </Tooltip>
+      ) : (
+        <a className={styles.pageText} href={page.url} target="_blank" rel="noreferrer">
+          {page.title}
+        </a>
+      )}
+      <span className={styles.pageIcon}>
+        <IconRightUpOutline14 />
+      </span>
     </span>
-  </span>
-)
+  )
+}
 
 /** 边想边搜打开的网页：「浏览 N 个页面」+ 最多 5 个页面 */
 const OpenRow = ({
@@ -308,6 +322,7 @@ const OpenRow = ({
   sources: Source[]
   isLast: boolean
 }) => {
+  const styles = useSkin(official, obsidian)
   const t = useTranslate()
   const allFailed = step.pages.every((page) => page.status === 'failed')
   const count = step.pages.length
@@ -347,6 +362,7 @@ const OpenRow = ({
 
 /** 边想边搜的页内查找：「查找关键词」+ 关键词标签 */
 const FindRow = ({ step, isLast }: { step: FindStep; isLast: boolean }) => {
+  const styles = useSkin(official, obsidian)
   const t = useTranslate()
   const allFailed = step.patterns.every((item) => item.status === 'failed')
   return (
@@ -382,6 +398,7 @@ const FindRow = ({ step, isLast }: { step: FindStep; isLast: boolean }) => {
 
 /** 阅读用户消息中的链接：视图只保留仍在读取的链接。 */
 const ReadLinkRow = ({ step, isLast }: { step: ReadLinkStep; isLast: boolean }) => {
+  const styles = useSkin(official, obsidian)
   const t = useTranslate()
   return (
     <ToolRow icon={<IconLinkOutline16 />} isLast={isLast}>

@@ -2,6 +2,7 @@ import { IconEditOutline16 } from '../base/icons.js'
 import { useSettings } from '../../services/settings.js'
 import { useIsMobile } from '../../app/viewport.js'
 import { IconButton } from '../base/IconButton.js'
+import { useSkin } from '../base/useSkin.js'
 import {
   setApiKeyEditing,
   useApiKeyEditing,
@@ -9,7 +10,8 @@ import {
 } from './useApiKeyForm.js'
 import { useTranslate, type TranslationKey } from '../../i18n/index.js'
 import { InfoTip } from './SettingCell.js'
-import styles from './Settings.module.css'
+import official from './Settings.module.css'
+import obsidian from './Settings.ob.module.css'
 
 /** API Key 的展示状态；输入内容由 `useApiKeyForm` 的 store 单独维护 */
 export const useApiKeyEditor = () => {
@@ -31,6 +33,7 @@ export const ApiKeyField = ({
   tip?: string
 }) => {
   const t = useTranslate()
+  const styles = useSkin(official, obsidian)
   const isMobile = useIsMobile()
   const form = useApiKeyForm()
   const { apiKey, editing, setEditing, showInput } = editor
@@ -101,8 +104,12 @@ export const ApiKeyField = ({
 /** 移动端：输入 API Key 时在选项下方显示整行「确定」 */
 export const ApiKeyConfirm = ({ editor: { showInput } }: { editor: ApiKeyEditor }) => {
   const t = useTranslate()
+  const styles = useSkin(official, obsidian)
   const form = useApiKeyForm()
-  return showInput && form.value.trim() ? (
+  if (!showInput || !form.value.trim()) {
+    return null
+  }
+  return (
     <button
       type="button"
       className={styles.mobileConfirm}
@@ -112,5 +119,5 @@ export const ApiKeyConfirm = ({ editor: { showInput } }: { editor: ApiKeyEditor 
     >
       {form.verifying ? t('apiKeyVerifying') : t('confirm')}
     </button>
-  ) : null
+  )
 }

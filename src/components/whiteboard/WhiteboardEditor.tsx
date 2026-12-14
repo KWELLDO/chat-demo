@@ -21,6 +21,7 @@ import '@excalidraw/excalidraw/index.css'
 import { useTheme } from '../../app/theme.js'
 import { useIsMobile } from '../../app/viewport.js'
 import { useTranslate, type TranslationKey } from '../../i18n/index.js'
+import { useSettings, type UiStyle } from '../../services/settings.js'
 import {
   getSceneStats,
   type WhiteboardSceneStats,
@@ -47,7 +48,9 @@ import {
 import { Button } from '../base/Button.js'
 import { IconButton } from '../base/IconButton.js'
 import { Tooltip } from '../base/Tooltip.js'
-import styles from './Whiteboard.module.css'
+import { useSkin } from '../base/useSkin.js'
+import official from './Whiteboard.module.css'
+import obsidian from './Whiteboard.ob.module.css'
 
 type ToolButton = {
   type: Exclude<ToolType, 'image' | 'line' | 'frame' | 'magicframe' | 'embeddable' | 'laser' | 'hand'>
@@ -93,14 +96,33 @@ const HINTS: Record<string, TranslationKey> = {
   eraser: 'whiteboardHintEraser',
 }
 
-const readPalette = () => {
+const paletteTokens: Record<
+  UiStyle,
+  { ink: string; muted: string; red: string; deep: string }
+> = {
+  official: {
+    ink: '--dsw-alias-label-primary',
+    muted: '--dsw-alias-label-secondary',
+    red: '--dsw-alias-brand-text',
+    deep: '--dsw-alias-brand-primary',
+  },
+  obsidian: {
+    ink: '--ob-text-primary',
+    muted: '--ob-text-secondary',
+    red: '--ob-brand-text',
+    deep: '--ob-brand',
+  },
+}
+
+const readPalette = (uiStyle: UiStyle) => {
+  const tokens = paletteTokens[uiStyle]
   const computed = getComputedStyle(document.body)
   const read = (name: string) => computed.getPropertyValue(name).trim()
   return {
-    ink: read('--dsw-alias-label-primary'),
-    muted: read('--dsw-alias-label-secondary'),
-    red: read('--dsw-alias-brand-text'),
-    deep: read('--dsw-alias-brand-primary'),
+    ink: read(tokens.ink),
+    muted: read(tokens.muted),
+    red: read(tokens.red),
+    deep: read(tokens.deep),
   }
 }
 
@@ -178,10 +200,12 @@ export function WhiteboardEditor({
   onClearArtifacts: () => void
 }) {
   const t = useTranslate()
+  const styles = useSkin(official, obsidian)
+  const uiStyle = useSettings((state) => state.uiStyle)
   const activeTheme = useTheme()
   const isMobile = useIsMobile()
   const entry = useMemo(() => getWhiteboardEntry(sessionId), [sessionId])
-  const { ink, muted, red, deep } = readPalette()
+  const { ink, muted, red, deep } = readPalette(uiStyle)
   const colors = useMemo(
     () => [
       { id: 'ink', value: ink, label: t('whiteboardColorInk') },

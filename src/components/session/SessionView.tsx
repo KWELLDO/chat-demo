@@ -6,7 +6,9 @@ import { ChatInput } from '../chatInput/ChatInput.js'
 import { MessageList } from '../messages/MessageList.js'
 import { MobileHeader } from './MobileHeader.js'
 import { ExportButton } from './ExportDialog.js'
-import styles from './SessionView.module.css'
+import { useSkin } from '../base/useSkin.js'
+import official from './SessionView.module.css'
+import obsidian from './SessionView.ob.module.css'
 
 /** 会话页：标题栏（移动端为顶栏）+ 消息列表，输入框吸底 */
 export const SessionView = ({
@@ -18,6 +20,7 @@ export const SessionView = ({
   streaming: boolean
   siderCollapsed: boolean
 }) => {
+  const styles = useSkin(official, obsidian)
   const t = useTranslate()
   const isMobile = useIsMobile()
   const title = session.title || t('untitledChat')

@@ -7,9 +7,11 @@ import { searchSessions, splitHighlight, type SearchHit } from '../../services/c
 import { selectSession, useChatStore } from '../../services/chat/store.js'
 import type { Session } from '../../services/chat/types.js'
 import { IconCloseFill14, IconSearchOutline16 } from '../base/icons.js'
+import { useSkin } from '../base/useSkin.js'
 import { closeMobileSider } from '../sider/mobileSiderState.js'
 import { useSearchDialog } from './searchDialogState.js'
-import styles from './SearchDialog.module.css'
+import official from './SearchDialog.module.css'
+import obsidian from './SearchDialog.ob.module.css'
 
 /** 内存里的会话可能比库里新（正在流式生成），用缓存覆盖同 id 的库记录 */
 const mergeCache = (sessions: Session[]): Session[] => {
@@ -24,6 +26,7 @@ const mergeCache = (sessions: Session[]): Session[] => {
 /** 全局搜索：标题与正文一起搜，回车打开命中的会话并定位到那条消息 */
 export const SearchDialog = () => {
   const t = useTranslate()
+  const styles = useSkin(official, obsidian)
   const isMobile = useIsMobile()
   const open = useSearchDialog((state) => state.open)
   const closeSearch = useSearchDialog((state) => state.closeSearch)

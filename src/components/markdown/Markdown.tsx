@@ -5,7 +5,9 @@ import { toMdAst } from '../../services/markdown/parse.js'
 import { useScrollToBottom } from '../messages/scrollContext.js'
 import { MarkdownAstRenderer } from './MarkdownAstRenderer.js'
 import './markdown.css'
+import './markdown.ob.css'
 import './highlight.css'
+import './highlight.ob.css'
 
 /**
  * 渲染链路：流式中显示纯文本预览，流结束后一次性解析 AST 再渲染。

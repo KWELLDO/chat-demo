@@ -37,6 +37,7 @@ The output is written to `dist/`. Deploy it to a static web server or open `dist
 - Markdown, syntax highlighting, KaTeX math, and Mermaid diagrams.
 - Card-style output: sandboxed live preview of HTML/SVG code blocks with preview/code toggle, fullscreen and download; auto-loading image cards with a lightbox; structured info cards rendered from a ```card JSON protocol.
 - Inline whiteboard in the composer: draw, add shapes, bind arrows, write text and erase; send the canvas as an image, a Mermaid block, or both.
+- Selectable interface style: official (light/dark/system) or Obsidian (dark only), persisted locally.
 - Simplified Chinese and English, mobile layouts, location settings, and chat history import and export.
 
 ## Data and storage

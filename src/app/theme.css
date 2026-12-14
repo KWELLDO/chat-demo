@@ -1,11 +1,11 @@
-:root {
+body[data-ui='official'] {
   --dsw-font-family:
     system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell,
     'Open Sans', 'Helvetica Neue', sans-serif;
   font-variant-ligatures: no-contextual;
 }
 
-body {
+body[data-ui='official'] {
   --ds-control-height-xl: 44px;
   --ds-control-height-l: 40px;
   --ds-control-height-m: 36px;
@@ -25,7 +25,7 @@ body {
   --ds-transition-duration-slow: 0.3s;
 }
 
-body {
+body[data-ui='official'] {
   --dsw-static-amber-100: rgb(254, 245, 231);
   --dsw-static-amber-400: rgb(247, 173, 49);
   --dsw-static-amber-500: rgb(245, 158, 11);
@@ -70,7 +70,7 @@ body {
   --dsw-static-red-600: rgb(236, 19, 19);
 }
 
-body[data-ds-dark-theme] {
+body[data-ui='official'][data-ds-dark-theme] {
   --dsw-static-amber-100: rgb(254, 245, 231);
   --dsw-static-amber-400: rgb(247, 173, 49);
   --dsw-static-amber-500: rgb(245, 158, 11);
@@ -115,7 +115,7 @@ body[data-ds-dark-theme] {
   --dsw-static-red-600: rgb(236, 19, 19);
 }
 
-body {
+body[data-ui='official'] {
   --dsw-alias-bg-base: var(--dsw-static-neutral-bluish-00);
   --dsw-alias-bg-layer-2: var(--dsw-static-neutral-bluish-00);
   --dsw-alias-bg-layer-3: var(--dsw-static-neutral-bluish-00);
@@ -167,7 +167,7 @@ body {
   --dsw-specific-sidebar-nav-item-hover: var(--dsw-static-neutral-bluish-75);
 }
 
-body[data-ds-dark-theme] {
+body[data-ui='official'][data-ds-dark-theme] {
   /* 原生 DeepSeek 夜间：底色 #0F0F0F，卡片/抽屉 #1E1E1E，输入框 #292929 */
   --dsw-alias-bg-base: #0f0f0f;
   --dsw-alias-bg-layer-2: #1e1e1e;
@@ -219,12 +219,12 @@ body[data-ds-dark-theme] {
   --dsw-specific-sidebar-nav-item-hover: #292929;
 }
 
-body {
+body[data-ui='official'] {
   --dsw-shadow-lv3:
     0 0 1px 0 rgba(0, 0, 0, 0.2), 0 0 4px 0 rgba(0, 0, 0, 0.02), 0 12px 32px 0 rgba(0, 0, 0, 0.08);
 }
 
-body {
+body[data-ui='official'] {
   --dsw-font-markdown-h1: 700 24px/34px var(--dsw-font-family);
 
   --dsw-font-markdown-h2: 700 22px/32px var(--dsw-font-family);

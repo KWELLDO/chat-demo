@@ -7,7 +7,9 @@ import {
 } from '../base/icons.js'
 import { Tooltip } from '../base/Tooltip.js'
 import type { VoiceInputStatus } from './useVoiceInput.js'
-import styles from './VoiceButton.module.css'
+import { useSkin } from '../base/useSkin.js'
+import official from './VoiceButton.module.css'
+import obsidian from './VoiceButton.ob.module.css'
 
 /**
  * 语音输入按钮。
@@ -28,6 +30,7 @@ export const VoiceButton = ({
   seconds: number
   onClick: () => void
 }) => {
+  const styles = useSkin(official, obsidian)
   const t = useTranslate()
   const recording = status === 'recording'
 

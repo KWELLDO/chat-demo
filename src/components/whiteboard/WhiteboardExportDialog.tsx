@@ -10,7 +10,9 @@ import {
 import { MermaidDiagram } from '../markdown/MermaidDiagram.js'
 import { Button } from '../base/Button.js'
 import { Modal } from '../base/Modal.js'
-import styles from './Whiteboard.module.css'
+import { useSkin } from '../base/useSkin.js'
+import official from './Whiteboard.module.css'
+import obsidian from './Whiteboard.ob.module.css'
 
 export type WhiteboardConfirmation = {
   format: WhiteboardExportFormat
@@ -40,6 +42,7 @@ export const WhiteboardExportDialog = ({
   onConfirm: (confirmation: WhiteboardConfirmation) => Promise<boolean>
 }) => {
   const t = useTranslate()
+  const styles = useSkin(official, obsidian)
   const entry = useMemo(() => getWhiteboardEntry(sessionId), [sessionId])
   const graph = useMemo(() => extractSemanticGraph(entry.scene), [entry.scene])
   const hasSemantic = graph.nodes.length > 0

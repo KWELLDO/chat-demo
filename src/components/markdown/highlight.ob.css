@@ -1,3 +1,5 @@
+/* 黑曜石语法着色：全部规则限制在 body[data-ui='obsidian'] 内 */
+:where(body[data-ui='obsidian']) {
 /*
  * Prism 语法着色，按黑曜石 + 深红主题重调。
  * 黑曜石只有暗色形态，因此不再区分 body.light / body.dark，直接挂在 .md-code-block 上。
@@ -273,4 +275,5 @@
   .command-line .command-line-prompt > span:before {
     color: var(--ob-text-dimmed);
   }
+}
 }

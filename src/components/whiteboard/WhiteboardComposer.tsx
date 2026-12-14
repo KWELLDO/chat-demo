@@ -8,7 +8,9 @@ import {
 } from '../../services/whiteboard/store.js'
 import { IconChevronDownOutline14, IconFlowOutline16 } from '../base/icons.js'
 import { IconButton } from '../base/IconButton.js'
-import styles from './Whiteboard.module.css'
+import { useSkin } from '../base/useSkin.js'
+import official from './Whiteboard.module.css'
+import obsidian from './Whiteboard.ob.module.css'
 
 const WhiteboardEditor = lazy(() =>
   import('./WhiteboardEditor.js').then((module) => ({ default: module.WhiteboardEditor }))
@@ -43,6 +45,7 @@ export const WhiteboardComposer = ({
   onClearArtifacts: () => void
 }) => {
   const t = useTranslate()
+  const styles = useSkin(official, obsidian)
   const isMobile = useIsMobile()
   const key = whiteboardKey(sessionId)
   const status = useWhiteboardStore((state) => selectEntry(state, key)?.status ?? 'idle')

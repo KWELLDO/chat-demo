@@ -3,7 +3,9 @@ import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useAnchoredPosition, useDismiss } from './anchored.js'
 import { IconCheckOutline16, IconChevronDownOutline14 } from './icons.js'
-import styles from './Select.module.css'
+import { useSkin } from './useSkin.js'
+import official from './Select.module.css'
+import obsidian from './Select.ob.module.css'
 
 export type SelectOption<T extends string> = { value: T; label: string; lang?: string }
 
@@ -28,6 +30,7 @@ export const Select = <T extends string>({
   className?: string
   disabled?: boolean
 }) => {
+  const styles = useSkin(official, obsidian)
   const [open, setOpen] = useState(false)
   const current = options.find((option) => option.value === value)
   // 菜单贴右侧展开，最多 320px 高，超出在菜单内滚动

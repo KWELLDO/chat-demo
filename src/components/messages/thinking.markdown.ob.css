@@ -1,4 +1,5 @@
 /* 思考过程的小号 markdown 排版：跟随时间线的次要色，不与正文争抢注意力 */
+:where(body[data-ui='obsidian']) {
 .ds-think-content .ds-markdown {
   font: var(--ob-md-small);
   color: var(--ob-text-secondary);
@@ -94,4 +95,5 @@
       margin-left: 0;
     }
   }
+}
 }

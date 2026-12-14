@@ -1,7 +1,9 @@
 import { memo } from 'react'
 import { useTranslate } from '../../i18n/index.js'
 import { Modal } from '../base/Modal.js'
-import styles from './ImageLightbox.module.css'
+import { useSkin } from '../base/useSkin.js'
+import official from './ImageLightbox.module.css'
+import obsidian from './ImageLightbox.ob.module.css'
 
 /** 图片灯箱，关闭交互由基础 Modal 统一处理。 */
 export const ImageLightbox = memo(function ImageLightbox({
@@ -15,6 +17,7 @@ export const ImageLightbox = memo(function ImageLightbox({
   title?: string | null
   onClose: () => void
 }) {
+  const styles = useSkin(official, obsidian)
   const t = useTranslate()
 
   return (

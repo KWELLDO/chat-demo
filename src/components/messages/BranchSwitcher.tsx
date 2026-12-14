@@ -3,7 +3,9 @@ import { useRef } from 'react'
 import type { MessageVersions } from '../../services/chat/branches.js'
 import { IconChevronRightOutline14 } from '../base/icons.js'
 import { IconButton } from '../base/IconButton.js'
-import styles from './BranchSwitcher.module.css'
+import { useSkin } from '../base/useSkin.js'
+import official from './BranchSwitcher.module.css'
+import obsidian from './BranchSwitcher.ob.module.css'
 
 export type { MessageVersions } from '../../services/chat/branches.js'
 export type SelectMessageVersion = (messageId: string, anchorTop: number) => void
@@ -17,6 +19,7 @@ export const BranchSwitcher = ({
   disabled: boolean
   onSelect: SelectMessageVersion
 }) => {
+  const styles = useSkin(official, obsidian)
   const t = useTranslate()
   const anchorRef = useRef<HTMLDivElement>(null)
   const { ids, index } = versions
