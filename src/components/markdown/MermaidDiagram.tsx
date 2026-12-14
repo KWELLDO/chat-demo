@@ -7,13 +7,19 @@ import { renderMermaid } from '../../services/markdown/mermaid.js'
 export const MermaidDiagram = memo(function MermaidDiagram({
   code,
   loading,
+  onStatus,
 }: {
   code: string
   loading: boolean
+  onStatus?: (status: 'empty' | 'loading' | 'ready' | 'error') => void
 }) {
   const t = useTranslate()
   const dark = useTheme() === 'dark'
-  const [result, setResult] = useState({ svg: '', failedCode: null as string | null })
+  const [result, setResult] = useState({
+    svg: '',
+    renderedCode: '',
+    failedCode: null as string | null,
+  })
   const latestCodeRef = useRef(code)
   latestCodeRef.current = code
   // 流式阶段从 ref 取最新文本，避免每个片段都取消绘制；结束后立即绘制完整内容。
@@ -32,7 +38,7 @@ export const MermaidDiagram = memo(function MermaidDiagram({
       const svg = await renderMermaid(input, dark, () => cancelled)
       if (svg && !cancelled) {
         displayedCode = input
-        setResult({ svg, failedCode: null })
+        setResult({ svg, renderedCode: input, failedCode: null })
       }
     }
 
@@ -58,7 +64,7 @@ export const MermaidDiagram = memo(function MermaidDiagram({
                 }
               }
             } else {
-              setResult({ svg: '', failedCode: input })
+              setResult({ svg: '', renderedCode: '', failedCode: input })
             }
           }
         }
@@ -75,6 +81,18 @@ export const MermaidDiagram = memo(function MermaidDiagram({
       clearTimeout(timer)
     }
   }, [dark, loading, finalCode])
+
+  useEffect(() => {
+    if (!code.trim()) {
+      onStatus?.('empty')
+    } else if (result.failedCode === code) {
+      onStatus?.('error')
+    } else if (result.renderedCode === code) {
+      onStatus?.('ready')
+    } else {
+      onStatus?.('loading')
+    }
+  }, [code, onStatus, result])
 
   if (!code.trim() || !result.svg) {
     return (

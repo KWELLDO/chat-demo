@@ -23,6 +23,7 @@ import {
   getDraft,
   prepareDraftMessage,
 } from './drafts.js'
+import { clearAllWhiteboardDrafts, clearWhiteboardDraft } from '../whiteboard/store.js'
 import { createLatestReminder } from './latestReminder.js'
 import {
   applyEvent,
@@ -477,6 +478,7 @@ export const replaceHistory = async (write: () => Promise<void>): Promise<number
     unsavedSessions.clear()
     pendingFiles.clear()
     clearAllDrafts()
+    clearAllWhiteboardDrafts()
     set({
       ready: true,
       initError: false,
@@ -569,6 +571,7 @@ const removeSessionData = async (id: string): Promise<boolean> => {
     unsavedSessions.delete(id)
     pendingFiles.delete(id)
     clearDraft(id)
+    clearWhiteboardDraft(id)
     set((state) => ({
       sessions: state.sessions.filter((session) => session.id !== id),
       sessionCache: Object.fromEntries(

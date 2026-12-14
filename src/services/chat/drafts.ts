@@ -18,9 +18,14 @@ export type DraftAttachment = {
   isImage: boolean
 }
 
-type Draft = { text: string; attachments: DraftAttachment[] }
+type Draft = {
+  text: string
+  /** 白板 Mermaid 文本块等不直接显示在文本框里的消息内容 */
+  extraText: string
+  attachments: DraftAttachment[]
+}
 
-export const EMPTY_DRAFT: Draft = { text: '', attachments: [] }
+export const EMPTY_DRAFT: Draft = { text: '', extraText: '', attachments: [] }
 
 /** 草稿只保存在本次页面的内存中，独立于会话详情缓存；null 是新对话的草稿。 */
 export const useDrafts = create<{ drafts: Map<string | null, Draft> }>(() => ({
@@ -34,7 +39,7 @@ const updateDraft = (sessionId: string | null, update: (draft: Draft) => Draft) 
   useDrafts.setState((state) => {
     const draft = update(state.drafts.get(sessionId) ?? EMPTY_DRAFT)
     const drafts = new Map(state.drafts)
-    if (draft.text || draft.attachments.length > 0) {
+    if (draft.text || draft.extraText || draft.attachments.length > 0) {
       drafts.set(sessionId, draft)
     } else {
       drafts.delete(sessionId)
@@ -44,6 +49,9 @@ const updateDraft = (sessionId: string | null, update: (draft: Draft) => Draft) 
 
 export const setDraftText = (sessionId: string | null, text: string) =>
   updateDraft(sessionId, (draft) => ({ ...draft, text }))
+
+export const setDraftExtraText = (sessionId: string | null, extraText: string) =>
+  updateDraft(sessionId, (draft) => ({ ...draft, extraText }))
 
 const upload = (attachment: DraftAttachment, apiKey: string) => {
   // 上传任务负责记录错误，输入框的附件卡片展示失败及重试入口。
@@ -94,7 +102,7 @@ export const retryDraftAttachment = (
 
 /** 发送按钮和实际提交共用规则：有内容，且全部附件已上传成功。 */
 export const prepareDraftMessage = (draft: Draft, tasks: Record<string, UploadTask>) => {
-  const text = draft.text.trim()
+  const text = [draft.text.trim(), draft.extraText.trim()].filter(Boolean).join('\n\n')
   if (!text && draft.attachments.length === 0) {
     return null
   }

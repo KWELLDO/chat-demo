@@ -313,6 +313,27 @@
   margin-left: auto;
 }
 
+.boardEntryWrap {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.boardEntry[aria-pressed='true'] {
+  position: relative;
+}
+
+.boardEntry[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  width: 4px;
+  height: 4px;
+  border-radius: var(--ob-radius-full);
+  background-color: var(--ob-brand-text);
+  pointer-events: none;
+}
+
 /* 发送：深红填充的圆角方形，是输入区唯一的强色面 */
 .sendButton {
   display: flex;
