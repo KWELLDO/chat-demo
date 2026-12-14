@@ -4,6 +4,7 @@ import type {
   MessageParam,
   MessageStreamEvent,
   OutputBlockStart,
+  ServerToolUseBlock,
   TextBlockParam,
 } from '../api/types.js'
 import type {
@@ -65,6 +66,41 @@ const updateBlock = (
   return { ...reply, blocks }
 }
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === 'object' && !Array.isArray(value)
+
+/** 标准 Anthropic 工具的参数按 JSON 增量到达，拼出完整对象后换成界面使用的结构。 */
+const mergeToolInput = (block: ServerToolUseBlock, inputJson: string): ServerToolUseBlock => {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(inputJson)
+  } catch {
+    return block
+  }
+  if (!isRecord(parsed)) {
+    return block
+  }
+  if (block.kind === 'search') {
+    const queries = Array.isArray(parsed.queries)
+      ? parsed.queries.filter((item): item is string => typeof item === 'string')
+      : []
+    const query = typeof parsed.query === 'string' ? parsed.query : ''
+    if (query && !queries.includes(query)) {
+      queries.unshift(query)
+    }
+    if (queries.length === 0) {
+      return block
+    }
+    return { ...block, input: { action: 'search', query: query || queries[0], queries } }
+  }
+  if (block.kind === 'read_link' || block.kind === 'deep_search') {
+    return typeof parsed.url === 'string'
+      ? { ...block, input: { action: 'read_link', url: parsed.url } }
+      : block
+  }
+  return block
+}
+
 /**
  * 把一个流式事件合并进回复：只追加可识别的内容块，用本次请求的临时索引映射处理增量。
  * 跳过的块不占位；续写直接追加到已有内容之后，message_delta 更新结束原因与累计用量。
@@ -109,6 +145,10 @@ export const applyEvent = (
         if (block.type === 'text' && delta.type === 'citations_delta') {
           return { ...block, citations: [...(block.citations ?? []), delta.citation] }
         }
+        if (block.type === 'server_tool_use' && delta.type === 'input_json_delta') {
+          const inputJson = (block.inputJson ?? '') + delta.partial_json
+          return { ...mergeToolInput(block, inputJson), inputJson }
+        }
         return block
       })
     }
@@ -118,11 +158,19 @@ export const applyEvent = (
         return next
       }
       blockIndexes.delete(event.index)
-      return updateBlock(next, index, (block) =>
-        block.type === 'thinking' && block.startedAt !== undefined && block.endedAt === undefined
-          ? { ...block, endedAt: now }
-          : block
-      )
+      return updateBlock(next, index, (block) => {
+        if (
+          block.type === 'thinking' &&
+          block.startedAt !== undefined &&
+          block.endedAt === undefined
+        ) {
+          return { ...block, endedAt: now }
+        }
+        if (block.type === 'server_tool_use' && block.inputJson) {
+          return { ...mergeToolInput(block, block.inputJson), inputJson: undefined }
+        }
+        return block
+      })
     }
     case 'message_delta':
       return {
@@ -185,8 +233,7 @@ export const canContinueReply = (reply: AssistantMessage): boolean => {
     return false
   }
   return (
-    reply.status === 'stopped' ||
-    (reply.status === 'done' && reply.stopReason === 'max_tokens')
+    reply.status === 'stopped' || (reply.status === 'done' && reply.stopReason === 'max_tokens')
   )
 }
 

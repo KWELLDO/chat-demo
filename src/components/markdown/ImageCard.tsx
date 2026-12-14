@@ -2,9 +2,11 @@ import type { Image } from 'mdast'
 import clsx from 'clsx'
 import { memo, useState, type KeyboardEvent } from 'react'
 import { useTranslate } from '../../i18n/index.js'
+import { useSkin } from '../base/useSkin.js'
 import { ImageLightbox } from './ImageLightbox.js'
 import { ImageAsLink } from './Link.js'
-import styles from './ImageCard.module.css'
+import official from './ImageCard.module.css'
+import obsidian from './ImageCard.ob.module.css'
 
 /** 仅允许 http、https 与 data:image 地址。 */
 const sanitizeImageUrl = (url: string) => {
@@ -36,6 +38,7 @@ const sanitizeImageUrl = (url: string) => {
 
 /** Markdown 图片卡片，支持自动加载、失败回退与灯箱预览。 */
 export const ImageCard = memo(function ImageCard({ node }: { node: Image }) {
+  const styles = useSkin(official, obsidian)
   const t = useTranslate()
   const [isLightboxOpen, setIsLightboxOpen] = useState(false)
   const [loadedUrl, setLoadedUrl] = useState<string | null>(null)

@@ -1,0 +1,82 @@
+/*
+ * 搜索结果卡片：只负责内部排版。
+ * 表面质感（底色 / 描边 / 高光）由调用方决定：
+ * 面板列表用 SearchPanel.module.css 的 .item，引用悬停卡用 HoverCard 的浮层表面。
+ */
+
+.anchor {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-2);
+  color: var(--ob-text-tertiary);
+  font-size: var(--ob-text-xs);
+  line-height: 17px;
+}
+
+.siteIcon {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+}
+
+.siteName {
+  overflow: hidden;
+  color: var(--ob-text-tertiary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.divider {
+  flex-shrink: 0;
+  width: 1px;
+  height: 12px;
+  background-color: var(--ob-border);
+}
+
+.date {
+  flex-shrink: 0;
+  color: var(--ob-text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.title {
+  display: -webkit-box;
+  margin-top: var(--ob-space-2);
+  overflow: hidden;
+  color: var(--ob-text-primary);
+  font-size: var(--ob-text-m);
+  font-weight: var(--ob-weight-medium);
+  line-height: 22px;
+  line-clamp: 2;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  transition: color var(--ob-duration-fast) var(--ob-ease);
+}
+
+.anchor:hover .title {
+  color: var(--ob-brand-text);
+}
+
+.snippet {
+  display: -webkit-box;
+  margin-top: 6px;
+  overflow: hidden;
+  color: var(--ob-text-secondary);
+  font-size: var(--ob-text-s);
+  line-height: 20px;
+  line-clamp: 2;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}

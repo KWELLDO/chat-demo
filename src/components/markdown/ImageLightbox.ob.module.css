@@ -1,0 +1,36 @@
+/* 黑曜石：图片灯箱，图片直接落在抬起的表面之上 */
+.modal {
+  width: fit-content !important;
+  max-width: min(calc(90vw + var(--ob-space-9)), calc(100vw - var(--ob-space-7))) !important;
+}
+
+.main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+}
+
+.image {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(90vw, 100%);
+  max-height: 85vh;
+  border: 1px solid var(--ob-border);
+  border-radius: var(--ob-radius-l);
+  object-fit: contain;
+  background-color: var(--ob-bg-layer-2);
+  box-shadow: var(--ob-highlight), var(--ob-shadow-m);
+}
+
+@media not all and (min-width: 768px) {
+  .modal {
+    max-width: calc(100vw - var(--ob-space-5)) !important;
+  }
+
+  .image {
+    max-width: 100%;
+    max-height: 70vh;
+  }
+}

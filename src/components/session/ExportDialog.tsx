@@ -11,7 +11,9 @@ import { Button } from '../base/Button.js'
 import { IconButton } from '../base/IconButton.js'
 import { Modal } from '../base/Modal.js'
 import { showToast } from '../base/toastState.js'
-import styles from './ExportDialog.module.css'
+import { useSkin } from '../base/useSkin.js'
+import official from './ExportDialog.module.css'
+import obsidian from './ExportDialog.ob.module.css'
 
 const messagePreview = (msg: Message): string => {
   if (msg.role === 'user') {
@@ -65,17 +67,15 @@ export const ExportButton = ({ className }: { className?: string }) => {
 
 /** 导出当前会话：按单条消息选择，可筛选，支持 MD / JSON / HTML */
 const ExportDialog = ({ onClose }: { onClose: () => void }) => {
+  const styles = useSkin(official, obsidian)
   const t = useTranslate()
   const session = useChatStore((state) =>
     state.activeId ? state.sessionCache[state.activeId] : undefined
   )
-  const sessionTitle = useChatStore((state) =>
-    state.sessions.find((s) => s.id === state.activeId)?.title ?? ''
+  const sessionTitle = useChatStore(
+    (state) => state.sessions.find((s) => s.id === state.activeId)?.title ?? ''
   )
-  const messages = useMemo(
-    () => (session ? getVisibleMessages(session) : []),
-    [session]
-  )
+  const messages = useMemo(() => (session ? getVisibleMessages(session) : []), [session])
   const [selected, setSelected] = useState<ReadonlySet<number>>(
     () => new Set(messages.map((_, i) => i))
   )
@@ -124,7 +124,8 @@ const ExportDialog = ({ onClose }: { onClose: () => void }) => {
       }
       const render = format === 'md' ? renderMarkdown : format === 'json' ? renderJson : renderHtml
       const content = render([partial])
-      const mime = format === 'md' ? 'text/markdown' : format === 'json' ? 'application/json' : 'text/html'
+      const mime =
+        format === 'md' ? 'text/markdown' : format === 'json' ? 'application/json' : 'text/html'
       const blob = new Blob([content], { type: `${mime};charset=utf-8` })
       const name = `${sessionTitle || session.title || 'chat'}-${formatDate(new Date())}.${format}`
       const url = URL.createObjectURL(blob)
@@ -185,9 +186,7 @@ const ExportDialog = ({ onClose }: { onClose: () => void }) => {
         <button
           type="button"
           className={styles.selectAll}
-          onClick={() =>
-            setSelected(allSelected ? new Set() : new Set(messages.map((_, i) => i)))
-          }
+          onClick={() => setSelected(allSelected ? new Set() : new Set(messages.map((_, i) => i)))}
         >
           {t(allSelected ? 'exportSelectionClearAll' : 'exportSelectionSelectAll')}
         </button>
@@ -216,12 +215,13 @@ const ExportDialog = ({ onClose }: { onClose: () => void }) => {
         ) : (
           filtered.map(({ msg, index }) => (
             <label key={msg.id} className={styles.item}>
-              <input
-                type="checkbox"
-                checked={selected.has(index)}
-                onChange={() => toggle(index)}
-              />
-              <span className={clsx(styles.roleTag, msg.role === 'user' ? styles.roleUser : styles.roleAsst)}>
+              <input type="checkbox" checked={selected.has(index)} onChange={() => toggle(index)} />
+              <span
+                className={clsx(
+                  styles.roleTag,
+                  msg.role === 'user' ? styles.roleUser : styles.roleAsst
+                )}
+              >
                 {msg.role === 'user' ? 'user' : 'asst'}
               </span>
               <span className={styles.itemTitle}>{messagePreview(msg)}</span>

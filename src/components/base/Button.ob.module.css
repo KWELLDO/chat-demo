@@ -1,0 +1,108 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ob-space-2);
+  box-sizing: border-box;
+  min-width: 76px;
+  padding: 0 var(--ob-space-4);
+  border: 1px solid transparent;
+  border-radius: var(--ob-radius-m);
+  font: inherit;
+  font-size: var(--ob-text-m);
+  line-height: 1.5;
+  font-weight: var(--ob-weight-medium);
+  white-space: nowrap;
+  user-select: none;
+  outline: none;
+  transition:
+    background-color var(--ob-duration) var(--ob-ease),
+    border-color var(--ob-duration) var(--ob-ease),
+    color var(--ob-duration) var(--ob-ease),
+    transform var(--ob-duration-fast) var(--ob-ease);
+
+  &:active:not(:disabled) {
+    transform: scale(0.985);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+.l {
+  height: var(--ob-control-l);
+}
+
+.m {
+  height: var(--ob-control-m);
+}
+
+.s {
+  height: var(--ob-control-s);
+  min-width: 60px;
+  padding: 0 var(--ob-space-3);
+  font-size: var(--ob-text-s);
+}
+
+.block {
+  width: 100%;
+}
+
+/* 主操作：深红填充 + 顶边高光，是黑曜石上唯一的强色面 */
+.primary {
+  color: var(--ob-text-on-brand);
+  background-color: var(--ob-brand);
+  box-shadow: var(--ob-highlight);
+
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background-color: var(--ob-brand-hover);
+    }
+  }
+
+  &:active:not(:disabled) {
+    background-color: var(--ob-brand-pressed);
+  }
+}
+
+/* 次操作：描边 + 透明底 */
+.outlined {
+  color: var(--ob-text-primary);
+  background-color: transparent;
+  border-color: var(--ob-border);
+  font-weight: var(--ob-weight-regular);
+
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background-color: var(--ob-bg-hover);
+      border-color: var(--ob-border-strong);
+    }
+  }
+}
+
+.danger {
+  color: #ffffff;
+  background-color: var(--ob-danger);
+  box-shadow: var(--ob-highlight);
+
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background-color: #f0606a;
+    }
+  }
+}
+
+.dangerOutlined {
+  color: var(--ob-danger);
+  background-color: transparent;
+  border-color: var(--ob-danger-border);
+  font-weight: var(--ob-weight-regular);
+
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background-color: var(--ob-danger-wash);
+    }
+  }
+}

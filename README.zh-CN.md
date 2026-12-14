@@ -36,7 +36,9 @@ pnpm build
 - 附件上传、粘贴与拖拽，语音输入和回复朗读；移动端录音时输入框首行显示实时频谱。移动端顶栏的喇叭按钮开启自动播报：每条回复结束后用设备语音朗读（APK 内为 Android TextToSpeech，浏览器内为 Speech Synthesis），超过 1200 字只读前半段。
 - Markdown、代码高亮、KaTeX 公式和 Mermaid 图表。
 - 卡片式输出：HTML/SVG 代码块沙箱实时预览（预览/代码切换、全屏、下载）；图片自动加载卡片与灯箱放大；```card JSON 协议渲染的结构化信息卡。
-- 简体中文与英文、浅色与深色主题、移动端布局、位置设置、历史导入导出。
+- 输入框内白板：支持手绘、形状、箭头绑定、文字与橡皮；发送时可选图片、Mermaid 文本块或两者。
+- 界面风格可选：官方（浅色/深色/跟随系统）或黑曜石（仅暗色），本地持久化。
+- 简体中文与英文、移动端布局、位置设置、历史导入导出。
 
 ## 数据
 
@@ -45,6 +47,23 @@ API Key 和设置保存在浏览器 localStorage，会话及附件原件保存�
 设置中的历史导入导出使用 ZIP 格式。导入会在确认并校验成功后替换全部本地会话和附件；导出包含会话与本地可用的图片原件，不包含 API Key、设置或非图片附件原件。格式与保留范围见[历史导入导出](src/services/chat/history/README.md)。
 
 设置 → 数据管理 → 删除所有对话，会在确认后清空全部本地会话、附件原件和未发送的草稿，停止正在生成的回复并回到新对话。API Key 和其他设置保留，已上传到 API 服务的文件不受影响。
+
+## 自定义服务与语音
+
+配置 API 地址后，设置 → 模型设置 → 联网搜索可选两种来源：
+
+- **网关**：由当前服务执行搜索。Magpie 使用它已配置的搜索源（Tavily、Brave、Exa、DeepSeek 等），可用 `magpie search` 查看、添加、排序、混用或移除；应用里不需要搜索 Key。
+- **官方**：应用先经 Magpie native 调用 DeepSeek `/v1/tools/search`，再把结果交给当前模型。复用所选 Magpie 供应商，不需要额外搜索 Key。
+
+网关搜索默认发送 Anthropic 标准工具 `web_search_20250305` 与 `web_fetch_20250910`。只有服务确实实现了 DeepSeek 私有扩展 `deepseek_web_search` / `deepseek_read_url` 时，才切换到 DeepSeek 协议。
+
+语音输入与朗读固定直连官方，需要设置中的官方 API Key。附件单独选择通道；走网关时使用 multipart，Magpie 的隐私脱敏只处理 JSON，会以 `415` 拒绝附件。可以在「附件通道」选择「直连官方」，或允许对应 Magpie 供应商原样透传：
+
+```sh
+magpie provider set <provider-id> unmasked=yes
+```
+
+`<provider-id>` 即应用里填写的「供应商 id」。这会关闭该供应商所有请求的 Magpie 隐私脱敏，请确认可以接受这一取舍后再使用。
 
 ## 开发
 
@@ -55,6 +74,8 @@ API Key 和设置保存在浏览器 localStorage，会话及附件原件保存�
 | `pnpm type`   | TypeScript 类型检查 |
 | `pnpm lint`   | oxlint 检查         |
 | `pnpm format` | oxfmt 格式化        |
+
+UI 设计规范与功能适配规则见 [.design/README.md](.design/README.md)，交互演示见 [.design/obsidian-demo.html](.design/obsidian-demo.html)。
 
 [rspack.config.ts](rspack.config.ts) 默认连接 `https://api.deepseek.com`。`createConfig({ apiOrigin, devServer })` 支持自定义 API 地址和开发服务器代理。
 

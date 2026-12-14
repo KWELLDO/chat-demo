@@ -40,6 +40,34 @@
   word-break: break-word;
 }
 
+.mermaidBlock {
+  width: min(560px, 100%);
+  margin: 4px 0;
+  overflow: hidden;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 12px;
+  background-color: var(--dsw-alias-bg-layer-2);
+  white-space: normal;
+}
+
+.mermaidHeader {
+  padding: 4px 12px;
+  border-bottom: 1px solid var(--dsw-alias-border-l1);
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11px;
+  line-height: 18px;
+}
+
+.mermaidBlock :global(.md-mermaid-diagram) {
+  max-width: 100%;
+  padding: 8px;
+}
+
+.mermaidBlock :global(.md-mermaid-diagram > svg) {
+  max-width: 100%;
+  max-height: 320px;
+}
+
 @media not all and (min-width: 440px) {
   .bubble {
     max-width: calc(100% - 68px);

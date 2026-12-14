@@ -1,0 +1,99 @@
+/* 思考过程的小号 markdown 排版：跟随时间线的次要色，不与正文争抢注意力 */
+:where(body[data-ui='obsidian']) {
+.ds-think-content .ds-markdown {
+  font: var(--ob-md-small);
+  color: var(--ob-text-secondary);
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  .ds-markdown-paragraph {
+    margin: var(--ob-space-3) 0;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font: var(--ob-md-small-strong);
+  }
+
+  code {
+    font: var(--ob-md-code-block);
+  }
+
+  hr {
+    margin: var(--ob-space-7) 0;
+  }
+
+  blockquote {
+    margin: var(--ob-space-3) 0 0;
+  }
+
+  ul,
+  ol {
+    margin: var(--ob-space-3) 0;
+  }
+
+  th {
+    font: var(--ob-md-small-strong);
+  }
+  td {
+    font: var(--ob-md-small);
+  }
+
+  h3 + ul,
+  h4 + ul,
+  h5 + ul,
+  h6 + ul,
+  h3 + ol,
+  h4 + ol,
+  h5 + ol,
+  h6 + ol {
+    margin-top: var(--ob-space-1);
+  }
+  h3:has(+ ul),
+  h4:has(+ ul),
+  h5:has(+ ul),
+  h6:has(+ ul),
+  h3:has(+ ol),
+  h4:has(+ ol),
+  h5:has(+ ol),
+  h6:has(+ ol) {
+    margin-bottom: var(--ob-space-1);
+  }
+  .ds-markdown-paragraph + ul,
+  .ds-markdown-paragraph + ol {
+    margin-top: var(--ob-space-1);
+  }
+  .ds-markdown-paragraph:has(+ ol),
+  .ds-markdown-paragraph:has(+ ol) {
+    margin-bottom: var(--ob-space-1);
+  }
+
+  li > ul,
+  li > ol {
+    margin-top: 2px;
+  }
+  li > .ds-markdown-paragraph {
+    margin: 2px 0;
+  }
+  li:not(:first-child) {
+    margin-top: 2px;
+  }
+  li > *:first-child {
+    margin-top: 0;
+  }
+
+  .ds-markdown-cite {
+    margin: 0 2px;
+    + .ds-markdown-cite {
+      margin-left: 0;
+    }
+  }
+}
+}

@@ -3,7 +3,9 @@ import { App } from './app/App.js'
 import { setupTheme } from './app/theme.js'
 import { setupInsets } from './app/insets.js'
 import './app/theme.css'
+import './app/theme.ob.css'
 import './app/global.css'
+import './app/global.ob.css'
 
 setupInsets()
 setupTheme()

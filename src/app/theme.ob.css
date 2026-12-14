@@ -1,0 +1,223 @@
+/*
+ * Obsidian 设计系统 —— 全部设计 token。
+ *
+ * 黑曜石只存在暗色形态：本文件只提供一套值，不做明暗双写。
+ * 质感来源：近黑底色 + 逐层抬升的表面 + 顶边 1px 高光 + 发丝描边 + 深红唯一强调色。
+ */
+
+body[data-ui='obsidian'] {
+  /* ── 字体 ───────────────────────────────────────────── */
+  --ob-font-family:
+    'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text', 'Segoe UI',
+    Roboto, 'PingFang SC', 'HarmonyOS Sans SC', 'MiSans', 'Microsoft YaHei UI', 'Noto Sans SC',
+    sans-serif;
+  --ob-font-family-code:
+    'JetBrains Mono', 'SF Mono', Menlo, Monaco, Consolas, 'Cascadia Mono', 'Ubuntu Mono',
+    'DejaVu Sans Mono', 'Liberation Mono', 'Fira Code', 'Roboto Mono', 'Courier New', monospace;
+
+  /* 字号与行高成对定义，行高取 1.5 附近的整数 */
+  --ob-text-2xs: 11px;
+  --ob-text-xs: 12px;
+  --ob-text-s: 13px;
+  --ob-text-m: 14px;
+  --ob-text-l: 15px;
+  --ob-text-xl: 17px;
+  --ob-text-2xl: 20px;
+  --ob-text-3xl: 26px;
+  --ob-text-4xl: 34px;
+
+  --ob-leading-tight: 1.25;
+  --ob-leading-normal: 1.5;
+  --ob-leading-relaxed: 1.7;
+
+  --ob-weight-regular: 400;
+  --ob-weight-medium: 500;
+  --ob-weight-semibold: 600;
+
+  /* 大写小标签用宽字距，中文不适用 */
+  --ob-tracking-wide: 0.08em;
+  --ob-tracking-tight: -0.01em;
+
+  /* ── 间距：4px 基准 ─────────────────────────────────── */
+  --ob-space-1: 4px;
+  --ob-space-2: 8px;
+  --ob-space-3: 12px;
+  --ob-space-4: 16px;
+  --ob-space-5: 20px;
+  --ob-space-6: 24px;
+  --ob-space-7: 32px;
+  --ob-space-8: 40px;
+  --ob-space-9: 48px;
+  --ob-space-10: 64px;
+
+  /* ── 圆角：黑曜石的断口是锐利的，整体偏小 ───────────── */
+  --ob-radius-xs: 4px;
+  --ob-radius-s: 6px;
+  --ob-radius-m: 10px;
+  --ob-radius-l: 14px;
+  --ob-radius-xl: 20px;
+  --ob-radius-full: 999px;
+
+  /* ── 控件高度 ───────────────────────────────────────── */
+  --ob-control-xs: 28px;
+  --ob-control-s: 32px;
+  --ob-control-m: 36px;
+  --ob-control-l: 40px;
+  --ob-control-xl: 44px;
+
+  /* ── 动效 ───────────────────────────────────────────── */
+  --ob-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --ob-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ob-duration-fast: 0.12s;
+  --ob-duration: 0.2s;
+  --ob-duration-slow: 0.32s;
+
+  /* ── 层级 ───────────────────────────────────────────── */
+  --ob-z-base: 1;
+  --ob-z-sticky: 10;
+  --ob-z-raised: 20;
+  --ob-z-scrim: 699;
+  --ob-z-drawer: 700;
+  --ob-z-panel: 800;
+  --ob-z-bubble: 940;
+  --ob-z-modal: 1000;
+  --ob-z-menu: 1050;
+  --ob-z-tooltip: 1100;
+  --ob-z-toast: 1200;
+
+  /* ── 黑曜石表面：从底到浮层逐级抬升 ─────────────────── */
+  --ob-bg-void: #060608;
+  --ob-bg-base: #08080a;
+  --ob-bg-layer-1: #0c0c0f;
+  --ob-bg-layer-2: #111114;
+  --ob-bg-layer-3: #16161a;
+  --ob-bg-layer-4: #1c1c21;
+  --ob-bg-layer-5: #24242a;
+
+  /* 悬浮态叠在任意表面上 */
+  --ob-bg-hover: rgba(255, 255, 255, 0.045);
+  --ob-bg-hover-strong: rgba(255, 255, 255, 0.075);
+  --ob-bg-active: rgba(255, 255, 255, 0.1);
+  --ob-bg-skeleton: rgba(255, 255, 255, 0.06);
+
+  /* ── 发丝描边 ───────────────────────────────────────── */
+  --ob-border-hairline: rgba(255, 255, 255, 0.055);
+  --ob-border: rgba(255, 255, 255, 0.085);
+  --ob-border-strong: rgba(255, 255, 255, 0.14);
+  --ob-border-focus: rgba(224, 74, 87, 0.55);
+
+  /* 顶边高光：黑曜石玻璃的断面反光，叠在阴影里用 */
+  --ob-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+  --ob-highlight-strong: inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+
+  /* ── 文字 ───────────────────────────────────────────── */
+  --ob-text-primary: #ededf0;
+  --ob-text-secondary: #a3a3ad;
+  --ob-text-tertiary: #74747f;
+  --ob-text-caption: #56565f;
+  --ob-text-dimmed: #3a3a42;
+  --ob-text-on-brand: #ffffff;
+
+  /* ── 深红主题色 ─────────────────────────────────────── */
+  /* 填充用深红，文字用提亮红：深红直接作文字在黑底上对比度不足 */
+  --ob-red-950: #1f0609;
+  --ob-red-900: #2e090e;
+  --ob-red-800: #4d0d15;
+  --ob-red-700: #6f121c;
+  --ob-red-600: #8a1520;
+  --ob-red-500: #a81c28;
+  --ob-red-400: #c82836;
+  --ob-red-300: #e04a57;
+  --ob-red-200: #ee7982;
+  --ob-red-100: #f8b4ba;
+
+  --ob-brand: var(--ob-red-500);
+  --ob-brand-hover: var(--ob-red-400);
+  --ob-brand-pressed: var(--ob-red-600);
+  --ob-brand-text: var(--ob-red-300);
+  --ob-brand-text-hover: var(--ob-red-200);
+  --ob-brand-wash: rgba(168, 28, 40, 0.12);
+  --ob-brand-wash-strong: rgba(168, 28, 40, 0.2);
+  --ob-brand-border: rgba(200, 40, 54, 0.36);
+  --ob-brand-glow: rgba(168, 28, 40, 0.28);
+
+  /* ── 语义状态色：与品牌红拉开色相，避免误读 ─────────── */
+  --ob-danger: #e5484d;
+  --ob-danger-wash: rgba(229, 72, 77, 0.13);
+  --ob-danger-border: rgba(229, 72, 77, 0.3);
+  --ob-warning: #d99a4b;
+  --ob-warning-wash: rgba(217, 154, 75, 0.12);
+  --ob-success: #4fb286;
+  --ob-success-wash: rgba(79, 178, 134, 0.12);
+  --ob-info: #6b9bd8;
+  --ob-info-wash: rgba(107, 155, 216, 0.12);
+
+  /* ── 阴影：黑底上阴影几乎不可见，靠高光与描边塑造层次 ─ */
+  --ob-shadow-s: 0 2px 8px -2px rgba(0, 0, 0, 0.6);
+  --ob-shadow-m: 0 8px 24px -8px rgba(0, 0, 0, 0.72), 0 2px 6px -2px rgba(0, 0, 0, 0.5);
+  --ob-shadow-l: 0 24px 56px -16px rgba(0, 0, 0, 0.82), 0 6px 16px -6px rgba(0, 0, 0, 0.6);
+  --ob-shadow-brand: 0 8px 28px -10px var(--ob-brand-glow), var(--ob-highlight);
+
+  /* 浮层玻璃：模糊 + 高光 + 深阴影 */
+  --ob-glass-blur: saturate(140%) blur(20px);
+  --ob-glass-bg: rgba(22, 22, 26, 0.82);
+
+  /* ── 焦点环 ─────────────────────────────────────────── */
+  --ob-focus-ring: 0 0 0 2px rgba(8, 8, 10, 0.9), 0 0 0 4px var(--ob-border-focus);
+
+  /* ── Markdown 排版 ──────────────────────────────────── */
+  --ob-md-h1: 600 var(--ob-text-2xl) / 1.35 var(--ob-font-family);
+  --ob-md-h2: 600 var(--ob-text-xl) / 1.4 var(--ob-font-family);
+  --ob-md-h3: 600 var(--ob-text-l) / 1.5 var(--ob-font-family);
+  --ob-md-h4: 600 var(--ob-text-m) / 1.6 var(--ob-font-family);
+  --ob-md-body: var(--ob-text-l) / 1.72 var(--ob-font-family);
+  --ob-md-body-strong: 600 var(--ob-text-l) / 1.72 var(--ob-font-family);
+  --ob-md-small: var(--ob-text-m) / 1.65 var(--ob-font-family);
+  --ob-md-small-strong: 600 var(--ob-text-m) / 1.65 var(--ob-font-family);
+  --ob-md-table: var(--ob-text-m) / 1.6 var(--ob-font-family);
+  --ob-md-table-head: 500 var(--ob-text-m) / 1.6 var(--ob-font-family);
+  --ob-md-code: var(--ob-text-m) / 1.6 var(--ob-font-family-code);
+  --ob-md-code-block: var(--ob-text-s) / 1.7 var(--ob-font-family-code);
+
+  /* ── 布局 ───────────────────────────────────────────── */
+  --ob-content-max-width: 780px;
+  --ob-content-padding: 40px;
+  --ob-sider-width: 264px;
+  --ob-header-height: 56px;
+  --ob-panel-width: 400px;
+}
+
+@media (max-width: 1023px) {
+  body[data-ui='obsidian'] {
+    --ob-content-max-width: 700px;
+    --ob-content-padding: 28px;
+  }
+}
+
+@media not all and (min-width: 768px) {
+  body[data-ui='obsidian'] {
+    --ob-content-padding: 18px;
+  }
+}
+
+/* ── 滚动条 ───────────────────────────────────────────── */
+body[data-ui='obsidian'] {
+  --ob-scroll-color: rgba(255, 255, 255, 0.1);
+  --ob-scroll-color-hover: rgba(255, 255, 255, 0.2);
+}
+
+/* 页面顶部一层极淡的红色余烬光晕，赋予黑曜石内部微弱的透光感 */
+body[data-ui='obsidian']::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 420px;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(
+    60% 100% at 50% 0%,
+    rgba(168, 28, 40, 0.07) 0%,
+    rgba(168, 28, 40, 0.02) 45%,
+    transparent 100%
+  );
+}

@@ -2,7 +2,9 @@ import clsx from 'clsx'
 import { useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useAnchoredPosition, useDismiss } from './anchored.js'
-import styles from './Menu.module.css'
+import { useSkin } from './useSkin.js'
+import official from './Menu.module.css'
+import obsidian from './Menu.ob.module.css'
 
 export type MenuOption = {
   key: string
@@ -20,6 +22,7 @@ export const Menu = ({
   options: MenuOption[]
   children: (props: { open: boolean; toggle: () => void }) => ReactNode
 }) => {
+  const styles = useSkin(official, obsidian)
   const [open, setOpen] = useState(false)
   const close = () => setOpen(false)
   // 左侧对齐并再左移 5px，让菜单文字与触发元素图标对齐

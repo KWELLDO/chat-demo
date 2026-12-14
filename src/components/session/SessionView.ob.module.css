@@ -1,0 +1,76 @@
+.view {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 会话页头部：只有标题与导出，无描边无底色，靠留白分区 */
+.header {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  height: var(--ob-header-height);
+  padding: 0 var(--ob-space-5);
+}
+
+.title {
+  max-width: 480px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--ob-text-s);
+  line-height: var(--ob-leading-normal);
+  font-weight: var(--ob-weight-medium);
+  color: var(--ob-text-secondary);
+}
+
+.withCollapsedSider {
+  margin-left: 113px;
+}
+
+.exportButton {
+  margin-left: auto;
+}
+
+/* 吸底输入区：上方用底色硬切遮挡滚动的消息，下半为实底 */
+.inputContainer {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--ob-z-sticky);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  width: calc(var(--ob-content-max-width) - 64px);
+  max-width: calc(100% - var(--ob-space-7));
+  margin: auto auto 0;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    transparent 30%,
+    var(--ob-bg-base) 30%,
+    var(--ob-bg-base) 100%
+  );
+}
+
+.caveat {
+  width: 100%;
+  padding: var(--ob-space-2) 0;
+  font-size: var(--ob-text-2xs);
+  line-height: var(--ob-leading-normal);
+  text-align: center;
+  color: var(--ob-text-caption);
+  user-select: none;
+}
+
+@media not all and (min-width: 768px) {
+  .inputContainer {
+    position: relative;
+    bottom: auto;
+    flex-shrink: 0;
+    margin: 0 auto;
+    padding-bottom: var(--safe-bottom);
+  }
+}

@@ -1,17 +1,19 @@
-import { ApiError, DEFAULT_API_ORIGIN, mediaApiKey, request } from './client.js'
-import { useSettings } from '../settings.js'
+import { ApiError, DEFAULT_API_ORIGIN, officialApiKey, request } from './client.js'
 
 /**
- * 语音接口：gateway 通道经网关 native 透传，否则直连官方。
+ * 语音接口固定直连官方，不复用聊天网关；附件仍按自己的通道选择。
  * - ASR：POST /v1/tools/asr，multipart 上传 WAV / Ogg Opus，一次返回全文
  * - TTS：POST /v1/tools/tts，返回音频字节流（产出首帧后即返回 200）
- * 鉴权都用 Authorization: Bearer（Key 由 mediaApiKey 按通道选取）。
+ * 鉴权使用 Authorization: Bearer 和官方 Key。
  */
-const toolsBase = (): string => {
-  const { apiEndpoint, mediaChannel, nativeProvider } = useSettings.getState()
-  return apiEndpoint && mediaChannel === 'gateway'
-    ? `${apiEndpoint}/v1/magpie/native/${nativeProvider}/v1/tools`
-    : `${DEFAULT_API_ORIGIN}/v1/tools`
+const TOOLS_BASE = `${DEFAULT_API_ORIGIN}/v1/tools`
+
+const requireOfficialKey = (): string => {
+  const apiKey = officialApiKey()
+  if (!apiKey) {
+    throw new ApiError('http', { key: 'officialKeyRequired' }, 401)
+  }
+  return apiKey
 }
 
 export type TtsVoice = 'stella' | 'tide'
@@ -20,15 +22,12 @@ export type TtsVoice = 'stella' | 'tide'
 export const TTS_SAMPLE_RATE = 24000
 
 /** 语音识别：audio 为 WAV（单声道 16-bit PCM）或 Ogg Opus，时长不超过 120 秒、大小不超过 8 MiB */
-export const transcribe = async (
-  audio: Blob,
-  signal?: AbortSignal
-): Promise<string> => {
+export const transcribe = async (audio: Blob, signal?: AbortSignal): Promise<string> => {
   const form = new FormData()
   form.append('file', audio, 'recording.wav')
-  const response = await request(`${toolsBase()}/asr`, {
+  const response = await request(`${TOOLS_BASE}/asr`, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${mediaApiKey()}` },
+    headers: { Authorization: `Bearer ${requireOfficialKey()}` },
     body: form,
     signal,
   })
@@ -56,9 +55,12 @@ export const synthesize = async (
   voice: TtsVoice,
   signal: AbortSignal
 ): Promise<ReadableStream<Uint8Array>> => {
-  const response = await request(`${toolsBase()}/tts`, {
+  const response = await request(`${TOOLS_BASE}/tts`, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${mediaApiKey()}`, 'Content-Type': 'application/json' },
+    headers: {
+      Authorization: `Bearer ${requireOfficialKey()}`,
+      'Content-Type': 'application/json',
+    },
     body: JSON.stringify({ text, voice_id: voice, format: 'pcm', filter_markdown: true }),
     signal,
   })

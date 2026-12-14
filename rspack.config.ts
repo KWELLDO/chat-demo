@@ -80,6 +80,12 @@ export const createConfig = ({
       { test: /\.module\.css$/, type: 'css/module', use: [cssLoader] },
       { test: /\.css$/, exclude: /\.module\.css$/, type: 'css', use: [cssLoader] },
       {
+        // Excalidraw 的 ESM 产物使用无扩展名的依赖子路径（roughjs/bin/rough 等）。
+        test: /\.m?js$/,
+        include: /[\\/]node_modules[\\/]/,
+        resolve: { fullySpecified: false },
+      },
+      {
         test: /\.(j|t)sx?$/,
         exclude: /[\\/]node_modules[\\/]/,
         loader: 'builtin:swc-loader',

@@ -11,7 +11,9 @@ import { stopAutoRead, useAutoRead } from '../../services/speech/autoRead.js'
 import { IconButton } from '../base/IconButton.js'
 import { openMobileSider } from '../sider/mobileSiderState.js'
 import { ExportButton } from './ExportDialog.js'
-import styles from './MobileHeader.module.css'
+import { useSkin } from '../base/useSkin.js'
+import official from './MobileHeader.module.css'
+import obsidian from './MobileHeader.ob.module.css'
 
 /**
  * 移动端顶栏：左侧菜单打开侧边栏；会话页再显示标题与导出按钮；自动播报开关与开启新对话始终显示。
@@ -19,6 +21,7 @@ import styles from './MobileHeader.module.css'
  * 欢迎页没有会话，因此不渲染导出按钮，用弹性占位把喇叭与＋贴在右侧。
  */
 export const MobileHeader = ({ title }: { title?: string }) => {
+  const styles = useSkin(official, obsidian)
   const t = useTranslate()
   const autoRead = useSettings((state) => state.autoRead)
   const speaking = useAutoRead((state) => state.speaking)

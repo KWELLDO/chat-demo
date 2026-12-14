@@ -1,0 +1,77 @@
+/* 右侧「搜索结果」面板：与问底面板同款黑曜石侧栏 */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: calc(50vw - 4rem);
+  max-width: 390px;
+  height: 100%;
+  border-left: 1px solid var(--ob-border-hairline);
+  color: var(--ob-text-primary);
+  background: var(--ob-bg-layer-1);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  height: 48px;
+  padding: 0 var(--ob-space-2) 0 var(--ob-space-4);
+  border-bottom: 1px solid var(--ob-border-hairline);
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ob-text-primary);
+  font-size: var(--ob-text-l);
+  font-weight: var(--ob-weight-medium);
+  letter-spacing: var(--ob-tracking-tight);
+  line-height: 22px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  padding: var(--ob-space-3);
+  overflow-y: auto;
+}
+
+/* 来源卡：黑曜石表面 + 发丝描边 + 顶边高光，hover 提亮一级 */
+.item {
+  margin-bottom: var(--ob-space-2);
+  padding: var(--ob-space-3);
+  border: 1px solid var(--ob-border-hairline);
+  border-radius: var(--ob-radius-m);
+  background: var(--ob-bg-layer-2);
+  box-shadow: var(--ob-highlight);
+  transition:
+    background-color var(--ob-duration) var(--ob-ease),
+    border-color var(--ob-duration) var(--ob-ease);
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  &:hover {
+    border-color: var(--ob-border);
+    background: var(--ob-bg-layer-3);
+  }
+}
+
+@media not all and (min-width: 768px) {
+  .panel {
+    position: fixed;
+    inset: 0;
+    z-index: var(--ob-z-drawer);
+    width: auto;
+    max-width: none;
+    border-left: none;
+  }
+}

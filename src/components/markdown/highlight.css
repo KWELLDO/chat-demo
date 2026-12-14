@@ -1,4 +1,6 @@
-body.dark .md-code-block {
+/* 官方风格语法着色：全部规则限制在 body[data-ui='official'] 内 */
+body[data-ui='official'] {
+&:where(.dark) .md-code-block {
   .token.comment,
   .token.prolog,
   .token.doctype,
@@ -236,7 +238,7 @@ body.dark .md-code-block {
   }
 }
 
-body.light .md-code-block {
+&:where(.light) .md-code-block {
   .token.comment,
   .token.prolog,
   .token.cdata {
@@ -400,4 +402,5 @@ body.light .md-code-block {
   .token.token.space:before {
     color: hsla(230, 8%, 24%, 0.2);
   }
+}
 }

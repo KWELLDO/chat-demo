@@ -35,6 +35,11 @@
   font-size: 14px;
 }
 
+.saveErrorIcon {
+  flex-shrink: 0;
+  color: var(--dsw-alias-state-error-primary);
+}
+
 .loadingView {
   position: absolute;
   inset: 0;
@@ -53,6 +58,10 @@
   color: var(--dsw-alias-label-secondary);
   font-size: 14px;
   text-align: center;
+}
+
+.loadingIcon {
+  color: var(--dsw-alias-brand-primary);
 }
 
 @media not all and (min-width: 768px) {

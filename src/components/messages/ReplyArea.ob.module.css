@@ -1,0 +1,346 @@
+.area {
+  margin-bottom: var(--ob-space-3);
+}
+
+/* 步骤容器：节点与竖线都靠绝对定位定位，这里不参与排版 */
+.steps {
+  display: block;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  height: var(--ob-space-7);
+  margin-bottom: var(--ob-space-1);
+  color: var(--ob-text-secondary);
+  cursor: pointer;
+  user-select: none;
+  transition: color var(--ob-duration) var(--ob-ease);
+
+  &:hover {
+    color: var(--ob-text-primary);
+  }
+}
+
+.titleIcon {
+  display: flex;
+  margin-right: var(--ob-space-2);
+  color: var(--ob-brand-text);
+}
+
+.stoppedIcon {
+  color: var(--ob-text-tertiary);
+}
+
+.titleText {
+  margin-right: var(--ob-space-2);
+  font: var(--ob-md-body);
+}
+
+/* 进行中的标题：文字上一道缓慢扫过的微光 */
+.shimmer {
+  color: transparent;
+  background: linear-gradient(
+      90deg,
+      var(--ob-text-secondary) 0%,
+      var(--ob-text-secondary) 40%,
+      var(--ob-text-caption) 50%,
+      var(--ob-text-secondary) 60%,
+      var(--ob-text-secondary) 100%
+    )
+    0 0 / 300% 100%;
+  background-clip: text;
+  animation: shimmer 2s ease-out infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+/* 时间轴竖线：发丝级，只在非末项上延伸 */
+.withLine,
+.content {
+  &::after {
+    content: '';
+    position: absolute;
+    left: 7.5px;
+    top: 31px;
+    width: 1px;
+    height: calc(100% - 24px);
+    background-color: var(--ob-border);
+  }
+}
+
+.content {
+  position: relative;
+  padding: 5px 0 5px 22px;
+
+  &.lastItem {
+    padding-bottom: 0;
+
+    &::after {
+      height: calc(100% - 32px);
+    }
+  }
+}
+
+.dot {
+  position: absolute;
+  top: 9px;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ob-space-4);
+  height: var(--ob-space-4);
+}
+
+/* 节点圆点：静止为描边色，进行中才转深红并轻微呼吸 */
+.dotInner {
+  width: 5px;
+  height: 5px;
+  border-radius: var(--ob-radius-full);
+  background: var(--ob-brand);
+  animation: pulse 1.5s linear infinite;
+
+  &.inactive {
+    animation: none;
+    background-color: var(--ob-border-strong);
+  }
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+    animation-timing-function: ease-out;
+  }
+  40% {
+    transform: scale(1.3);
+    animation-timing-function: linear;
+  }
+  60% {
+    transform: scale(1.3);
+    animation-timing-function: ease-out;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.rowIcon {
+  display: flex;
+  flex-shrink: 0;
+  margin-right: var(--ob-space-2);
+  padding: 1px;
+  color: var(--ob-text-tertiary);
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  height: var(--ob-space-7);
+  color: var(--ob-text-secondary);
+  font: var(--ob-md-small);
+
+  &.clickable {
+    width: fit-content;
+    cursor: pointer;
+  }
+
+  &.clickable::before,
+  &.active::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    left: calc(-1 * var(--ob-space-3));
+    width: calc(100% + 2 * var(--ob-space-3));
+    height: calc(100% - 6px);
+    border-radius: var(--ob-radius-s);
+    opacity: 0;
+    transition:
+      opacity var(--ob-duration) var(--ob-ease),
+      background-color var(--ob-duration) var(--ob-ease);
+  }
+
+  &.clickable::before {
+    background-color: var(--ob-bg-hover);
+  }
+
+  &.clickable:hover::before {
+    opacity: 1;
+  }
+
+  &.active::before {
+    background-color: var(--ob-brand-wash);
+    opacity: 1;
+  }
+
+  &.clickable:hover,
+  &.active {
+    color: var(--ob-text-primary);
+    --search-row-site-logo-color: var(--ob-bg-layer-2);
+  }
+
+  &.active {
+    color: var(--ob-brand-text);
+  }
+}
+
+.prefix,
+.summary {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.query {
+  margin-left: var(--ob-space-2);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+.tool {
+  position: relative;
+  display: flex;
+  max-width: 100%;
+  padding: 5px 0;
+  color: var(--ob-text-secondary);
+  font: var(--ob-md-small);
+}
+
+.toolIcon {
+  margin-top: var(--ob-space-1);
+}
+
+.toolBody {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: var(--ob-space-2);
+  width: calc(100% - 30px);
+  overflow: hidden;
+}
+
+.intro {
+  display: inline-block;
+  margin-right: var(--ob-space-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.page {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  margin-right: var(--ob-space-2);
+  white-space: nowrap;
+}
+
+.pageText {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--ob-md-small);
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--ob-text-caption);
+  text-underline-offset: 4px;
+  transition: color var(--ob-duration) var(--ob-ease);
+}
+
+.pageIcon {
+  position: relative;
+  bottom: 1px;
+  display: flex;
+}
+
+.pageDone .pageText {
+  color: var(--ob-text-secondary);
+
+  &:hover {
+    color: var(--ob-text-primary);
+    text-decoration-color: var(--ob-text-tertiary);
+  }
+}
+
+.pageFailed {
+  .pageText,
+  .pageIcon {
+    cursor: not-allowed;
+    color: var(--ob-text-caption);
+  }
+}
+
+/* 关键词 / 页面标签：黑曜石层 2 小片 */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 540px;
+  height: var(--ob-space-5);
+  margin-right: var(--ob-space-1);
+  padding: 0 var(--ob-space-1);
+  border: 1px solid var(--ob-border-hairline);
+  border-radius: var(--ob-radius-s);
+  font: var(--ob-md-small);
+  line-height: var(--ob-space-5);
+  color: var(--ob-text-secondary);
+  background: var(--ob-bg-layer-2);
+  cursor: pointer;
+  transition:
+    background-color var(--ob-duration) var(--ob-ease),
+    border-color var(--ob-duration) var(--ob-ease);
+
+  &:hover {
+    background-color: var(--ob-bg-layer-3);
+    border-color: var(--ob-border);
+  }
+}
+
+.chipFailed {
+  color: var(--ob-text-caption);
+  cursor: not-allowed;
+
+  &:hover {
+    background-color: var(--ob-bg-layer-2);
+    border-color: var(--ob-border-hairline);
+  }
+}
+
+.chipIcon {
+  display: flex;
+  margin-right: 2px;
+  color: var(--ob-text-tertiary);
+
+  svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+.chipText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

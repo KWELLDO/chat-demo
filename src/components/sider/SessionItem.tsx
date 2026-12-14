@@ -12,8 +12,10 @@ import { renameSession, selectSession } from '../../services/chat/store.js'
 import type { SessionSummary } from '../../services/chat/types.js'
 import { IconButton } from '../base/IconButton.js'
 import { Menu } from '../base/Menu.js'
+import { useSkin } from '../base/useSkin.js'
 import { closeMobileSider } from './mobileSiderState.js'
-import styles from './SessionItem.module.css'
+import official from './SessionItem.module.css'
+import obsidian from './SessionItem.ob.module.css'
 
 export const SessionItem = memo(function SessionItem({
   session,
@@ -25,6 +27,7 @@ export const SessionItem = memo(function SessionItem({
   onDelete: () => void
 }) {
   const t = useTranslate()
+  const styles = useSkin(official, obsidian)
   const [editing, setEditing] = useState(false)
   const displayTitle = session.title || t('untitledChat')
 

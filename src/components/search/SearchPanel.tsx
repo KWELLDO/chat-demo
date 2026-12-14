@@ -3,10 +3,13 @@ import { IconCloseOutline16 } from '../base/icons.js'
 import { IconButton } from '../base/IconButton.js'
 import { closeSearchPanel, useSearchPanel } from './searchPanelState.js'
 import { SourceCard } from './SourceCard.js'
-import styles from './SearchPanel.module.css'
+import { useSkin } from '../base/useSkin.js'
+import official from './SearchPanel.module.css'
+import obsidian from './SearchPanel.ob.module.css'
 
 /** 右侧「搜索结果」面板 */
 export const SearchPanel = () => {
+  const styles = useSkin(official, obsidian)
   const t = useTranslate()
   const entry = useSearchPanel((state) => state.entry)
   const sources = useSearchPanel((state) => state.sources)

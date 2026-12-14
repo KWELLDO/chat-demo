@@ -1,0 +1,19 @@
+.trigger {
+  display: contents;
+}
+
+.tooltip {
+  position: fixed;
+  z-index: var(--ob-z-tooltip);
+  box-sizing: border-box;
+  max-width: calc(100vw - 28px);
+  padding: var(--ob-space-1) var(--ob-space-2);
+  border: 1px solid var(--ob-border);
+  border-radius: var(--ob-radius-s);
+  background-color: var(--ob-bg-layer-5);
+  color: var(--ob-text-primary);
+  font-size: var(--ob-text-xs);
+  line-height: 1.5;
+  box-shadow: var(--ob-shadow-m);
+  pointer-events: none;
+}

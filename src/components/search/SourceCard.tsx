@@ -2,7 +2,9 @@ import clsx from 'clsx'
 import type { Source } from '../../services/chat/view.js'
 import { formatDate } from '../../utils/format.js'
 import { SiteLogo } from './SiteLogo.js'
-import styles from './SourceCard.module.css'
+import { useSkin } from '../base/useSkin.js'
+import official from './SourceCard.module.css'
+import obsidian from './SourceCard.ob.module.css'
 
 /** 显示为 YYYY/MM/DD；无法解析的日期原样显示 */
 const formatPublishedAt = (value: string | null) => (value ? (formatDate(value, '/') ?? value) : '')
@@ -12,6 +14,7 @@ const formatPublishedAt = (value: string | null) => (value ? (formatDate(value, 
  * 元数据缺失时省略摘要，图标使用链接图标兜底。
  */
 export const SourceCard = ({ source, className }: { source: Source; className?: string }) => {
+  const styles = useSkin(official, obsidian)
   const date = formatPublishedAt(source.publishedAt)
   return (
     <a className={styles.anchor} href={source.url} target="_blank" rel="noreferrer">

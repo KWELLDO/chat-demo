@@ -1,6 +1,7 @@
 import clsx from 'clsx'
-import { memo, useCallback, useEffect, useLayoutEffect, useRef } from 'react'
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
+  IconBrushOutline16,
   IconGlobeLanguageOutline14,
   IconPaperclipOutline16,
   IconSendOutline16,
@@ -18,9 +19,23 @@ import {
   prepareDraftMessage,
   removeDraftAttachment,
   retryDraftAttachment,
+  setDraftExtraText,
   setDraftText,
   useDrafts,
 } from '../../services/chat/drafts.js'
+import { mermaidCodeBlock } from '../../services/whiteboard/mermaid.js'
+import {
+  clearWhiteboardDraft,
+  ensureWhiteboardLoaded,
+  flushWhiteboardSave,
+  getWhiteboardEntry,
+  markWhiteboardApplied,
+  refreshWhiteboardThumbnail,
+  setWhiteboardAttachment,
+  useWhiteboardStore,
+  whiteboardHasSemanticContent,
+  whiteboardKey,
+} from '../../services/whiteboard/store.js'
 import { stopReadAloud } from '../../services/speech/readAloud.js'
 import { stopAutoRead } from '../../services/speech/autoRead.js'
 import { IconButton } from '../base/IconButton.js'
@@ -34,7 +49,16 @@ import { useVoiceInput } from './useVoiceInput.js'
 import { VoiceButton } from './VoiceButton.js'
 import { Spectrum } from './Spectrum.js'
 import { useTranslate } from '../../i18n/index.js'
-import styles from './ChatInput.module.css'
+import {
+  WhiteboardComposer,
+} from '../whiteboard/WhiteboardComposer.js'
+import {
+  WhiteboardExportDialog,
+  type WhiteboardConfirmation,
+} from '../whiteboard/WhiteboardExportDialog.js'
+import { useSkin } from '../base/useSkin.js'
+import official from './ChatInput.module.css'
+import obsidian from './ChatInput.ob.module.css'
 
 /** 输入框：自适应高度的文本框 + 文件 + 深度思考与智能搜索开关 + 语音输入 + 发送 / 停止 */
 export const ChatInput = memo(function ChatInput({ sessionId }: { sessionId: string | null }) {
@@ -43,9 +67,10 @@ export const ChatInput = memo(function ChatInput({ sessionId }: { sessionId: str
 })
 
 const Input = ({ sessionId }: { sessionId: string | null }) => {
+  const styles = useSkin(official, obsidian)
   const t = useTranslate()
   const draft = useDrafts((state) => state.drafts.get(sessionId) ?? EMPTY_DRAFT)
-  const { text, attachments } = draft
+  const { text, extraText, attachments } = draft
   const setText = (value: string) => setDraftText(sessionId, value)
   const draftReady = useUploads((state) => prepareDraftMessage(draft, state.tasks) !== null)
   const streaming = useChatStore(
@@ -57,7 +82,33 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
   const search = useSettings((state) => state.search)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const brushRef = useRef<HTMLSpanElement>(null)
   const togglesRef = useRef<HTMLDivElement>(null)
+  const boardKey = whiteboardKey(sessionId)
+  const boardLoaded = useWhiteboardStore(
+    (state) => state.drafts.get(boardKey)?.status === 'ready'
+  )
+  const boardEntry = useWhiteboardStore((state) => state.drafts.get(boardKey))
+  const boardHasContent = boardEntry?.hasContent ?? false
+  const boardNeedsConfirm = Boolean(
+    boardEntry?.hasContent && boardEntry.appliedRevision !== boardEntry.revision
+  )
+  const boardAttachmentPresent = Boolean(
+    boardEntry?.attachmentId &&
+      attachments.some((attachment) => attachment.id === boardEntry.attachmentId)
+  )
+  const boardImageMissing =
+    boardHasContent && boardEntry?.format !== 'mermaid' && !boardAttachmentPresent
+  const boardMermaidMissing =
+    boardHasContent &&
+    boardEntry?.format !== 'image' &&
+    whiteboardHasSemanticContent(sessionId) &&
+    !extraText.trim()
+  const boardNeedsPreview =
+    boardHasContent && (boardNeedsConfirm || boardImageMissing || boardMermaidMissing)
+  const [boardOpen, setBoardOpen] = useState(false)
+  const [exportOpen, setExportOpen] = useState(false)
+  const [boardBusy, setBoardBusy] = useState(false)
 
   useLayoutEffect(() => {
     const toggles = togglesRef.current
@@ -74,7 +125,27 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
     const observer = new ResizeObserver(updateLabels)
     observer.observe(toggles)
     return () => observer.disconnect()
-  }, [t])
+  }, [t, styles.collapsedToggles])
+
+  useEffect(() => {
+    void ensureWhiteboardLoaded(sessionId)
+  }, [sessionId])
+
+  useEffect(() => {
+    const flush = () => flushWhiteboardSave(sessionId)
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        flush()
+      }
+    }
+    window.addEventListener('pagehide', flush)
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    return () => {
+      flush()
+      window.removeEventListener('pagehide', flush)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+    }
+  }, [sessionId])
 
   const acceptFiles = (files: File[]) => {
     if (files.length === 0 || useChatStore.getState().importingHistory || !ensureApiKey()) {
@@ -132,19 +203,160 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
   const recording = voice.status === 'recording'
 
   // 排队、上传中或上传失败的附件都留在输入框，全部上传成功后才能发送
-  const canSend = !importingHistory && !streaming && voice.status === 'idle' && draftReady
+  const canSend =
+    !importingHistory &&
+    !streaming &&
+    voice.status === 'idle' &&
+    !boardBusy &&
+    (draftReady || boardNeedsPreview)
+
+  const closeBoard = useCallback(() => {
+    refreshWhiteboardThumbnail(sessionId)
+    setBoardOpen(false)
+    requestAnimationFrame(() =>
+      brushRef.current?.querySelector<HTMLButtonElement>('button')?.focus({
+        preventScroll: true,
+      })
+    )
+  }, [sessionId])
+
+  const openExport = useCallback(() => {
+    if (!getWhiteboardEntry(sessionId).hasContent) {
+      showToast(t('whiteboardEmptyToast'))
+      return
+    }
+    refreshWhiteboardThumbnail(sessionId)
+    setExportOpen(true)
+  }, [sessionId, t])
+
+  const clearBoardArtifacts = useCallback(() => {
+    const attachmentId = getWhiteboardEntry(sessionId).attachmentId
+    if (attachmentId) {
+      removeDraftAttachment(sessionId, attachmentId)
+      setWhiteboardAttachment(sessionId, null)
+    }
+    setDraftExtraText(sessionId, '')
+  }, [sessionId])
+
+  const confirmWhiteboard = useCallback(
+    async ({ format, mermaidSource, imageBlob }: WhiteboardConfirmation) => {
+      if (useChatStore.getState().importingHistory) {
+        return false
+      }
+      if (imageBlob && !ensureApiKey()) {
+        return false
+      }
+      setBoardBusy(true)
+      let nextAttachmentId: string | null = null
+      let applied = false
+      try {
+        const currentBoard = getWhiteboardEntry(sessionId)
+        const revision = currentBoard.revision
+        const previousAttachmentId = currentBoard.attachmentId
+        if (imageBlob) {
+          const file = new File(
+            [imageBlob],
+            `whiteboard-${new Date()
+              .toISOString()
+              .replace(/[-:]/g, '')
+              .replace(/\.\d{3}Z$/, 'Z')}.png`,
+            { type: 'image/png' }
+          )
+          const before = new Set(
+            getDraft(sessionId).attachments.map((attachment) => attachment.id)
+          )
+          const error = addDraftFiles(sessionId, [file], mediaApiKey())
+          if (error) {
+            showToast(error)
+            return false
+          }
+          const added = getDraft(sessionId).attachments.find(
+            (attachment) => !before.has(attachment.id)
+          )
+          if (!added) {
+            showToast(t('whiteboardExportFailed'))
+            return false
+          }
+          nextAttachmentId = added.id
+          const uploaded = await waitForDraftUpload(added.id)
+          if (!uploaded) {
+            removeDraftAttachment(sessionId, added.id)
+            showToast(t('whiteboardExportFailed'))
+            return false
+          }
+        }
+        if (previousAttachmentId && previousAttachmentId !== nextAttachmentId) {
+          removeDraftAttachment(sessionId, previousAttachmentId)
+        }
+        setDraftExtraText(sessionId, mermaidCodeBlock(mermaidSource))
+        markWhiteboardApplied(
+          sessionId,
+          revision,
+          format,
+          mermaidSource,
+          nextAttachmentId
+        )
+        applied = true
+        refreshWhiteboardThumbnail(sessionId)
+        setBoardOpen(false)
+        if (!isMobile) {
+          requestAnimationFrame(() =>
+            textareaRef.current?.focus({ preventScroll: true })
+          )
+        }
+        showToast(t('whiteboardExportDone'))
+        return true
+      } catch {
+        if (nextAttachmentId && !applied) {
+          removeDraftAttachment(sessionId, nextAttachmentId)
+        }
+        showToast(t('whiteboardExportFailed'))
+        return false
+      } finally {
+        setBoardBusy(false)
+      }
+    },
+    [isMobile, sessionId, t]
+  )
 
   const send = () => {
     if (
       useChatStore.getState().importingHistory ||
-      voice.status !== 'idle' ||
-      !prepareDraftMessage(getDraft(sessionId), useUploads.getState().tasks)
+      voice.status !== 'idle'
     ) {
+      return
+    }
+    const board = getWhiteboardEntry(sessionId)
+    const currentDraft = getDraft(sessionId)
+    const imageMissing =
+      Boolean(board.hasContent) &&
+      board.format !== 'mermaid' &&
+      (!board.attachmentId ||
+        !currentDraft.attachments.some(
+          (attachment) => attachment.id === board.attachmentId
+        ))
+    const mermaidMissing =
+      board.hasContent &&
+      board.format !== 'image' &&
+      whiteboardHasSemanticContent(sessionId) &&
+      !currentDraft.extraText.trim()
+    if (
+      board.hasContent &&
+      (board.appliedRevision !== board.revision || imageMissing || mermaidMissing)
+    ) {
+      openExport()
+      return
+    }
+    if (!prepareDraftMessage(currentDraft, useUploads.getState().tasks)) {
       return
     }
     // 文本与上传完成态由提交动作读取最新快照，不使用上一次渲染的草稿。
     if (!ensureApiKey() || !sendMessage(sessionId)) {
       return
+    }
+    if (board.hasContent) {
+      clearWhiteboardDraft(sessionId)
+      setBoardOpen(false)
     }
     stopReadAloud()
     stopAutoRead()
@@ -164,6 +376,17 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
         }
       }}
     >
+      <WhiteboardComposer
+        sessionId={sessionId}
+        open={boardOpen}
+        onOpen={() => {
+          setBoardOpen(true)
+          refreshWhiteboardThumbnail(sessionId)
+        }}
+        onCollapse={closeBoard}
+        onOpenExport={openExport}
+        onClearArtifacts={clearBoardArtifacts}
+      />
       <DraftAttachments items={attachments} onRetry={retryFile} onRemove={removeFile} />
       <div className={styles.textareaWrapper}>
         <textarea
@@ -232,6 +455,31 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
           </Tooltip>
         </div>
         <div className={styles.right}>
+          <span ref={brushRef} className={styles.boardEntryWrap}>
+            <IconButton
+              className={styles.boardEntry}
+              size={isMobile ? 'xl' : 'm'}
+              tone={boardHasContent ? 'brand' : 'primary'}
+              icon={<IconBrushOutline16 />}
+              tooltip={t(
+                boardOpen
+                  ? 'whiteboardCollapse'
+                  : boardHasContent
+                    ? 'whiteboardExpand'
+                    : 'whiteboardOpen'
+              )}
+              aria-pressed={boardHasContent}
+              aria-expanded={boardOpen}
+              disabled={importingHistory || !boardLoaded}
+              onClick={() => {
+                if (boardOpen) {
+                  closeBoard()
+                } else {
+                  setBoardOpen(true)
+                }
+              }}
+            />
+          </span>
           <VoiceButton
             status={voice.status}
             disabled={!voice.available}
@@ -267,7 +515,7 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
           {streaming && sessionId ? (
             <button
               type="button"
-              className={styles.sendButton}
+              className={clsx(styles.sendButton, styles.stopButton)}
               aria-label={t('chatInputStopButtonTooltip')}
               onClick={() => {
                 stopReadAloud()
@@ -290,7 +538,38 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
           )}
         </div>
       </div>
+      {exportOpen ? (
+        <WhiteboardExportDialog
+          sessionId={sessionId}
+          onClose={() => setExportOpen(false)}
+          onConfirm={confirmWhiteboard}
+        />
+      ) : null}
       {dragging ? <DragMask /> : null}
     </div>
   )
 }
+
+const waitForDraftUpload = (attachmentId: string) =>
+  new Promise<boolean>((resolve) => {
+    const check = () => {
+      const task = useUploads.getState().tasks[attachmentId]
+      if (task?.status === 'done') {
+        resolve(true)
+        return true
+      }
+      if (task?.status === 'error') {
+        resolve(false)
+        return true
+      }
+      return false
+    }
+    if (check()) {
+      return
+    }
+    const unsubscribe = useUploads.subscribe(() => {
+      if (check()) {
+        unsubscribe()
+      }
+    })
+  })

@@ -1,0 +1,262 @@
+/* 侧栏：比主区亮一级的表面，靠发丝描边与主区分隔，不加阴影 */
+.sider {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: var(--ob-sider-width);
+  height: 100%;
+  padding: var(--ob-space-2) var(--ob-space-3) 0;
+  border-right: 1px solid var(--ob-border-hairline);
+  background-color: var(--ob-bg-layer-1);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ob-space-2);
+  flex-shrink: 0;
+  box-sizing: border-box;
+  height: var(--ob-header-height);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-2);
+  min-width: 0;
+  padding-left: var(--ob-space-1);
+}
+
+.brandMark {
+  flex-shrink: 0;
+  color: var(--ob-brand);
+}
+
+.topActions {
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-1);
+}
+
+.appName {
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--ob-text-l);
+  line-height: var(--ob-leading-tight);
+  font-weight: var(--ob-weight-medium);
+  letter-spacing: var(--ob-tracking-tight);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ob-text-primary);
+}
+
+/* 新对话：淡红底 + 亮红字 + 深红描边，是侧栏里唯一的强调 */
+.newChat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: var(--ob-space-2);
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--ob-control-l);
+  margin-top: var(--ob-space-2);
+  padding: 0 var(--ob-space-4);
+  border: 1px solid var(--ob-brand-border);
+  border-radius: var(--ob-radius-m);
+  background-color: var(--ob-brand-wash);
+  color: var(--ob-brand-text);
+  font: inherit;
+  font-size: var(--ob-text-m);
+  font-weight: var(--ob-weight-medium);
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--ob-duration) var(--ob-ease),
+    border-color var(--ob-duration) var(--ob-ease),
+    color var(--ob-duration) var(--ob-ease);
+
+  &:active {
+    background-color: var(--ob-brand-wash-strong);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--ob-brand-wash-strong);
+      color: var(--ob-brand-text-hover);
+    }
+  }
+}
+
+.newChatIcon {
+  display: flex;
+}
+
+.listWrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin-top: var(--ob-space-5);
+}
+
+.list {
+  height: 100%;
+  margin: 0 calc(var(--ob-space-1) * -1);
+  padding: 0 var(--ob-space-1);
+  overflow-y: auto;
+}
+
+.section {
+  position: relative;
+  margin-top: var(--ob-space-4);
+
+  &:first-child {
+    margin-top: 0;
+  }
+}
+
+.sectionHeader {
+  position: sticky;
+  top: 0;
+  z-index: var(--ob-z-sticky);
+  padding: var(--ob-space-1) var(--ob-space-3);
+  font-size: var(--ob-text-2xs);
+  line-height: var(--ob-leading-normal);
+  font-weight: var(--ob-weight-medium);
+  letter-spacing: var(--ob-tracking-wide);
+  color: var(--ob-text-caption);
+  background-color: var(--ob-bg-layer-1);
+  user-select: none;
+}
+
+.bottom {
+  display: flex;
+  flex-shrink: 0;
+  padding: var(--ob-space-2) 0;
+}
+
+/* 设置入口：低调，hover 才提亮 */
+.settings {
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-2);
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--ob-space-2);
+  border: none;
+  border-radius: var(--ob-radius-m);
+  background: none;
+  color: var(--ob-text-tertiary);
+  font: inherit;
+  font-size: var(--ob-text-s);
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  transition:
+    background-color var(--ob-duration) var(--ob-ease),
+    color var(--ob-duration) var(--ob-ease);
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--ob-bg-hover);
+      color: var(--ob-text-secondary);
+    }
+  }
+}
+
+.settingsIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.settingsLabel {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* 收起后的悬浮按钮组：一块抬起的黑曜石，顶边高光 */
+.collapsed {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: var(--ob-z-raised);
+  display: flex;
+  align-items: center;
+  margin: var(--ob-space-3) 0 0 var(--ob-space-4);
+}
+
+.collapsedGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-1);
+  box-sizing: border-box;
+  padding: var(--ob-space-1);
+  border: 1px solid var(--ob-border-hairline);
+  border-radius: var(--ob-radius-m);
+  background-color: var(--ob-bg-layer-3);
+  box-shadow: var(--ob-highlight), var(--ob-shadow-m);
+}
+
+.drawer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: var(--ob-z-drawer);
+  /* 默认停在屏幕外；跟手/入场由 mobileSiderState 直接写 transform */
+  transform: translate3d(-100%, 0, 0);
+  will-change: transform;
+  backface-visibility: hidden;
+  contain: layout paint;
+}
+
+.drawerMask {
+  position: absolute;
+  inset: 0;
+  z-index: var(--ob-z-scrim);
+  background-color: color-mix(in srgb, var(--ob-bg-void) 64%, transparent);
+  /* 跟手进度直接写 opacity；遮罩颜色与层级仍由设计系统控制 */
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+  backface-visibility: hidden;
+  contain: paint;
+}
+
+.mobile {
+  width: 300px;
+  max-width: calc(100vw - 48px);
+  padding-top: calc(var(--ob-space-2) + var(--safe-top));
+  padding-bottom: var(--safe-bottom);
+  border-radius: 0 var(--ob-radius-l) var(--ob-radius-l) 0;
+  overflow: hidden;
+
+  .listWrap {
+    margin-top: var(--ob-space-4);
+  }
+
+  .sectionHeader {
+    font-size: var(--ob-text-xs);
+  }
+
+  .bottom {
+    padding: var(--ob-space-3) 0;
+  }
+
+  .settings {
+    padding: var(--ob-space-3);
+    font-size: var(--ob-text-l);
+  }
+
+  .settingsIcon svg {
+    width: 20px;
+    height: 20px;
+  }
+}

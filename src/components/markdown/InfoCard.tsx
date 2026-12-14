@@ -1,17 +1,10 @@
 import clsx from 'clsx'
 import { memo, useMemo } from 'react'
 import { parseCard, type CardData } from '../../services/markdown/cardProtocol.js'
+import { useSkin } from '../base/useSkin.js'
 import { CodeBlock } from './CodeBlock.js'
-import styles from './InfoCard.module.css'
-
-type BadgeTone = NonNullable<CardData['badge']>['tone']
-
-const toneClass: Record<BadgeTone, string> = {
-  info: styles.toneInfo,
-  success: styles.toneSuccess,
-  warning: styles.toneWarning,
-  error: styles.toneError,
-}
+import official from './InfoCard.module.css'
+import obsidian from './InfoCard.ob.module.css'
 
 /** 结构化信息卡：合法卡片协议渲染为卡片，其余情况回退代码块 */
 export const InfoCard = memo(function InfoCard({
@@ -21,6 +14,13 @@ export const InfoCard = memo(function InfoCard({
   code: string
   loading?: boolean
 }) {
+  const styles = useSkin(official, obsidian)
+  const toneClass: Record<NonNullable<CardData['badge']>['tone'], string> = {
+    info: styles.toneInfo,
+    success: styles.toneSuccess,
+    warning: styles.toneWarning,
+    error: styles.toneError,
+  }
   const data = useMemo(() => parseCard(code), [code])
   if (!data || loading) {
     return <CodeBlock code={code} infostring="card" loading={loading} />

@@ -1,0 +1,109 @@
+.item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--ob-control-m);
+  padding: 0 var(--ob-space-1) 0 var(--ob-space-3);
+  border-radius: var(--ob-radius-m);
+  font-size: var(--ob-text-s);
+  line-height: var(--ob-leading-normal);
+  color: var(--ob-text-secondary);
+  cursor: pointer;
+  transition:
+    background-color var(--ob-duration-fast) var(--ob-ease),
+    color var(--ob-duration-fast) var(--ob-ease);
+
+  /* 当前项的左侧指示条：深红只在选中态出现 */
+  &::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 2px;
+    height: 16px;
+    border-radius: var(--ob-radius-full);
+    background-color: var(--ob-brand);
+    opacity: 0;
+    transform: translateY(-50%);
+    transition: opacity var(--ob-duration-fast) var(--ob-ease);
+  }
+
+  &.active {
+    background-color: var(--ob-brand-wash);
+    color: var(--ob-brand-text);
+  }
+
+  &.active::before {
+    opacity: 1;
+  }
+
+  @media (hover: hover) {
+    &:not(.active):hover {
+      background-color: var(--ob-bg-hover);
+      color: var(--ob-text-primary);
+    }
+
+    &:hover .action,
+    &.active .action {
+      opacity: 1;
+      visibility: visible;
+    }
+  }
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.action {
+  display: flex;
+  flex-shrink: 0;
+  margin-left: var(--ob-space-1);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--ob-duration-fast) var(--ob-ease),
+    visibility var(--ob-duration-fast);
+}
+
+.renameInput {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--ob-control-m);
+  padding: 0 var(--ob-space-3);
+  border: 1px solid var(--ob-brand-border);
+  border-radius: var(--ob-radius-m);
+  background-color: var(--ob-bg-layer-2);
+  color: var(--ob-text-primary);
+  font: inherit;
+  font-size: var(--ob-text-s);
+  outline: none;
+  box-shadow: var(--ob-highlight);
+}
+
+@media (hover: none) {
+  .action {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+@media not all and (min-width: 768px) {
+  .item {
+    height: var(--ob-control-xl);
+    font-size: var(--ob-text-l);
+    /* 屏幕外会话项跳过布局/绘制，避免预挂载大量会话时一次性排版 */
+    content-visibility: auto;
+    contain-intrinsic-size: auto var(--ob-control-xl);
+  }
+
+  .renameInput {
+    height: var(--ob-control-xl);
+    font-size: var(--ob-text-l);
+  }
+}

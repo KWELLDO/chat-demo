@@ -3,6 +3,8 @@ import type {
   MessageStreamEvent,
   OutputBlockStart,
   TextCitation,
+  WebSearchResult,
+  WebSearchToolResultError,
 } from './types.js'
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -18,6 +20,47 @@ const isCitation = (value: unknown): value is TextCitation =>
   value.type === 'web_search_result_location' &&
   isString(value.url) &&
   isNullableString(value.title)
+
+/** 标准 Anthropic web_search 的参数结构；DeepSeek 的扩展结构已带 action/queries。 */
+const readStandardSearchInput = (input: Record<string, unknown>) => {
+  const queries = Array.isArray(input.queries) ? input.queries.filter(isString) : []
+  const query = isString(input.query) ? input.query : ''
+  if (query && !queries.includes(query)) {
+    queries.unshift(query)
+  }
+  return { action: 'search' as const, query: query || queries[0] || '', queries }
+}
+
+/** 把 magpie 等兼容端的标准工具块转换为现有的 DeepSeek 扩展结构，UI 和会话存储无需分支。 */
+const readStandardToolUse = (value: Record<string, unknown>): OutputBlockStart | null => {
+  if (value.name !== 'web_search' && value.name !== 'web_fetch') {
+    return null
+  }
+  if (!isString(value.id)) {
+    return null
+  }
+  const input = isRecord(value.input) ? value.input : {}
+  if (value.name === 'web_search') {
+    return {
+      ...value,
+      type: 'server_tool_use',
+      id: value.id,
+      name: 'deepseek_web_search',
+      input: readStandardSearchInput(input),
+      caller: { type: 'direct' },
+      kind: 'search',
+    } as OutputBlockStart
+  }
+  return {
+    ...value,
+    type: 'server_tool_use',
+    id: value.id,
+    name: 'deepseek_read_url',
+    input: { action: 'read_link', url: isString(input.url) ? input.url : '' },
+    caller: { type: 'direct' },
+    kind: 'read_link',
+  } as OutputBlockStart
+}
 
 /** 只检查消费内容所需的字段，签名及服务端附带的信息保持原样。 */
 const readBlock = (value: unknown): OutputBlockStart | null => {
@@ -48,6 +91,10 @@ const readBlock = (value: unknown): OutputBlockStart | null => {
         signature: isOptionalString(value.signature) ? value.signature : undefined,
       } as OutputBlockStart
     case 'server_tool_use': {
+      const standard = readStandardToolUse(value)
+      if (standard) {
+        return standard
+      }
       const input = value.input
       if (
         !isString(value.id) ||
@@ -81,41 +128,54 @@ const readBlock = (value: unknown): OutputBlockStart | null => {
       }
       break
     }
-    case 'web_search_tool_result':
+    case 'web_search_tool_result': {
+      const kind = isString(value.kind) ? value.kind : 'search'
       if (
         !isString(value.tool_use_id) ||
-        !['search', 'deep_search', 'image_search', 'deep_image_search'].includes(
-          value.kind as string
-        ) ||
+        !['search', 'deep_search', 'image_search', 'deep_image_search'].includes(kind) ||
         !Array.isArray(value.content)
       ) {
         return null
       }
       return {
         ...value,
-        content: value.content.filter((item) => {
+        kind,
+        content: value.content.flatMap((item): (WebSearchResult | WebSearchToolResultError)[] => {
           if (!isRecord(item)) {
-            return false
+            return []
           }
           if (item.type === 'web_search_tool_result_error') {
-            return isString(item.error_code)
+            return [
+              {
+                type: 'web_search_tool_result_error' as const,
+                error_code: 'unavailable' as const,
+              },
+            ]
           }
-          return (
-            item.type === 'web_search_result' &&
-            isString(item.url) &&
-            isString(item.title) &&
-            isNullableString(item.snippet) &&
-            isNullableString(item.site_name) &&
-            isNullableString(item.site_icon) &&
-            isNullableString(item.page_age)
-          )
+          if (item.type !== 'web_search_result' || !isString(item.url)) {
+            return []
+          }
+          return [
+            {
+              type: 'web_search_result' as const,
+              url: item.url,
+              title: isString(item.title) ? item.title : item.url,
+              snippet: isString(item.snippet) ? item.snippet : '',
+              site_icon: isString(item.site_icon) ? item.site_icon : null,
+              site_name: isString(item.site_name) ? item.site_name : null,
+              encrypted_content: isString(item.encrypted_content) ? item.encrypted_content : '',
+              page_age: isNullableString(item.page_age) ? (item.page_age as string | null) : null,
+            },
+          ]
         }),
       } as OutputBlockStart
+    }
     case 'web_fetch_tool_result': {
       const content = value.content
+      const kind = isString(value.kind) ? value.kind : 'read_link'
       if (
         !isString(value.tool_use_id) ||
-        !['read_link', 'deep_search'].includes(value.kind as string) ||
+        !['read_link', 'deep_search'].includes(kind) ||
         !isRecord(content)
       ) {
         return null
@@ -135,6 +195,7 @@ const readBlock = (value: unknown): OutputBlockStart | null => {
       }
       return {
         ...value,
+        kind,
         signature: isOptionalString(value.signature) ? value.signature : undefined,
       } as OutputBlockStart
     }
@@ -160,6 +221,8 @@ const readDelta = (value: unknown): ContentBlockDelta | null => {
       return isString(value.signature) ? (value as ContentBlockDelta) : null
     case 'citations_delta':
       return isCitation(value.citation) ? (value as ContentBlockDelta) : null
+    case 'input_json_delta':
+      return isString(value.partial_json) ? (value as ContentBlockDelta) : null
     default:
       return null
   }

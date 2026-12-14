@@ -54,6 +54,15 @@ export const isRetryableApiError = (error: unknown): boolean => {
   )
 }
 
+/**
+ * Magpie 等网关开启隐私脱敏时只处理 JSON，multipart（附件、录音）会被 415 拒绝。
+ * 这不是网络或重试问题，需要用户改供应商的 Unmasked 设置或切换直连官方。
+ */
+export const isGatewayMaskingError = (error: unknown): boolean =>
+  error instanceof ApiError &&
+  error.status === 415 &&
+  /mask|unmasked|JSON body/i.test(error.message)
+
 /** 服务端判定附件失效的情况：本地有原件时重新上传即可自愈 */
 export type FileErrorCode = 'fileIdMissing' | 'fileDataMissing' | 'invalidFileId'
 

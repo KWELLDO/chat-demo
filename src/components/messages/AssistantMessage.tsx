@@ -22,7 +22,9 @@ import {
   type MessageVersions,
   type SelectMessageVersion,
 } from './BranchSwitcher.js'
-import styles from './AssistantMessage.module.css'
+import { useSkin } from '../base/useSkin.js'
+import official from './AssistantMessage.module.css'
+import obsidian from './AssistantMessage.ob.module.css'
 
 const TOP_UP_URL = 'https://platform.deepseek.com/top_up'
 
@@ -43,6 +45,7 @@ export const AssistantMessage = memo(function AssistantMessage({
   versions: MessageVersions
   onSelectVersion: SelectMessageVersion
 }) {
+  const styles = useSkin(official, obsidian)
   const t = useTranslate()
   const view = useReplyView(message, streaming)
   const panelEntry = useSearchPanel((state) => state.entry)

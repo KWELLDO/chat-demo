@@ -2,7 +2,9 @@ import { useEffect, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useIsMobile } from '../../app/viewport.js'
 import { useAnchoredPosition, useDelayedOpen } from './anchored.js'
-import styles from './Tooltip.module.css'
+import { useSkin } from './useSkin.js'
+import official from './Tooltip.module.css'
+import obsidian from './Tooltip.ob.module.css'
 
 export type TooltipPlacement = 'top' | 'bottom'
 
@@ -21,6 +23,7 @@ export const Tooltip = ({
   placement?: TooltipPlacement
   children: ReactNode
 }) => {
+  const styles = useSkin(official, obsidian)
   const isMobile = useIsMobile()
   const { open, setOpen, schedule, cancel } = useDelayedOpen()
   const { anchorRef, floatingRef, position } = useAnchoredPosition<HTMLSpanElement, HTMLDivElement>(

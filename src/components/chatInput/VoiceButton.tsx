@@ -1,13 +1,19 @@
 import clsx from 'clsx'
 import { useTranslate } from '../../i18n/index.js'
-import { IconMicFill16, IconMicOutline16 } from '../base/icons.js'
+import {
+  IconLoadingOutline16,
+  IconMicFill16,
+  IconMicOutline16,
+} from '../base/icons.js'
 import { Tooltip } from '../base/Tooltip.js'
 import type { VoiceInputStatus } from './useVoiceInput.js'
-import styles from './VoiceButton.module.css'
+import { useSkin } from '../base/useSkin.js'
+import official from './VoiceButton.module.css'
+import obsidian from './VoiceButton.ob.module.css'
 
 /**
  * 语音输入按钮。
- * 录音中为两层圆：外层半透明光圈 + 内层实心品牌色；
+ * 录音中为两层圆：外层半透明深红光圈 + 内层实心红核；
  * 外层先展开、内层随后放大，之后外层按固定节奏呼吸，与音量无关。
  * 按钮左侧显示「录音中 Ns」，窄屏不展示读秒。
  */
@@ -24,6 +30,7 @@ export const VoiceButton = ({
   seconds: number
   onClick: () => void
 }) => {
+  const styles = useSkin(official, obsidian)
   const t = useTranslate()
   const recording = status === 'recording'
 
@@ -67,7 +74,7 @@ export const VoiceButton = ({
               </span>
             </span>
           ) : status === 'transcribing' ? (
-            <span className={styles.loading} />
+            <IconLoadingOutline16 />
           ) : (
             <IconMicOutline16 />
           )}

@@ -10,21 +10,23 @@ import {
   setMediaChannel,
   setModel,
   setNativeProvider,
+  setSearchSource,
+  setSearchToolMode,
   useSettings,
   type MediaChannel,
+  type SearchSource,
+  type SearchToolMode,
 } from '../../services/settings.js'
 import { useIsMobile } from '../../app/viewport.js'
 import { useTranslate } from '../../i18n/index.js'
 import { useAnchoredPosition, useDismiss } from '../base/anchored.js'
 import { Button } from '../base/Button.js'
-import {
-  IconCheckOutline16,
-  IconChevronDownOutline14,
-  IconCloseOutline16,
-} from '../base/icons.js'
+import { IconCheckOutline16, IconChevronDownOutline14, IconCloseOutline16 } from '../base/icons.js'
+import { useSkin } from '../base/useSkin.js'
 import { ApiKeyConfirm, ApiKeyField, type ApiKeyEditor } from './ApiKeyField.js'
 import { SettingCell } from './SettingCell.js'
-import styles from './Settings.module.css'
+import official from './Settings.module.css'
+import obsidian from './Settings.ob.module.css'
 
 /**
  * 模型设置：服务来源（默认 / 自定义）→ 服务连接（地址、Key、连接状态）→ 模型 → 附件与语音。
@@ -33,6 +35,7 @@ import styles from './Settings.module.css'
  */
 export const ModelSettings = ({ editor }: { editor: ApiKeyEditor }) => {
   const t = useTranslate()
+  const styles = useSkin(official, obsidian)
   const isMobile = useIsMobile()
   const apiEndpoint = useSettings((state) => state.apiEndpoint)
   const [source, setSource] = useState<'default' | 'custom'>(apiEndpoint ? 'custom' : 'default')
@@ -106,7 +109,10 @@ export const ModelSettings = ({ editor }: { editor: ApiKeyEditor }) => {
       )}
       <ModelRow models={catalog.models} />
       {custom ? (
-        <MediaGroup />
+        <>
+          <MediaGroup />
+          <SearchGroup />
+        </>
       ) : (
         <SettingCell
           label={t('settingsMediaGroup')}
@@ -122,6 +128,7 @@ export const ModelSettings = ({ editor }: { editor: ApiKeyEditor }) => {
 /** 「已保存」闪烁：flash 后显示约 1.7s 自动消失 */
 const useSavedFlash = () => {
   const t = useTranslate()
+  const styles = useSkin(official, obsidian)
   const [token, setToken] = useState(0)
   useEffect(() => {
     if (!token) {
@@ -187,6 +194,7 @@ const useCatalog = (ready: boolean) => {
 /** 自定义 API 地址：失焦 / Enter 自动保存；只接受 http(s)，保存时去掉末尾斜杠 */
 const EndpointRow = () => {
   const t = useTranslate()
+  const styles = useSkin(official, obsidian)
   const apiEndpoint = useSettings((state) => state.apiEndpoint)
   const [value, setValue] = useState(apiEndpoint ?? '')
   const { flash, node } = useSavedFlash()
@@ -246,6 +254,7 @@ const EndpointRow = () => {
 /** 连接状态：目录请求的结果徽章 + 重试，错误区分 Key 无效 / 无法访问 / 其他 */
 const ConnectionRow = ({ catalog }: { catalog: ReturnType<typeof useCatalog> }) => {
   const t = useTranslate()
+  const styles = useSkin(official, obsidian)
   const { status } = catalog
   let pillClass = styles.statusPill
   let icon: ReactNode = null
@@ -271,9 +280,10 @@ const ConnectionRow = ({ catalog }: { catalog: ReturnType<typeof useCatalog> }) 
       hint = t('settingsConnAuthHint')
     } else if (catalog.condition === 'network') {
       text = t('settingsConnNetwork')
-      hint = !__DEV__ && isLocalUrl(useSettings.getState().apiEndpoint ?? '')
-        ? t('settingsConnLocalProd')
-        : t('settingsConnNetworkHint')
+      hint =
+        !__DEV__ && isLocalUrl(useSettings.getState().apiEndpoint ?? '')
+          ? t('settingsConnLocalProd')
+          : t('settingsConnNetworkHint')
     } else {
       text = t('settingsConnError')
       hint = catalog.message ?? ''
@@ -311,6 +321,7 @@ const ConnectionRow = ({ catalog }: { catalog: ReturnType<typeof useCatalog> }) 
 /** 模型：单一可搜索下拉，「手动输入模型 id」是菜单里的一项，选与输不再互相打架 */
 const ModelRow = ({ models }: { models: GatewayModel[] }) => {
   const t = useTranslate()
+  const styles = useSkin(official, obsidian)
   const model = useSettings((state) => state.model)
   const { flash, node } = useSavedFlash()
   const [manual, setManual] = useState(false)
@@ -403,6 +414,7 @@ const ModelCombobox = ({
   onManual: () => void
 }) => {
   const t = useTranslate()
+  const styles = useSkin(official, obsidian)
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   useEffect(() => {
@@ -507,9 +519,10 @@ const ModelCombobox = ({
   )
 }
 
-/** 附件与语音：通道二选一，对应字段在组内内联展开，不再跨 tab */
+/** 附件与语音：语音固定官方直连，附件可单独选择通道 */
 const MediaGroup = () => {
   const t = useTranslate()
+  const styles = useSkin(official, obsidian)
   const mediaChannel = useSettings((state) => state.mediaChannel)
   const options: [MediaChannel, string, string][] = [
     ['official', t('settingsMediaChannelOfficial'), t('settingsMediaOfficialSub')],
@@ -518,6 +531,8 @@ const MediaGroup = () => {
   return (
     <div className={styles.group}>
       <div className={styles.groupLabel}>{t('settingsMediaGroup')}</div>
+      <div className={styles.groupNote}>{t('settingsSpeechOfficialNote')}</div>
+      <DirectKeyRow />
       <SettingCell
         label={t('settingsMediaChannel')}
         status={null}
@@ -546,14 +561,106 @@ const MediaGroup = () => {
           </div>
         }
       />
-      {mediaChannel === 'official' ? <DirectKeyRow /> : <ProviderRow />}
+      {mediaChannel === 'gateway' ? (
+        <div className={styles.groupNote}>{t('settingsMediaGatewayNote')}</div>
+      ) : null}
+      {mediaChannel === 'gateway' ? <ProviderRow /> : null}
     </div>
   )
 }
 
-/** 官方 Key：official 通道直连官方服务用；留空回退用聊天 Key */
+/** 联网搜索：选择网关搜索或官方搜索，网关搜索再选择工具协议 */
+const SearchGroup = () => {
+  const t = useTranslate()
+  const styles = useSkin(official, obsidian)
+  const searchSource = useSettings((state) => state.searchSource)
+  const searchToolMode = useSettings((state) => state.searchToolMode)
+  const mediaChannel = useSettings((state) => state.mediaChannel)
+  const sourceOptions: [SearchSource, string][] = [
+    ['gateway', t('settingsSearchSourceGateway')],
+    ['official', t('settingsSearchSourceOfficial')],
+  ]
+  const protocolOptions: [SearchToolMode, string][] = [
+    ['auto', t('settingsSearchAuto')],
+    ['deepseek', t('settingsSearchDeepseek')],
+    ['anthropic', t('settingsSearchAnthropic')],
+  ]
+  const description =
+    searchToolMode === 'deepseek'
+      ? t('settingsSearchDeepseekDescription')
+      : searchToolMode === 'anthropic'
+        ? t('settingsSearchAnthropicDescription')
+        : t('settingsSearchAutoDescription')
+  return (
+    <div className={styles.group}>
+      <div className={styles.groupLabel}>{t('settingsSearchGroup')}</div>
+      <SettingCell
+        label={t('settingsSearchSource')}
+        tip={t('settingsSearchSourceTip')}
+        description={
+          searchSource === 'official'
+            ? t('settingsSearchOfficialDescription')
+            : t('settingsSearchGatewayDescription')
+        }
+        status={null}
+        action={
+          <div className={styles.sourceSeg} role="group" aria-label={t('settingsSearchSource')}>
+            {sourceOptions.map(([source, label]) => (
+              <button
+                key={source}
+                type="button"
+                aria-pressed={searchSource === source}
+                className={clsx(
+                  styles.sourceSegBtn,
+                  searchSource === source && styles.sourceSegBtnActive
+                )}
+                onClick={() => setSearchSource(source)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        }
+      />
+      {searchSource === 'gateway' ? (
+        <SettingCell
+          label={t('settingsSearchTool')}
+          tip={t('settingsSearchToolTip')}
+          description={description}
+          status={null}
+          action={
+            <div className={styles.sourceSeg} role="group" aria-label={t('settingsSearchTool')}>
+              {protocolOptions.map(([mode, label]) => (
+                <button
+                  key={mode}
+                  type="button"
+                  aria-pressed={searchToolMode === mode}
+                  className={clsx(
+                    styles.sourceSegBtn,
+                    searchToolMode === mode && styles.sourceSegBtnActive
+                  )}
+                  onClick={() => setSearchToolMode(mode)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          }
+        />
+      ) : (
+        <>
+          <div className={styles.groupNote}>{t('settingsSearchOfficialNote')}</div>
+          {mediaChannel === 'gateway' ? null : <ProviderRow />}
+        </>
+      )}
+    </div>
+  )
+}
+
+/** 官方 Key：语音固定直连官方；附件选择官方通道时也会使用 */
 const DirectKeyRow = () => {
   const t = useTranslate()
+  const styles = useSkin(official, obsidian)
   const directApiKey = useSettings((state) => state.directApiKey)
   const [value, setValue] = useState('')
   const [editing, setEditing] = useState(false)
@@ -626,6 +733,7 @@ const DirectKeyRow = () => {
 /** 供应商 id：gateway 通道 magpie native 透传用；失焦 / Enter 自动保存 */
 const ProviderRow = () => {
   const t = useTranslate()
+  const styles = useSkin(official, obsidian)
   const nativeProvider = useSettings((state) => state.nativeProvider)
   const [value, setValue] = useState(nativeProvider)
   const { flash, node } = useSavedFlash()

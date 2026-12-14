@@ -36,7 +36,9 @@ The output is written to `dist/`. Deploy it to a static web server or open `dist
 - Upload, paste, or drag and drop attachments; use voice input and read replies aloud. The speaker button in the mobile header toggles auto-read: each finished reply is spoken with the device voice (Android TextToSpeech inside the APK, Speech Synthesis in browsers), with the first 1200 characters read. A live audio spectrum appears in the first row of the input area while recording on mobile.
 - Markdown, syntax highlighting, KaTeX math, and Mermaid diagrams.
 - Card-style output: sandboxed live preview of HTML/SVG code blocks with preview/code toggle, fullscreen and download; auto-loading image cards with a lightbox; structured info cards rendered from a ```card JSON protocol.
-- Simplified Chinese and English, light and dark themes, mobile layouts, location settings, and chat history import and export.
+- Inline whiteboard in the composer: draw, add shapes, bind arrows, write text and erase; send the canvas as an image, a Mermaid block, or both.
+- Selectable interface style: official (light/dark/system) or Obsidian (dark only), persisted locally.
+- Simplified Chinese and English, mobile layouts, location settings, and chat history import and export.
 
 ## Data and storage
 
@@ -45,6 +47,23 @@ Your API key and settings are stored in the browser's localStorage. Conversation
 History import and export in Settings use ZIP archives. After confirmation and successful validation, importing replaces all local conversations and attachments. Exports include conversations and locally available original images, but exclude API keys, settings, and original non-image attachments. See the [history import/export documentation (Chinese)](src/services/chat/history/README.md) for the archive format and preservation details.
 
 Settings → Data → Delete all chats clears all local conversations, original attachments, and unsent drafts after confirmation. It stops ongoing replies and returns to a new chat. Your API key and settings are preserved; files already uploaded to the API service are not deleted.
+
+## Custom services and speech
+
+When an API address is configured, Settings → Model settings → Web search offers two sources:
+
+- **Gateway**: the service executes search. Magpie uses its configured search APIs (Tavily, Brave, Exa, DeepSeek and others). Manage them with `magpie search`; list, add, reorder, mix or remove sources there. The app sends no search Key.
+- **Official**: the app first calls DeepSeek `/v1/tools/search` through Magpie native and then gives the results to the current model. It reuses the selected Magpie Provider and needs no separate search Key.
+
+For Gateway source, the default Anthropic tools are `web_search_20250305` and `web_fetch_20250910`. Use the DeepSeek protocol option only when the service implements DeepSeek's private `deepseek_web_search` / `deepseek_read_url` extensions.
+
+Voice input and read-aloud always connect directly to the official service and require the Official API Key in Settings. Attachments follow their own channel. Gateway attachments use multipart requests; Magpie's privacy masking handles JSON only and rejects multipart bodies with `415`. Either choose Official direct for the attachment channel, or let the Magpie provider pass multipart requests through unmasked:
+
+```sh
+magpie provider set <provider-id> unmasked=yes
+```
+
+`<provider-id>` is the Provider id configured in the app. This disables Magpie's privacy masking for every request sent to that provider, so use it only when that trade-off is acceptable.
 
 ## Development
 
@@ -55,6 +74,8 @@ Settings → Data → Delete all chats clears all local conversations, original 
 | `pnpm type`   | Run TypeScript type checks   |
 | `pnpm lint`   | Lint with oxlint             |
 | `pnpm format` | Format with oxfmt            |
+
+UI design system and feature adaptation rules: [.design/README.md](.design/README.md). The interactive reference is [.design/obsidian-demo.html](.design/obsidian-demo.html).
 
 [rspack.config.ts](rspack.config.ts) uses `https://api.deepseek.com` by default. Use `createConfig({ apiOrigin, devServer })` to customize the API origin and development server proxy.
 

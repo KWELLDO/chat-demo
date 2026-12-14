@@ -1,0 +1,162 @@
+.timer {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  font-size: var(--ob-text-xs);
+  line-height: 17px;
+  color: var(--ob-text-tertiary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 窄屏空间不足，读秒整体不展示 */
+@media not all and (min-width: 768px) {
+  .timer {
+    display: none;
+  }
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: none;
+  border-radius: var(--ob-radius-m);
+  background-color: transparent;
+  color: var(--ob-text-secondary);
+  cursor: pointer;
+  outline: none;
+  transition:
+    background-color var(--ob-duration) var(--ob-ease),
+    color var(--ob-duration) var(--ob-ease);
+
+  &:active:not(.recording):not(.disabled) {
+    background-color: var(--ob-bg-active);
+  }
+
+  @media (hover: hover) {
+    &:hover:not(.recording):not(.disabled) {
+      background-color: var(--ob-bg-hover);
+      color: var(--ob-text-primary);
+    }
+  }
+}
+
+/* 录音态：按钮本身退成透明底，光环与红核由 .active 内部承担 */
+.recording {
+  color: var(--ob-brand-text);
+}
+
+.disabled {
+  color: var(--ob-text-dimmed);
+  cursor: not-allowed;
+}
+
+/* 录音态：外圈深红呼吸光环 + 内层实心红核，是输入区里唯一会呼吸的元素 */
+.active {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+}
+
+.halo {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--ob-radius-full);
+  background-color: var(--ob-brand);
+  opacity: 0.2;
+  animation:
+    haloEnter 0.15s ease-out both,
+    haloBreath 1.8s ease-in-out 0.15s infinite;
+}
+
+.core {
+  position: absolute;
+  inset: 2px;
+  border-radius: var(--ob-radius-full);
+  background-color: var(--ob-brand);
+  opacity: 0.85;
+  animation: coreEnter 0.2s ease-out 0.14s both;
+}
+
+.outline {
+  position: absolute;
+  display: flex;
+  color: var(--ob-brand-text);
+  animation: fadeOut 0.12s ease-out 0.14s both;
+}
+
+.glyph {
+  position: relative;
+  display: flex;
+  color: var(--ob-text-on-brand);
+  animation: fadeIn 0.1s ease-out 0.26s both;
+}
+
+@keyframes haloEnter {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0.2;
+  }
+}
+
+@keyframes haloBreath {
+  0%,
+  100% {
+    scale: 1;
+  }
+
+  50% {
+    scale: 1.12;
+  }
+}
+
+@keyframes coreEnter {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+}
+
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .halo,
+  .core,
+  .glyph {
+    animation: none;
+  }
+
+  .outline {
+    display: none;
+  }
+
+  .halo {
+    scale: none;
+  }
+}

@@ -3,11 +3,17 @@ import { useState } from 'react'
 import { useTranslate } from '../../i18n/index.js'
 import { useUploads } from '../../services/attachments.js'
 import type { FileAttachment } from '../../services/chat/types.js'
-import { IconPhotoErrorFill20, IconRefreshOutline16 } from '../base/icons.js'
+import {
+  IconLoadingOutline16,
+  IconPhotoErrorFill20,
+  IconRefreshOutline16,
+} from '../base/icons.js'
 import { Tooltip } from '../base/Tooltip.js'
 import { FileCard } from '../files/FileCard.js'
 import { useFileView } from '../files/useFileView.js'
-import styles from './MessageFile.module.css'
+import { useSkin } from '../base/useSkin.js'
+import official from './MessageFile.module.css'
+import obsidian from './MessageFile.ob.module.css'
 
 /** 历史或失效附件的补传状态：只在还没有 serverId 时显示 */
 const useUploadState = (file: FileAttachment) =>
@@ -22,7 +28,7 @@ const useUploadState = (file: FileAttachment) =>
 /**
  * 消息里的附件：
  * - 图片：纯图片显示 120×120 缩略图，与文件混排时为 64×64；上传中显示 loading 蒙层，
- *   上传失败显示品牌色描边 + 中心重试图标（可重试）或 photo-error 图标（不可重试）。
+ *   上传失败显示语义红描边 + 中心重试图标（可重试）或 photo-error 图标（不可重试）。
  * - 文件：显示文件卡片。
  */
 export const MessageFile = ({
@@ -33,6 +39,7 @@ export const MessageFile = ({
   /** 本条消息补传失败且可重试时提供 */
   onRetry: (() => void) | null
 }) => {
+  const styles = useSkin(official, obsidian)
   const t = useTranslate()
   const { image, url, link } = useFileView(file.id, file.name)
   const [failedUrl, setFailedUrl] = useState<string | null>(null)
@@ -61,7 +68,7 @@ export const MessageFile = ({
         <div className={clsx(styles.image, styles.imageThumb)} title={file.name}>
           {preview}
           <div className={styles.overlay}>
-            <span className={styles.spinner} />
+            <IconLoadingOutline16 />
           </div>
         </div>
       )

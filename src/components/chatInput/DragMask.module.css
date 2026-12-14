@@ -26,6 +26,49 @@
   text-align: center;
 }
 
+/* 叠加插画：官方主蓝与中性表面，不写死品牌色 */
+.art {
+  display: block;
+  overflow: visible;
+}
+
+.glow {
+  fill: var(--dsw-static-blue-50);
+
+  [data-ds-dark-theme] & {
+    fill: var(--dsw-static-blue-900);
+  }
+}
+
+.cardBack {
+  fill: var(--dsw-alias-bg-layer-2);
+  stroke: var(--dsw-alias-border-l2);
+  stroke-width: 1;
+}
+
+.cardFront {
+  fill: var(--dsw-static-neutral-bluish-50);
+  stroke: var(--dsw-alias-border-l3);
+  stroke-width: 1;
+
+  [data-ds-dark-theme] & {
+    fill: var(--dsw-alias-bg-layer-3);
+  }
+}
+
+.cardLine {
+  stroke: var(--dsw-alias-label-tertiary);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.arrow {
+  stroke: var(--dsw-alias-brand-primary);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .title {
   margin-top: 16px;
   font-size: 20px;

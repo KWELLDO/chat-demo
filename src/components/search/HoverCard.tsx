@@ -1,7 +1,9 @@
 import { useEffect, type HTMLAttributes, type MutableRefObject, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useAnchoredPosition, useDelayedOpen } from '../base/anchored.js'
-import styles from './HoverCard.module.css'
+import { useSkin } from '../base/useSkin.js'
+import official from './HoverCard.module.css'
+import obsidian from './HoverCard.ob.module.css'
 
 const ENTER_DELAY = 300
 const LEAVE_DELAY = 100
@@ -20,6 +22,7 @@ export const HoverCard = ({
   renderTrigger: HoverCardTrigger
   children: ReactNode
 }) => {
+  const styles = useSkin(official, obsidian)
   const { open, schedule, cancel } = useDelayedOpen()
   const { anchorRef, floatingRef, position } = useAnchoredPosition<HTMLSpanElement, HTMLDivElement>(
     open,

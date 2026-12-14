@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import styles from './Spectrum.module.css'
+import { useSkin } from '../base/useSkin.js'
+import official from './Spectrum.module.css'
+import obsidian from './Spectrum.ob.module.css'
 
 /** 与设计稿一致：2px 宽、3px 间距，静止 5px，最高 36px */
 const BAR_WIDTH = 2
@@ -22,6 +24,7 @@ const TILT_DB_PER_OCTAVE = 4
  * 每帧直接改 transform，不触发 React 渲染。
  */
 export const Spectrum = ({ getAnalyser }: { getAnalyser: () => AnalyserNode | null }) => {
+  const styles = useSkin(official, obsidian)
   const rootRef = useRef<HTMLDivElement>(null)
   const [count, setCount] = useState(0)
 

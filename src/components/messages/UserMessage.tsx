@@ -9,6 +9,7 @@ import { stopReadAloud } from '../../services/speech/readAloud.js'
 import type { UserMessage as UserMessageType } from '../../services/chat/types.js'
 import { Button } from '../base/Button.js'
 import { IconButton } from '../base/IconButton.js'
+import { MermaidDiagram } from '../markdown/MermaidDiagram.js'
 import { ensureApiKey } from '../settings/settingsDialogState.js'
 import {
   BranchSwitcher,
@@ -17,7 +18,31 @@ import {
 } from './BranchSwitcher.js'
 import { MessageFile } from './MessageFile.js'
 import { CopyButton } from './CopyButton.js'
-import styles from './UserMessage.module.css'
+import { useSkin } from '../base/useSkin.js'
+import official from './UserMessage.module.css'
+import obsidian from './UserMessage.ob.module.css'
+
+type MessagePart =
+  | { type: 'text'; content: string }
+  | { type: 'mermaid'; content: string }
+
+const parseMessageParts = (content: string): MessagePart[] => {
+  const pattern = /```mermaid[^\S\r\n]*\r?\n([\s\S]*?)```/g
+  const parts: MessagePart[] = []
+  let cursor = 0
+  for (const match of content.matchAll(pattern)) {
+    const index = match.index ?? 0
+    if (index > cursor) {
+      parts.push({ type: 'text', content: content.slice(cursor, index) })
+    }
+    parts.push({ type: 'mermaid', content: match[1].trim() })
+    cursor = index + match[0].length
+  }
+  if (cursor < content.length) {
+    parts.push({ type: 'text', content: content.slice(cursor) })
+  }
+  return parts.length > 0 ? parts : [{ type: 'text', content }]
+}
 
 export const UserMessage = memo(function UserMessage({
   sessionId,
@@ -39,12 +64,14 @@ export const UserMessage = memo(function UserMessage({
   versions: MessageVersions
   onSelectVersion: SelectMessageVersion
 }) {
+  const styles = useSkin(official, obsidian)
   const t = useTranslate()
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(message.content)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const isMobile = useIsMobile()
   const canSend = !busy && (draft.trim() !== '' || message.files.length > 0)
+  const messageParts = parseMessageParts(message.content)
 
   useLayoutEffect(() => {
     const textarea = textareaRef.current
@@ -114,7 +141,22 @@ export const UserMessage = memo(function UserMessage({
         </div>
       ) : (
         <>
-          {message.content ? <div className={styles.bubble}>{message.content}</div> : null}
+          {message.content ? (
+            <div className={styles.bubble}>
+              {messageParts.map((part, index) =>
+                part.type === 'text' ? (
+                  <span key={index}>{part.content}</span>
+                ) : (
+                  <div className={styles.mermaidBlock} key={index}>
+                    <div className={styles.mermaidHeader}>
+                      {t('whiteboardMermaidBlock')}
+                    </div>
+                    <MermaidDiagram code={part.content} loading={false} />
+                  </div>
+                )
+              )}
+            </div>
+          ) : null}
           <div className={styles.bottom}>
             <div className={clsx(styles.actions, isLast && styles.alwaysShow)}>
               {message.content ? <CopyButton text={message.content} /> : null}

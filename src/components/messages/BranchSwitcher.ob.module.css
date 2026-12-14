@@ -1,0 +1,20 @@
+.switcher {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: var(--ob-control-xs);
+}
+
+.previous svg {
+  transform: rotate(180deg);
+}
+
+.count {
+  color: var(--ob-text-tertiary);
+  font-size: var(--ob-text-xs);
+  line-height: var(--ob-leading-tight);
+  font-weight: var(--ob-weight-medium);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  user-select: none;
+}

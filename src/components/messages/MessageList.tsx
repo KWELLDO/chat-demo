@@ -9,10 +9,13 @@ import { takeScrollTarget } from '../../services/chat/scrollToMessage.js'
 import { selectMessageVersion } from '../../services/chat/store.js'
 import type { Session } from '../../services/chat/types.js'
 import { closeSearchPanel } from '../search/searchPanelState.js'
+import { useSkin } from '../base/useSkin.js'
 import { AssistantMessage } from './AssistantMessage.js'
 import { ScrollToBottomContext } from './scrollContext.js'
 import { UserMessage } from './UserMessage.js'
 import type { Message } from '../../services/chat/types.js'
+import official from './MessageList.module.css'
+import obsidian from './MessageList.ob.module.css'
 
 /**
  * 会话共用可重试的附件上传失败入口，覆盖当前提问与历史消息中的附件。
@@ -28,8 +31,6 @@ const getUploadRetryId = (messages: Message[], streaming: boolean) => {
     ? last.id
     : null
 }
-import styles from './MessageList.module.css'
-
 /** 距底部小于该值时视为在底部，流式内容增长时跟随 */
 const STICKY_THRESHOLD = 40
 const EMPTY_VERSIONS: MessageVersions = { ids: [], index: -1 }
@@ -43,6 +44,9 @@ export const MessageList = ({
   streaming: boolean
   footer: React.ReactNode
 }) => {
+  const styles = useSkin(official, obsidian)
+  const hitFlashRef = useRef(styles.hitFlash)
+  hitFlashRef.current = styles.hitFlash
   const isMobile = useIsMobile()
   const scrollRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
@@ -148,6 +152,8 @@ export const MessageList = ({
     let frames = 0
     let raf = 0
     let timer: ReturnType<typeof setTimeout> | undefined
+    let flashed: HTMLElement | null = null
+    let flashedClass = ''
     const jump = () => {
       const element = scroll.querySelector<HTMLElement>(
         `[data-message-id="${CSS.escape(target.messageId)}"]`
@@ -164,14 +170,22 @@ export const MessageList = ({
         element.getBoundingClientRect().top - scroll.getBoundingClientRect().top + scroll.scrollTop
       scroll.scrollTop = Math.max(0, top - 12)
       scrollTopRef.current = scroll.scrollTop
-      element.classList.add(styles.hitFlash)
-      timer = setTimeout(() => element.classList.remove(styles.hitFlash), 1600)
+      flashed = element
+      flashedClass = hitFlashRef.current
+      element.classList.add(flashedClass)
+      timer = setTimeout(() => {
+        element.classList.remove(flashedClass)
+        flashed = null
+      }, 1600)
     }
     raf = requestAnimationFrame(jump)
     return () => {
       cancelAnimationFrame(raf)
       if (timer) {
         clearTimeout(timer)
+      }
+      if (flashed && flashedClass) {
+        flashed.classList.remove(flashedClass)
       }
     }
   }, [session.id, messages.length])

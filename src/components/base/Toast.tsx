@@ -2,9 +2,12 @@ import clsx from 'clsx'
 import { useTranslate } from '../../i18n/index.js'
 import { IconToastError16 } from './icons.js'
 import { useToast } from './toastState.js'
-import styles from './Toast.module.css'
+import { useSkin } from './useSkin.js'
+import official from './Toast.module.css'
+import obsidian from './Toast.ob.module.css'
 
 export const Toast = () => {
+  const styles = useSkin(official, obsidian)
   const t = useTranslate()
   const { id, message } = useToast()
   if (!message) {

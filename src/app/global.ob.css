@@ -1,0 +1,109 @@
+/*
+ * 黑曜石全局样式：全部规则限制在 body[data-ui='obsidian'] 内。
+ * 安全区默认值、根容器高度与主题切换帧由 global.css 共享提供。
+ */
+body[data-ui='obsidian'] {
+  color-scheme: dark;
+  word-break: break-word;
+  font-family: var(--ob-font-family);
+  font-size: var(--ob-text-m);
+  line-height: var(--ob-leading-normal);
+  color: var(--ob-text-primary);
+  background-color: var(--ob-bg-base);
+  font-feature-settings: 'kern', 'liga';
+  font-variant-ligatures: no-contextual;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+:where(body[data-ui='obsidian']),
+:where(body[data-ui='obsidian'] *),
+:where(body[data-ui='obsidian'] *::before),
+:where(body[data-ui='obsidian'] *::after) {
+  box-sizing: border-box;
+}
+
+/* 全局统一焦点环：只在键盘导航时出现 */
+:where(body[data-ui='obsidian']) :focus-visible {
+  outline: none;
+  box-shadow: var(--ob-focus-ring);
+}
+
+:where(body[data-ui='obsidian']) button,
+:where(body[data-ui='obsidian']) input,
+:where(body[data-ui='obsidian']) textarea,
+:where(body[data-ui='obsidian']) select {
+  font: inherit;
+  color: inherit;
+}
+
+:where(body[data-ui='obsidian']) button {
+  cursor: pointer;
+}
+
+:where(body[data-ui='obsidian']) button:disabled {
+  cursor: default;
+}
+
+:where(body[data-ui='obsidian']) a {
+  color: var(--ob-brand-text);
+  text-decoration: none;
+}
+
+:where(body[data-ui='obsidian']) a:hover {
+  color: var(--ob-brand-text-hover);
+}
+
+/* 滚动条：极细，悬停才显形 */
+:where(body[data-ui='obsidian']) * {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+:where(body[data-ui='obsidian']) *:hover {
+  scrollbar-color: var(--ob-scroll-color) transparent;
+}
+
+:where(body[data-ui='obsidian']) *::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+:where(body[data-ui='obsidian']) *::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+:where(body[data-ui='obsidian']) *::-webkit-scrollbar-thumb {
+  border-radius: var(--ob-radius-full);
+  background-color: transparent;
+}
+
+:where(body[data-ui='obsidian']) *:hover::-webkit-scrollbar-thumb {
+  background-color: var(--ob-scroll-color);
+}
+
+:where(body[data-ui='obsidian']) *::-webkit-scrollbar-thumb:hover {
+  background-color: var(--ob-scroll-color-hover);
+}
+
+:where(body[data-ui='obsidian']) ::selection {
+  background-color: rgba(168, 28, 40, 0.38);
+  color: #ffffff;
+}
+
+/* 加载图标转动：图标组件只画弧，转动交给这里 */
+:where(body[data-ui='obsidian']) .ob-spin {
+  animation: ob-spin 0.9s linear infinite;
+}
+
+@keyframes ob-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(body[data-ui='obsidian']) .ob-spin {
+    animation-duration: 2.4s;
+  }
+}
