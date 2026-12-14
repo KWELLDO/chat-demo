@@ -64,7 +64,13 @@ export type TextPart = {
 }
 
 /** 服务端工具调用与结果块按协议原样保存；历史请求只回传 read_link 调用与结果 */
-export type ReplyBlock = ThinkingPart | TextPart | ServerToolBlock
+export type ReplyBlock =
+  | ThinkingPart
+  | TextPart
+  | (ServerToolBlock & {
+      /** 标准 Anthropic 工具通过 input_json_delta 下发参数，完成前暂存在这里 */
+      inputJson?: string
+    })
 
 /**
  * pending：已发出请求，还没收到事件；streaming：正在接收；

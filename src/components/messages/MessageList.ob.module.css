@@ -1,0 +1,64 @@
+.container {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  scrollbar-gutter: stable both-edges;
+  scrollbar-color: var(--ob-scroll-color) transparent;
+}
+
+.scroll {
+  display: contents;
+}
+
+@media not all and (min-width: 768px) {
+  .container {
+    overflow: hidden;
+    scrollbar-gutter: auto;
+  }
+
+  .scroll {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-color: var(--ob-scroll-color) transparent;
+  }
+}
+
+.column {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--ob-content-max-width);
+  margin: 0 auto;
+  padding: 0 var(--ob-content-padding) var(--ob-space-6);
+}
+
+/* 搜索结果定位到某条消息时的短暂深红描边高亮 */
+.hitFlash {
+  animation: hit-flash 1.6s var(--ob-ease-out);
+}
+
+@keyframes hit-flash {
+  0%,
+  55% {
+    border-radius: var(--ob-radius-m);
+    box-shadow: inset 0 0 0 2px var(--ob-brand-text);
+  }
+
+  100% {
+    border-radius: var(--ob-radius-m);
+    box-shadow: inset 0 0 0 2px transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hitFlash {
+    border-radius: var(--ob-radius-m);
+    box-shadow: inset 0 0 0 2px var(--ob-brand-border);
+    animation: none;
+  }
+}

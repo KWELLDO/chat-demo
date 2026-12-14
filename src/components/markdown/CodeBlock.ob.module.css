@@ -1,0 +1,151 @@
+/* 代码块标题栏：语言名与操作都是低存在感的次级信息 */
+
+.container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ob-space-2);
+  width: 100%;
+  padding: var(--ob-space-1);
+  padding-left: var(--ob-space-2);
+}
+
+.leading,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-1);
+}
+
+.leading {
+  min-width: 0;
+}
+
+.actions {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.name {
+  margin-left: var(--ob-space-1);
+  color: var(--ob-text-tertiary);
+  font-family: var(--ob-font-family-code);
+  font-size: var(--ob-text-xs);
+  line-height: 18px;
+  letter-spacing: var(--ob-tracking-wide);
+  text-transform: uppercase;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ob-space-1);
+  height: var(--ob-control-xs);
+  padding: 0 var(--ob-space-2);
+  border: none;
+  border-radius: var(--ob-radius-s);
+  background: transparent;
+  color: var(--ob-text-tertiary);
+  font: inherit;
+  font-size: var(--ob-text-s);
+  line-height: 20px;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--ob-duration-fast) var(--ob-ease),
+    color var(--ob-duration-fast) var(--ob-ease);
+
+  &:active {
+    background-color: var(--ob-bg-active);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--ob-bg-hover);
+      color: var(--ob-text-primary);
+    }
+  }
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.iconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ob-control-xs);
+  height: var(--ob-control-xs);
+  padding: 0;
+  border: none;
+  border-radius: var(--ob-radius-s);
+  background: transparent;
+  color: var(--ob-text-tertiary);
+  cursor: pointer;
+  transition:
+    background-color var(--ob-duration-fast) var(--ob-ease),
+    color var(--ob-duration-fast) var(--ob-ease);
+
+  &:active {
+    background-color: var(--ob-bg-active);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--ob-bg-hover);
+      color: var(--ob-text-primary);
+    }
+  }
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.fullscreenModal {
+  width: min(1200px, 94vw) !important;
+  max-width: 94vw !important;
+  height: 86vh;
+  max-height: calc(100dvh - var(--ob-space-7));
+}
+
+.fullscreenMain {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.fullscreenPreview {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.fullscreenPreview > div,
+.fullscreenPreview iframe {
+  height: 100%;
+}
+
+@media not all and (min-width: 768px) {
+  .button {
+    height: var(--ob-control-xl);
+    padding: 0 var(--ob-space-3);
+  }
+
+  .iconButton {
+    width: var(--ob-control-xl);
+    height: var(--ob-control-xl);
+  }
+
+  .fullscreenModal.fullscreenModal {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: calc(100dvh - 48px);
+    max-height: calc(100% - 48px);
+  }
+}

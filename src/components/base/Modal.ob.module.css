@@ -1,0 +1,108 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ob-z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--ob-space-4);
+  background-color: rgba(4, 4, 6, 0.72);
+  animation: overlay-in var(--ob-duration) var(--ob-ease);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 380px;
+  max-width: 100%;
+  max-height: 100%;
+  padding: var(--ob-space-6);
+  border: 1px solid var(--ob-border);
+  border-radius: var(--ob-radius-xl);
+  font-size: var(--ob-text-m);
+  line-height: var(--ob-leading-normal);
+  color: var(--ob-text-primary);
+  background-color: var(--ob-bg-layer-3);
+  box-shadow: var(--ob-highlight-strong), var(--ob-shadow-l);
+  animation: content-in var(--ob-duration-slow) var(--ob-ease-out);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ob-space-2);
+  margin-bottom: var(--modal-header-gap, var(--ob-space-4));
+}
+
+.title {
+  font-size: var(--ob-text-l);
+  line-height: 1.5;
+  font-weight: var(--ob-weight-semibold);
+  letter-spacing: var(--ob-tracking-tight);
+}
+
+.close {
+  margin-right: calc(var(--ob-space-2) * -1);
+  color: var(--ob-text-tertiary);
+}
+
+.main {
+  min-height: 0;
+  overflow-y: auto;
+  color: var(--ob-text-secondary);
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--ob-space-2);
+  margin-top: var(--ob-space-6);
+}
+
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes content-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .content {
+    animation: none;
+  }
+}
+
+/* 移动端：贴底弹层 */
+@media not all and (min-width: 768px) {
+  .overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .content {
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(100% - 48px);
+    padding: var(--ob-space-5) var(--ob-space-4) calc(var(--ob-space-5) + var(--safe-bottom));
+    border-right: none;
+    border-bottom: none;
+    border-left: none;
+    border-radius: var(--ob-radius-xl) var(--ob-radius-xl) 0 0;
+    animation-name: sheet-in;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}

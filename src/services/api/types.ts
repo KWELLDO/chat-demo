@@ -173,12 +173,30 @@ export type DeepseekReadUrlTool = {
   name: 'deepseek_read_url'
 }
 
+/** Anthropic 兼容服务（如 magpie）的标准联网搜索工具 */
+export type AnthropicWebSearchTool = {
+  type: 'web_search_20250305'
+  name: 'web_search'
+}
+
+/** Anthropic 兼容服务的标准链接阅读工具 */
+export type AnthropicWebFetchTool = {
+  type: 'web_fetch_20250910'
+  name: 'web_fetch'
+}
+
+export type ServerTool =
+  | DeepseekWebSearchTool
+  | DeepseekReadUrlTool
+  | AnthropicWebSearchTool
+  | AnthropicWebFetchTool
+
 export type CreateMessageRequest = {
   model: ChatModel
   system: string
   messages: MessageParam[]
   thinking: { type: 'enabled' | 'disabled' }
-  tools: (DeepseekWebSearchTool | DeepseekReadUrlTool)[]
+  tools: ServerTool[]
   safety_check: { level: 'high' }
   title?: { enabled: boolean }
 }

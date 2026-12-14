@@ -35,6 +35,11 @@
   color: var(--dsw-alias-label-primary);
 }
 
+.inputWrap {
+  position: relative;
+  width: 100%;
+}
+
 @media (max-width: 439px) {
   .greeting {
     font-size: 20px;

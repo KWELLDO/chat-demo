@@ -55,6 +55,22 @@ body.change-theme *::after {
   transition: none !important;
 }
 
+.ob-spin {
+  animation: ob-spin 0.9s linear infinite;
+}
+
+@keyframes ob-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ob-spin {
+    animation-duration: 2.4s;
+  }
+}
+
 @media not all and (min-width: 768px) {
   html,
   body,

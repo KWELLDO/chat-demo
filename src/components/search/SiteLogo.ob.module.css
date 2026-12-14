@@ -1,0 +1,52 @@
+/* 站点图标：加载中骨架、失败兜底都用中性色，不与深红主题抢戏 */
+
+.logo {
+  display: inline-flex;
+  overflow: hidden;
+  border-radius: var(--ob-radius-full);
+  background-color: var(--ob-bg-layer-3);
+  box-shadow: inset 0 0 0 1px var(--ob-border-hairline);
+}
+
+.img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background-color: var(--ob-bg-skeleton);
+}
+
+.fallback {
+  color: var(--ob-text-caption);
+
+  svg {
+    width: 70%;
+    height: 70%;
+  }
+}
+
+.group {
+  display: inline-flex;
+  margin-left: var(--ob-space-2);
+  user-select: none;
+}
+
+.thumbnail {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-left: -4px;
+  box-shadow: 0 0 0 1px var(--ob-bg-base);
+  transition: box-shadow var(--ob-duration) var(--ob-ease);
+
+  &:first-of-type {
+    margin-left: 0;
+  }
+}

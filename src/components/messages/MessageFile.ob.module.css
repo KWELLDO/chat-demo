@@ -1,0 +1,111 @@
+.image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: var(--message-file-image-size, 120px);
+  height: var(--message-file-image-size, 120px);
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--ob-radius-m);
+  border: 1px solid var(--ob-border-hairline);
+  background-color: var(--ob-bg-layer-3);
+  box-shadow: var(--ob-highlight);
+  font: inherit;
+  text-decoration: none;
+  transition: border-color var(--ob-duration) var(--ob-ease);
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+}
+
+.imageThumb {
+  position: relative;
+  container-type: inline-size;
+}
+
+button.image {
+  cursor: pointer;
+}
+
+a.image:hover {
+  border-color: var(--ob-border-strong);
+}
+
+.failedIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ob-space-8);
+  height: var(--ob-space-8);
+  color: var(--ob-text-tertiary);
+}
+
+/* 可重试：描边转语义红，提示这是一处待修复的断口 */
+.retryImage {
+  border-color: var(--ob-danger-border);
+}
+
+/* 蒙层：压暗缩略图，颜色由黑曜石底色混出，不引入额外色值 */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ob-text-primary);
+  background-color: color-mix(in srgb, var(--ob-bg-void) 45%, transparent);
+
+  svg {
+    width: var(--ob-space-5);
+    height: var(--ob-space-5);
+  }
+}
+
+.retryOverlay {
+  background-color: color-mix(in srgb, var(--ob-bg-void) 58%, transparent);
+  transition: background-color var(--ob-duration) var(--ob-ease);
+
+  button:hover > & {
+    background-color: color-mix(in srgb, var(--ob-bg-void) 70%, transparent);
+  }
+}
+
+/* 失败原因：底部渐变上的亮字，超出两行省略 */
+.reason {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: min(60px, 100%);
+  padding: 0 var(--ob-space-1) var(--ob-space-2);
+  font-size: var(--ob-text-2xs);
+  line-height: 14px;
+  font-weight: var(--ob-weight-medium);
+  text-align: center;
+  word-break: break-word;
+  color: var(--ob-text-primary);
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--ob-bg-void) 80%, transparent)
+  );
+  pointer-events: none;
+}
+
+/* 比缩略图最小尺寸还窄时放不下文案，只保留状态 */
+@container (max-width: 63px) {
+  .reason {
+    display: none;
+  }
+}

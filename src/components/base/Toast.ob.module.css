@@ -1,0 +1,68 @@
+.toast {
+  position: fixed;
+  top: calc(var(--ob-space-8) + var(--safe-top));
+  right: 0;
+  left: 0;
+  z-index: var(--ob-z-toast);
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: min(calc(100vw - 28px), 460px);
+  margin: 0 auto;
+  padding: var(--ob-space-3) var(--ob-space-4);
+  border: 1px solid var(--ob-border-strong);
+  border-radius: var(--ob-radius-m);
+  font-size: var(--ob-text-m);
+  line-height: 1.5;
+  text-align: center;
+  word-break: break-word;
+  white-space: pre-wrap;
+  color: var(--ob-text-primary);
+  background-color: rgba(28, 28, 33, 0.92);
+  backdrop-filter: var(--ob-glass-blur);
+  box-shadow: var(--ob-highlight-strong), var(--ob-shadow-l);
+  animation: enter var(--ob-duration) var(--ob-ease-out);
+  pointer-events: none;
+}
+
+/* 带图标时图标在左、文字左对齐，整体仍居中 */
+.error {
+  display: flex;
+  text-align: left;
+  border-color: var(--ob-danger-border);
+}
+
+.content {
+  min-width: 0;
+}
+
+.icon {
+  display: flex;
+  flex-shrink: 0;
+  margin-top: 2px;
+  margin-right: var(--ob-space-2);
+  color: var(--ob-danger);
+}
+
+/* 整条提示不拦截点击，只有链接可点 */
+.link {
+  margin-left: var(--ob-space-2);
+  color: var(--ob-brand-text);
+  pointer-events: auto;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+}

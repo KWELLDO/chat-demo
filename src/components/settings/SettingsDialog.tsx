@@ -1,8 +1,8 @@
 import clsx from 'clsx'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
-  IconDarkOutline16,
   IconDataOutline16,
+  IconDarkOutline16,
   IconDownloadOutline16,
   IconFollowsystemOutline16,
   IconLightOutline16,
@@ -336,34 +336,6 @@ const TtsVoiceSetting = () => {
   )
 }
 
-/** 覆盖导入的二次确认，叠在设置弹窗上 */
-const ImportConfirm = ({
-  historyImport,
-}: {
-  historyImport: ReturnType<typeof useHistoryImport>
-}) => {
-  const t = useTranslate()
-  return (
-    <Modal
-      title={t('historyImportConfirmTitle')}
-      className={styles.importConfirm}
-      onClose={historyImport.cancel}
-      footer={
-        <>
-          <Button variant="outlined" size="m" autoFocus onClick={historyImport.cancel}>
-            {t('cancel')}
-          </Button>
-          <Button variant="dangerOutlined" size="m" onClick={() => void historyImport.confirm()}>
-            {t('historyImportConfirm')}
-          </Button>
-        </>
-      }
-    >
-      <div className={styles.importConfirmText}>{t('historyImportConfirmDescription')}</div>
-    </Modal>
-  )
-}
-
 const themeOptions: { value: ThemePreference; label: TranslationKey; icon: ReactNode }[] = [
   {
     value: 'light',
@@ -412,6 +384,34 @@ const ThemeSetting = () => {
         ))}
       </div>
     </div>
+  )
+}
+
+/** 覆盖导入的二次确认，叠在设置弹窗上 */
+const ImportConfirm = ({
+  historyImport,
+}: {
+  historyImport: ReturnType<typeof useHistoryImport>
+}) => {
+  const t = useTranslate()
+  return (
+    <Modal
+      title={t('historyImportConfirmTitle')}
+      className={styles.importConfirm}
+      onClose={historyImport.cancel}
+      footer={
+        <>
+          <Button variant="outlined" size="m" autoFocus onClick={historyImport.cancel}>
+            {t('cancel')}
+          </Button>
+          <Button variant="dangerOutlined" size="m" onClick={() => void historyImport.confirm()}>
+            {t('historyImportConfirm')}
+          </Button>
+        </>
+      }
+    >
+      <div className={styles.importConfirmText}>{t('historyImportConfirmDescription')}</div>
+    </Modal>
   )
 }
 

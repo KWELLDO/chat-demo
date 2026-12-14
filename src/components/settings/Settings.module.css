@@ -445,6 +445,13 @@
   letter-spacing: 0.04em;
 }
 
+.groupNote {
+  padding: 8px 0 4px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
 /* 标签旁的信息提示 */
 .infoTip {
   display: inline-flex;

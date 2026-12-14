@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { TranslationMessage } from '../../i18n/index.js'
+import { ApiError } from '../../services/api/client.js'
 import { transcribe } from '../../services/api/speech.js'
 import { startRecording, type Recording } from '../../services/speech/recorder.js'
 import { showToast } from '../base/toastState.js'
@@ -19,6 +20,18 @@ const describeRecordingError = (error: unknown): TranslationMessage => {
     }
     if (error.name === 'NotFoundError') {
       return { key: 'voiceInputNoDevice' }
+    }
+  }
+  return { key: 'voiceInputFailed' }
+}
+
+const describeTranscribeError = (error: unknown): TranslationMessage => {
+  if (error instanceof ApiError) {
+    if (error.localMessage) {
+      return error.localMessage
+    }
+    if (error.status === 401 || error.status === 403) {
+      return { key: 'apiKeyInvalidRetry' }
     }
   }
   return { key: 'voiceInputFailed' }
@@ -83,9 +96,9 @@ export const useVoiceInput = (onText: (text: string) => void) => {
       } else {
         showToast({ key: 'voiceInputEmpty' })
       }
-    } catch {
+    } catch (error) {
       if (operationRef.current === operation && !controller?.signal.aborted) {
-        showToast({ key: 'voiceInputFailed' })
+        showToast(describeTranscribeError(error))
       }
     } finally {
       if (operationRef.current === operation) {
