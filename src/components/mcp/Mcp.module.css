@@ -1,0 +1,114 @@
+.settings,
+.dialog {
+  --gap: var(--ob-space-2, 8px);
+  --pad: var(--ob-space-3, 12px);
+  --label: var(--ob-text-primary, var(--dsw-alias-label-primary));
+  --secondary: var(--ob-text-secondary, var(--dsw-alias-label-secondary));
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  strong {
+    color: var(--label);
+    font-weight: var(--ob-weight-semibold, 600);
+  }
+}
+
+.row,
+.buttons,
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--gap);
+}
+
+.row {
+  justify-content: space-between;
+  margin-bottom: var(--gap);
+}
+
+.server {
+  margin-top: var(--pad);
+  padding-top: var(--pad);
+  border-top: 1px solid var(--ob-border-hairline, var(--dsw-alias-border-l2));
+}
+
+.identity {
+  flex: 1;
+  min-width: 0;
+}
+
+.note,
+.error {
+  color: var(--secondary);
+  font-size: var(--ob-text-s, 13px);
+  line-height: var(--ob-leading-normal, 1.5);
+}
+
+.buttons + .note:not(:empty),
+.error {
+  margin-top: var(--gap);
+}
+
+.error {
+  color: var(--ob-danger, var(--dsw-alias-state-error-primary));
+}
+
+.dialog.dialog {
+  width: 32rem;
+  max-height: calc(100% - var(--safe-top) - var(--safe-bottom) - 2rem);
+}
+
+.main.main {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pad);
+  color: var(--secondary);
+
+  label {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ob-space-1, 4px);
+    color: var(--label);
+  }
+}
+
+.arguments {
+  margin: var(--gap) 0 0;
+  border-radius: var(--ob-radius-m, 12px);
+  background: var(--ob-bg-layer-1, var(--dsw-alias-markdown-code-block));
+  color: var(--label);
+  padding: var(--pad);
+  font: var(--ob-text-s, 13px) / var(--ob-leading-normal, 1.5)
+    var(--ob-font-family-code, var(--ds-font-family-code));
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.actions {
+  width: 100%;
+  justify-content: flex-end;
+}
+
+.actions > button:first-child:nth-last-child(3) {
+  margin-right: auto;
+}
+
+@media not all and (min-width: 768px) {
+  .settings button,
+  .dialog button {
+    min-height: var(--ob-control-xl, var(--ds-control-height-xl));
+  }
+
+  .actions > button {
+    min-width: 0;
+    padding-inline: var(--gap);
+  }
+}

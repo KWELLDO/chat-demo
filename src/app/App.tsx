@@ -19,6 +19,7 @@ import { ensureApiKey } from '../components/settings/settingsDialogState.js'
 import { SearchDialog } from '../components/sessionSearch/SearchDialog.js'
 import { useSearchDialog } from '../components/sessionSearch/searchDialogState.js'
 import { SettingsDialog } from '../components/settings/SettingsDialog.js'
+import { McpApproval } from '../components/mcp/McpApproval.js'
 import { Toast } from '../components/base/Toast.js'
 import { showToast } from '../components/base/toastState.js'
 import { onUploadNotice } from '../services/attachments.js'
@@ -164,6 +165,7 @@ export const App = () => {
       </div>
       <SettingsDialog />
       <SearchDialog />
+      <McpApproval />
       <Toast />
     </>
   )
