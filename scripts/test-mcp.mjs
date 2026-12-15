@@ -104,7 +104,7 @@ const server = createServer(async (req, res) => {
         ? body.params.cursor
           ? { tools: Array.from({ length: 20 }, (_, i) => ({ ...tool, name: `tool${i}` })) }
           : { tools: [tool], nextCursor: 'page2' }
-        : { tools: [tool] }
+        : { tools: req.url === '/empty' ? [] : [tool] }
     const encoded = event(envelope(result))
     res.write(encoded.slice(0, 9))
     res.write(encoded.slice(9)) // 有意保持 SSE 连接，客户端拿到对应 id 后必须主动结束。
@@ -172,7 +172,12 @@ beforeEach(() => {
   callResponse = (send) => send({ content: [{ type: 'text', text: 'private-result' }] })
 })
 
-const run = async (onApproval, controller = new AbortController(), body = original) => {
+const run = async (
+  onApproval,
+  controller = new AbortController(),
+  body = original,
+  search = false
+) => {
   const pending = []
   const unsub = useApprovals.subscribe(({ queue }) => {
     if (queue[0]) {
@@ -185,7 +190,7 @@ const run = async (onApproval, controller = new AbortController(), body = origin
   const indexes = new Map()
   const events = []
   try {
-    for await (const event of streamWithMcp(body, controller, 'session-1')) {
+    for await (const event of streamWithMcp(body, controller, 'session-1', search)) {
       stored = applyEvent(stored, event, 0, indexes)
       events.push(event)
     }
@@ -293,6 +298,27 @@ test('禁用时原请求不变；不可用时跳过并反馈；无 token 不发�
   assert.equal(requests[1].headers.authorization, undefined)
   assert.equal(useMcpNotice.getState().last.reason, 'auth')
   assert.deepEqual(chats()[1].body, chats()[0].body)
+  saveServers([{ ...enabled, url: `${origin}/empty` }])
+  await run()
+  assert.deepEqual(chats()[2].body, chats()[0].body)
+})
+
+test('智能搜索优先：DeepSeek、网关和已完成的官方搜索均不发现 MCP，不改原请求', async () => {
+  chatResponse = () => answer
+  const fetchTool = { type: 'web_fetch_20250910', name: 'web_fetch' }
+  for (const body of [
+    {
+      ...original,
+      tools: [...original.tools, { type: 'deepseek_web_search', name: 'deepseek_web_search' }],
+    },
+    { ...original, tools: [fetchTool, { type: 'web_search_20250305', name: 'web_search' }] },
+    { ...original, system: '官方搜索摘要', tools: [fetchTool] },
+  ]) {
+    requests.length = 0
+    await run(undefined, new AbortController(), body, true)
+    assert.equal(requests.length, 1)
+    assert.deepEqual(chats()[0].body, { ...body, stream: true, max_tokens: 8192 })
+  }
 })
 
 test('并行工具按索引重组、逐次批准和拒绝、成组回传并续答，文件、搜索和签名保持原样', async () => {
@@ -338,7 +364,9 @@ test('并行工具按索引重组、逐次批准和拒绝、成组回传并续�
   assert.deepEqual(calls()[0].body.params, { name: 'demo.echo', arguments: input })
   assert.equal(chats().length, 2)
   const follow = chats()[1].body
-  assert.deepEqual(follow.tools[0], original.tools[0])
+  assert.equal(follow.tools.length, 1)
+  assert.ok(alias(follow))
+  assert.deepEqual(follow.tools, chats()[0].body.tools)
   assert.deepEqual(follow.messages[0], original.messages[0])
   assert.deepEqual(follow.messages[1].content.slice(0, 3), [
     { type: 'thinking', thinking: 'reason', signature: 'signature' },
@@ -474,11 +502,20 @@ test('模型拒绝自定义工具时仅降级一次；后续请求错误不含�
   assert.equal(calls().length, 1)
 })
 
-test('模型循环有界，最后一轮只保留原有服务端工具', async () => {
+test('MCP 定义和结果全程不与自动联网工具共存，达到上限的最后一轮也不恢复网页读取', async () => {
   chatResponse = (body, n) =>
     alias(body) ? reply([use(0, alias(body), `id${n}`), stop(0)]) : answer
-  await run(approve)
-  assert.equal(calls().length, 3)
-  assert.equal(chats().length, 4)
-  assert.deepEqual(chats().at(-1).body.tools, original.tools)
+  for (const tools of [original.tools, [{ type: 'web_fetch_20250910', name: 'web_fetch' }]]) {
+    requests.length = 0
+    await run(approve, new AbortController(), { ...original, tools })
+    assert.equal(calls().length, 3)
+    assert.equal(chats().length, 4)
+    for (const { body } of chats().slice(0, -1)) {
+      assert.equal(body.tools.length, 1)
+      assert.match(alias(body), /^mcp_/)
+    }
+    const last = chats().at(-1).body
+    assert.equal(last.messages.at(-1).content[0].type, 'tool_result')
+    assert.deepEqual(last.tools, [])
+  }
 })

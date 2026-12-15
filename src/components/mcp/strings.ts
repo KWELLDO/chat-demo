@@ -11,7 +11,8 @@ const zh = {
   save: '保存',
   enabled: '已开启',
   disabled: '已关闭',
-  intro: '默认关闭。开启后，每次提问都会获取工具列表并把定义交给模型。执行前逐次确认。',
+  intro:
+    '默认关闭。开启智能搜索时跳过 MCP。否则会将可用工具定义交给模型，本轮停用自动搜索和网页阅读；每次调用前单独确认。',
   maxServers: '最多保存 4 台服务器。',
   name: '服务器名称',
   address: 'Streamable HTTP 地址',
@@ -66,7 +67,7 @@ const en: typeof zh = {
   enabled: 'On',
   disabled: 'Off',
   intro:
-    'Off by default. Each new prompt fetches tool definitions from enabled servers and shares them with the model. Each call needs approval.',
+    'Off by default. Search skips MCP. Otherwise, when tool definitions are shared with the model, automatic web search and link reading are off for that reply. Each MCP call needs approval.',
   maxServers: 'You can save up to 4 servers.',
   name: 'Server name',
   address: 'Streamable HTTP URL',
