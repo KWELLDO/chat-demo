@@ -1,0 +1,210 @@
+/* 两套主题的变量只在各自的 body 上生效，布局和交互共用。 */
+.cell,
+.panel,
+.dialog {
+  --memory-ink: var(--ob-text-primary, var(--dsw-alias-label-primary));
+  --memory-note: var(--ob-text-secondary, var(--dsw-alias-label-secondary));
+  --memory-line: var(--ob-border, var(--dsw-alias-border-l2));
+  --memory-accent: var(--ob-brand, var(--dsw-alias-brand-primary));
+  --memory-focus: var(--ob-focus-ring, 0 0 0 2px var(--dsw-alias-button-primary-fill));
+  --memory-touch: var(--ob-control-xl, var(--ds-control-height-xl));
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.cell {
+  flex-wrap: wrap;
+}
+
+.cell > :first-child {
+  padding-right: 0;
+}
+
+.controls,
+.options,
+.toggle,
+.options label {
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-2, 8px);
+}
+
+.controls {
+  flex-wrap: wrap;
+  gap: var(--ob-space-3, 12px);
+}
+
+.controls button[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+.toggle,
+.options label {
+  min-height: var(--memory-touch);
+  cursor: pointer;
+  color: var(--memory-ink);
+}
+
+.toggle input {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: var(--ob-control-m, var(--ds-control-height-m));
+  height: var(--ob-space-5, 20px);
+  margin: 0;
+  padding: 0 calc(var(--ob-space-1, 4px) / 2);
+  border-radius: var(--ob-radius-full, 100px);
+  background: var(--memory-line);
+  cursor: inherit;
+
+  &::before {
+    content: '';
+    width: var(--ob-space-4, 16px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--memory-note);
+  }
+
+  &:checked {
+    justify-content: flex-end;
+    background: var(--memory-accent);
+  }
+
+  &:checked::before {
+    background: var(--ob-text-on-brand, var(--dsw-alias-label-primary-foreground));
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--memory-focus);
+  }
+}
+
+.count,
+.hint {
+  color: var(--memory-note);
+  font-size: var(--ob-text-s, 13px);
+  line-height: var(--ob-leading-normal, 1.5);
+}
+
+.count {
+  margin-left: var(--ob-space-1, 4px);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: var(--ob-space-3, 12px);
+  padding-bottom: var(--ob-space-3, 12px);
+  border-bottom: 1px solid var(--memory-line);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.list li {
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-1, 4px);
+  padding: var(--ob-space-2, 8px) 0;
+  border-top: 1px solid var(--memory-line);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  color: var(--memory-ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.pin {
+  color: var(--ob-brand-text, var(--dsw-alias-brand-text));
+  margin-right: var(--ob-space-2, 8px);
+  font-size: var(--ob-text-xs, 12px);
+}
+
+.dialog[role='dialog'] {
+  max-height: calc(100% - var(--safe-top) - var(--ob-space-7, 32px));
+}
+
+.body {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.editor {
+  padding: var(--ob-space-1, 4px);
+}
+
+.editor textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--ob-space-3, 12px);
+  resize: vertical;
+  border: 1px solid var(--memory-line);
+  border-radius: var(--ob-radius-m, 12px);
+  background: var(--ob-bg-layer-2, var(--dsw-alias-bg-base));
+  color: var(--memory-ink);
+  font: inherit;
+  font-size: var(--ob-text-l, 16px);
+  line-height: var(--ob-leading-normal, 1.5);
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--memory-focus);
+  }
+}
+
+.options {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  font-size: var(--ob-text-s, 13px);
+}
+
+.options input {
+  width: var(--ob-space-4, 16px);
+  height: var(--ob-space-4, 16px);
+  margin: 0;
+  accent-color: var(--memory-accent);
+}
+
+.error {
+  color: var(--ob-danger, var(--dsw-alias-state-error-primary));
+  margin-bottom: var(--ob-space-2, 8px);
+}
+
+@media (min-width: 768px) {
+  .dialog[role='dialog'] {
+    width: 480px;
+  }
+}
+
+@media not all and (min-width: 768px) {
+  .cell > :first-child {
+    flex-basis: 100%;
+  }
+
+  .controls button,
+  .list button,
+  .dialog button {
+    min-height: var(--memory-touch);
+  }
+
+  .list button {
+    min-width: var(--memory-touch);
+  }
+}

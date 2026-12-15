@@ -36,6 +36,7 @@ import { Modal } from '../base/Modal.js'
 import { Select } from '../base/Select.js'
 import { showToast } from '../base/toastState.js'
 import { useSkin } from '../base/useSkin.js'
+import { MemorySetting } from '../memory/MemorySetting.js'
 import { useApiKeyEditor } from './ApiKeyField.js'
 import { ModelSettings } from './ModelSettings.js'
 import { SettingCell, type Status } from './SettingCell.js'
@@ -45,7 +46,7 @@ import official from './Settings.module.css'
 import obsidian from './Settings.ob.module.css'
 
 /**
- * 设置弹窗：分「通用设置」（界面风格、主题、语言、朗读音色、位置）、「模型设置」（服务来源、连接、模型、附件与语音）与「数据管理」（导入、导出、删除）。
+ * 设置弹窗：分「通用设置」（界面风格、主题、语言、长期记忆、朗读音色、位置）、「模型设置」（服务来源、连接、模型、附件与语音）与「数据管理」（导入、导出、删除）。
  * 黑曜石只有暗色形态，主题选择器在该风格下禁用。
  * 桌面端为居中弹窗、左侧导航；移动端为底部弹层、导航横排在内容上方
  */
@@ -116,6 +117,7 @@ const SettingsContent = ({
               <InterfaceStyleSetting />
               <ThemeSetting />
               <LocaleSetting />
+              <MemorySetting />
               <TtsVoiceSetting />
               <LocationSetting />
               <VersionLabel />

@@ -98,6 +98,25 @@
   opacity: 1;
 }
 
+@media not all and (min-width: 768px) {
+  .bottom {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .actions {
+    gap: 4px;
+    opacity: 1;
+  }
+
+  .actions button {
+    min-width: var(--ds-control-height-xl);
+    min-height: var(--ds-control-height-xl);
+  }
+}
+
 .editor {
   width: 100%;
   box-sizing: border-box;
