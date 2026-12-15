@@ -1117,7 +1117,8 @@ const streamReply = async (sessionId: string, initial: AssistantMessage, request
             ...(titleRequests.has(controller) ? { title: { enabled: true } } : {}),
           },
           controller,
-          sessionId
+          sessionId,
+          initial.search ?? false
         )
         const blockIndexes = new Map<number, number>()
         for await (const event of events) {

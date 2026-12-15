@@ -144,7 +144,9 @@ const watchConnection = (controller: AbortController) => {
 export async function* streamWithMcp(
   body: CreateMessageRequest,
   controller: AbortController,
-  sessionId: string
+  sessionId: string,
+  // 用本次提问的开关快照，不能从 tools 推断：官方搜索已在发消息前完成。
+  searchEnabled: boolean
 ): AsyncGenerator<MessageStreamEvent> {
   const { signal } = controller
   const { apiKey, apiEndpoint, directApiKey } = useSettings.getState()
@@ -152,7 +154,7 @@ export async function* streamWithMcp(
     .getState()
     .servers.filter((item) => item.enabled)
     .slice(0, SERVER_LIMIT)
-  if (!servers.length || body.messages.at(-1)?.role === 'assistant') {
+  if (searchEnabled || !servers.length || body.messages.at(-1)?.role === 'assistant') {
     yield* streamMessage(apiKey ?? '', body, signal)
     return
   }
@@ -166,7 +168,8 @@ export async function* streamWithMcp(
       return
     }
     const secrets = [apiKey, directApiKey, ...servers.map((s) => s.token)]
-    const tools = [...body.tools, ...Array.from(bindings.values(), (item) => item.definition)]
+    // MCP 定义和结果不可信：整个回合都不能同时授权无需审批的搜索或网页读取。
+    const tools = Array.from(bindings.values(), (item) => item.definition)
     const messages = [...body.messages]
     const seenIds = new Set<string>()
     let count = 0
@@ -177,7 +180,7 @@ export async function* streamWithMcp(
       const request = {
         ...body,
         messages,
-        tools: final ? body.tools : tools,
+        tools: final ? [] : tools,
         system: body.system + TOOL_GUIDANCE + (final ? ' Answer now without more calls.' : ''),
       }
       let started = false

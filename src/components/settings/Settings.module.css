@@ -839,6 +839,15 @@
     padding-bottom: var(--safe-bottom);
   }
 
+  .row {
+    flex-wrap: wrap;
+  }
+
+  .row > .text {
+    flex-basis: 100%;
+    padding-right: 0;
+  }
+
   .text {
     padding-right: 8px;
   }
