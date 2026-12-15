@@ -10,6 +10,7 @@ import type { UserMessage as UserMessageType } from '../../services/chat/types.j
 import { Button } from '../base/Button.js'
 import { IconButton } from '../base/IconButton.js'
 import { MermaidDiagram } from '../markdown/MermaidDiagram.js'
+import { SaveMemoryButton } from '../memory/SaveMemoryButton.js'
 import { ensureApiKey } from '../settings/settingsDialogState.js'
 import {
   BranchSwitcher,
@@ -170,6 +171,7 @@ export const UserMessage = memo(function UserMessage({
                   setEditing(true)
                 }}
               />
+              {message.content.trim() ? <SaveMemoryButton text={message.content} /> : null}
             </div>
             <BranchSwitcher versions={versions} disabled={busy} onSelect={onSelectVersion} />
           </div>

@@ -7,6 +7,7 @@ import type {
   ServerToolUseBlock,
   TextBlockParam,
 } from '../api/types.js'
+import { withMemoryContext } from '../memory/recall.js'
 import type {
   AssistantMessage,
   FileAttachment,
@@ -373,7 +374,8 @@ export const toRequestMessages = (
     messages.push(toUserParam(user), toAssistantParam(reply))
   }
   appendReminder(latestReminder)
-  messages.push(toUserParam(question))
+  // 只改本轮请求副本，历史提问、搜索词和本地消息都保留原文。
+  messages.push(toUserParam({ ...question, content: withMemoryContext(question.content) }))
   if (prefix?.prefix) {
     const assistant = toAssistantParam(prefix, true, thinking)
     // 没有非空白正文或有效思考时直接重发原问题，避免服务端拒绝空 Prefill。
