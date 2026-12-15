@@ -23,6 +23,7 @@ import { useAnchoredPosition, useDismiss } from '../base/anchored.js'
 import { Button } from '../base/Button.js'
 import { IconCheckOutline16, IconChevronDownOutline14, IconCloseOutline16 } from '../base/icons.js'
 import { useSkin } from '../base/useSkin.js'
+import { McpSettings } from '../mcp/McpSettings.js'
 import { ApiKeyConfirm, ApiKeyField, type ApiKeyEditor } from './ApiKeyField.js'
 import { SettingCell } from './SettingCell.js'
 import official from './Settings.module.css'
@@ -108,6 +109,7 @@ export const ModelSettings = ({ editor }: { editor: ApiKeyEditor }) => {
         </>
       )}
       <ModelRow models={catalog.models} />
+      <McpSettings />
       {custom ? (
         <>
           <MediaGroup />

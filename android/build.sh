@@ -56,7 +56,7 @@ mkdir -p "$OUT"
 
 # ---------- 0. versions: single source of truth is ../package.json ----------
 pkg_field() {
-  sed -n "s/^[[:space:]]*\"$1\"[[:space:]]*:[[:space:]]*\"\{0,1\}\([0-9.]*\)\"\{0,1\}.*/\1/p" "$ROOT/package.json" | head -1
+  sed -n "s/^[[:space:]]*\"$1\"[[:space:]]*:[[:space:]]*\"\{0,1\}\([0-9A-Za-z.+-]*\)\"\{0,1\}.*/\1/p" "$ROOT/package.json" | head -1
 }
 VERSION_NAME="${VERSION_NAME:-$(pkg_field version)}"
 [ -n "$VERSION_NAME" ] || { echo "error: cannot read \"version\" from $ROOT/package.json" >&2; exit 1; }
@@ -64,7 +64,7 @@ if [ -z "${VERSION_CODE:-}" ]; then
   VERSION_CODE="$(pkg_field androidVersionCode)"
 fi
 if [ -z "${VERSION_CODE:-}" ]; then
-  IFS=. read -r _vmaj _vmin _vpat <<<"$VERSION_NAME"
+  IFS=. read -r _vmaj _vmin _vpat <<<"${VERSION_NAME%%[-+]*}"
   VERSION_CODE=$(( ${_vmaj:-0} * 10000 + ${_vmin:-0} * 100 + ${_vpat:-0} ))
 fi
 

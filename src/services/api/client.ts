@@ -14,8 +14,7 @@ import type {
 /** 构建期默认 API 地址，默认 https://api.deepseek.com；本地开发支持开发服务器代理 */
 export const DEFAULT_API_ORIGIN = __API_ORIGIN__
 /** 聊天基址：自定义服务优先（Messages 在 /v1/messages），否则官方 /anthropic/v1 */
-const anthropicBase = (): string => {
-  const custom = useSettings.getState().apiEndpoint
+const anthropicBase = (custom = useSettings.getState().apiEndpoint): string => {
   return custom ? `${custom}/v1` : `${DEFAULT_API_ORIGIN}/anthropic/v1`
 }
 /**
@@ -55,13 +54,13 @@ export type ApiErrorKind =
 
 export class ApiError extends Error {
   readonly localMessage?: TranslationMessage
+  readonly kind: ApiErrorKind
+  readonly status?: number
 
-  constructor(
-    readonly kind: ApiErrorKind,
-    message: string | TranslationMessage,
-    readonly status?: number
-  ) {
+  constructor(kind: ApiErrorKind, message: string | TranslationMessage, status?: number) {
     super(typeof message === 'string' ? message : translate(message.key, message.params))
+    this.kind = kind
+    this.status = status
     this.name = 'ApiError'
     this.localMessage = typeof message === 'string' ? undefined : message
   }
@@ -234,10 +233,16 @@ const hasFile = (body: CreateMessageRequest) =>
 export async function* streamMessage(
   apiKey: string,
   body: CreateMessageRequest,
-  signal: AbortSignal
+  signal: AbortSignal,
+  // 工具往返固定原端点，不能跟随设置变化或重定向把本轮上下文转交其他服务。
+  turn?: {
+    endpoint: string | null
+    capture: (event: MessageStreamEvent | null, raw: unknown) => void
+  }
 ): AsyncGenerator<MessageStreamEvent> {
-  const response = await request(`${anthropicBase()}/messages`, {
+  const response = await request(`${anthropicBase(turn?.endpoint)}/messages`, {
     method: 'POST',
+    ...(turn ? { redirect: 'error' } : {}),
     headers: {
       ...anthropicHeaders(apiKey, hasFile(body)),
       'Content-Type': 'application/json',
@@ -256,6 +261,7 @@ export async function* streamMessage(
       payload = JSON.parse(data)
     } catch {
       if (eventName !== 'error') {
+        turn?.capture(null, null)
         continue
       }
     }
@@ -266,6 +272,8 @@ export async function* streamMessage(
       throw new ApiError('stream', data)
     }
     const event = readMessageEvent(payload)
+    // UI 的搜索块有格式转换；同一轮工具回传仍需供应商原始块和签名。
+    turn?.capture(event, payload)
     if (!event) {
       continue
     }

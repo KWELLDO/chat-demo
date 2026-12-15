@@ -39,6 +39,20 @@ The output is written to `dist/`. Deploy it to a static web server or open `dist
 - Inline whiteboard in the composer: draw, add shapes, bind arrows, write text and erase; send the canvas as an image, a Mermaid block, or both.
 - Selectable interface style: official (light/dark/system) or Obsidian (dark only), persisted locally.
 - Simplified Chinese and English, mobile layouts, location settings, and chat history import and export.
+- Manage local long-term memory under Settings → General or save it from your own messages; when enabled, memories accompany your prompts to the current model and are excluded from history backups.
+- Optional remote MCP tools with approval before each call.
+
+## Remote MCP tools (beta)
+
+1. Open **Settings → Model → Remote MCP tools → Add server**. Give it a name and the full Streamable HTTP endpoint, e.g. `https://example.org/mcp`. Use a separate Bearer token if required (paste only the token). Changing the URL clears it and turns the server off.
+2. **Test tools** lists the available tools without executing them. Save, then turn the server **On**. Servers start off. Use **Edit** to change or remove a server.
+3. Ask the model to use a listed tool by name. Review the server URL, tool and full JSON arguments, then **Allow once**, **Deny** or **Stop reply**. Denial sends an error to the model; stopping cancels pending work but cannot undo remote side effects. Changing chat credentials, the chat endpoint or server settings stops an active MCP turn.
+
+Use only trusted servers. HTTPS is required except for `localhost`, `127.0.0.1` and `[::1]`. No embedded credentials, query strings, fragments, redirects, cookies, stdio, legacy SSE transport or OAuth flow. The browser connects directly, not through the chat proxy. The server must allow CORS for the app origin (the APK uses `http://localhost:8090`), `POST`/`OPTIONS`, and the `Content-Type`, `Authorization`, `MCP-Protocol-Version` and `Mcp-Session-Id` headers. Stateful servers must expose `Mcp-Session-Id` via `Access-Control-Expose-Headers`.
+
+Server settings and tokens are stored in plain text in localStorage, separately from chat keys and history exports. Tests and discovery contact the server even before call approval. For each new prompt, enabled servers provide tool definitions to the model. Approved arguments may contain chat data; text and structured results go back to the model. Raw tool exchanges are not saved in chat history, but model replies can quote results. Never put secrets in URLs or prompts. Remove a server to forget its token.
+
+Requires a model supporting Anthropic-compatible client tools. Up to 4 servers, 8 tools per server and 16 total (subject to schema size), 3 tool rounds and 8 calls per reply. Arguments over 16,384 characters are rejected; results are clipped to 12,000 characters. Discovery times out after 8 seconds, calls after 30 seconds. Unavailable servers are skipped; continuing a partial reply does not start MCP discovery.
 
 ## Data and storage
 
@@ -66,6 +80,8 @@ magpie provider set <provider-id> unmasked=yes
 `<provider-id>` is the Provider id configured in the app. This disables Magpie's privacy masking for every request sent to that provider, so use it only when that trade-off is acceptable.
 
 ## Development
+
+`pnpm test:mcp` runs the local HTTP/SSE and approval tests using Node.js 22.18+ without real API keys.
 
 | Command       | Description                  |
 | ------------- | ---------------------------- |

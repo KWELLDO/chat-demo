@@ -119,8 +119,19 @@ export type ServerToolBlock =
   | WebSearchToolResultBlock
   | WebFetchToolResultBlock
 
-/** 用于识别客户端工具调用的内容块类型 */
+/** 客户端工具往返只存在于本次请求上下文，不进入会话存储。 */
 export type ToolUseBlock = { type: 'tool_use'; id: string; name: string; input: unknown }
+export type ToolResultBlock = {
+  type: 'tool_result'
+  tool_use_id: string
+  content: string
+  is_error?: boolean
+}
+export type ClientTool = {
+  name: string
+  description: string
+  input_schema: Record<string, unknown>
+}
 
 // ---------- 请求 ----------
 
@@ -148,6 +159,7 @@ export type WebSearchToolResultBlockParam = WebSearchToolResultBlock
 export type WebFetchToolResultBlockParam = WebFetchToolResultBlock
 
 export type AssistantBlockParam =
+  | ToolUseBlock
   | TextBlockParam
   | ThinkingBlock
   | ServerToolUseBlockParam
@@ -158,7 +170,7 @@ export type AssistantBlockParam =
 export type MessageParam =
   /** Chat Engine 扩展角色，位于对应 user 前；需服务端支持 latest_reminder。 */
   | { role: 'latest_reminder'; content: string }
-  | { role: 'user'; content: string | (FileBlockParam | TextBlockParam)[] }
+  | { role: 'user'; content: string | (FileBlockParam | TextBlockParam)[] | ToolResultBlock[] }
   | { role: 'assistant'; content: AssistantBlockParam[] }
 
 /** 开启联网搜索与边想边搜 */
@@ -196,7 +208,7 @@ export type CreateMessageRequest = {
   system: string
   messages: MessageParam[]
   thinking: { type: 'enabled' | 'disabled' }
-  tools: ServerTool[]
+  tools: (ServerTool | ClientTool)[]
   safety_check: { level: 'high' }
   title?: { enabled: boolean }
 }

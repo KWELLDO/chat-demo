@@ -1,7 +1,8 @@
 import { create } from 'zustand'
 import { getAbortReason, throwIfAborted } from '../../utils/abort.js'
 import { createId } from '../../utils/id.js'
-import { ApiError, mediaApiKey, streamMessage } from '../api/client.js'
+import { ApiError, mediaApiKey } from '../api/client.js'
+import { streamWithMcp } from '../mcp/stream.js'
 import type { CreateMessageRequest, WebSearchResult } from '../api/types.js'
 import { searchOfficial } from '../api/search.js'
 import { extractFileIds, getFileErrorCode, isRetryableApiError } from '../api/errors.js'
@@ -1105,8 +1106,7 @@ const streamReply = async (sessionId: string, initial: AssistantMessage, request
           latestReminder,
           !useSettings.getState().apiEndpoint
         )
-        const events = streamMessage(
-          useSettings.getState().apiKey ?? '',
+        const events = streamWithMcp(
           {
             model: initial.model ?? currentModel(),
             system: officialSearch ? officialSearchSystem(officialSearch.results) : SYSTEM_PROMPT,
@@ -1116,7 +1116,8 @@ const streamReply = async (sessionId: string, initial: AssistantMessage, request
             tools: serverTools(!useOfficialSearch && (initial.search ?? false)),
             ...(titleRequests.has(controller) ? { title: { enabled: true } } : {}),
           },
-          controller.signal
+          controller,
+          sessionId
         )
         const blockIndexes = new Map<number, number>()
         for await (const event of events) {

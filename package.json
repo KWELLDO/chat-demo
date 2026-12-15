@@ -1,7 +1,7 @@
 {
   "name": "chat-demo",
-  "version": "0.1.18",
-  "androidVersionCode": 118,
+  "version": "0.1.19-beta.1",
+  "androidVersionCode": 119,
   "description": "基于 DeepSeek API 的静态聊天示例。",
   "license": "MIT",
   "private": true,
@@ -11,6 +11,7 @@
     "build": "rm -rf dist && NODE_ENV=production rspack build -c rspack.config.ts",
     "type": "tsc -p tsconfig.json",
     "test:export": "node scripts/test-export-markdown.mjs",
+    "test:mcp": "node scripts/test-mcp.mjs",
     "lint": "oxlint src rspack.config.ts",
     "format": "oxfmt --write ."
   },
