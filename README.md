@@ -32,12 +32,12 @@ The output is written to `dist/`. Deploy it to a static web server or open `dist
 ## Features
 
 - Multiple conversations with automatic titles, renaming, and deletion; edit prompts, regenerate replies, and switch between message branches.
-- Streaming replies, deep thinking, smart search, link reading, and source citations; stop generation or continue eligible replies.
+- Streaming replies with incremental Markdown rendering (unclosed code fences/formulas stay plain-text until complete), deep thinking, smart search, link reading, and source citations; stop generation or continue eligible replies, with automatic prefix continuation on output-limit truncation (up to 3 rounds, stoppable anytime).
 - Upload, paste, or drag and drop attachments; use voice input and read replies aloud. The speaker button in the mobile header toggles auto-read: each finished reply is spoken with the device voice (Android TextToSpeech inside the APK, Speech Synthesis in browsers), with the first 1200 characters read. A live audio spectrum appears in the first row of the input area while recording on mobile.
 - Markdown, syntax highlighting, KaTeX math, and Mermaid diagrams.
-- Card-style output: sandboxed live preview of HTML/SVG code blocks with preview/code toggle, fullscreen and download; auto-loading image cards with a lightbox; structured info cards rendered from a ```card JSON protocol.
+- Card-style output: sandboxed live preview of HTML/SVG code blocks with preview/code toggle, fullscreen and download; auto-loading image cards with a lightbox; structured info cards rendered from a `card JSON protocol; animation cards rendered from an `anim JSON protocol (pure SVG + CSS animations played in a sandbox with play/pause/replay/fullscreen, loop badge, and reduced-motion support).
 - Inline whiteboard in the composer: draw, add shapes, bind arrows, write text and erase; send the canvas as an image, a Mermaid block, or both.
-- Selectable interface style: official (light/dark/system) or Obsidian (dark only), persisted locally.
+- Selectable interface style: official (light/dark/system) or Obsidian (dark only), persisted locally; adjustable chat width (default/wide/extra-wide/full on large screens); a right-edge question rail that expands on hover and jumps on click (inspired by the official web app).
 - Simplified Chinese and English, mobile layouts, location settings, and chat history import and export.
 
 ## Data and storage
