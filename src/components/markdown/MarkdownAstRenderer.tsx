@@ -9,6 +9,7 @@ import type {
   Table as TableNode,
 } from 'mdast'
 import { CitationLink } from '../search/CitationLink.js'
+import { AnimCard } from './AnimCard.js'
 import { CodeBlock } from './CodeBlock.js'
 import { ImageCard } from './ImageCard.js'
 import { InfoCard } from './InfoCard.js'
@@ -193,9 +194,13 @@ const MarkdownBlockContentOrDefinitionContent = memo(
               <MarkdownPhrasingContent nodes={node.children} />
             </p>
           )
-        case 'code':
-          return (node.lang || '').toLowerCase() === 'card' ? (
-            <InfoCard key={index} code={node.value} loading={loading} />
+        case 'code': {
+          const lang = (node.lang || '').toLowerCase()
+          // 流式中协议块等围栏闭合后再渲染，避免半份 JSON 反复在代码块与卡片间切换
+          return lang === 'card' ? (
+            <InfoCard key={index} code={node.value} loading={false} />
+          ) : lang === 'anim' ? (
+            <AnimCard key={index} code={node.value} loading={false} />
           ) : (
             <CodeBlock
               key={index}
@@ -204,6 +209,7 @@ const MarkdownBlockContentOrDefinitionContent = memo(
               loading={loading}
             />
           )
+        }
         case 'table':
           return <Table node={node} key={index} />
         case 'list':

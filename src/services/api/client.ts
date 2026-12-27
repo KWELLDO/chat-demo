@@ -243,7 +243,7 @@ export async function* streamMessage(
       'Content-Type': 'application/json',
       Accept: 'text/event-stream',
     },
-    body: JSON.stringify({ ...body, stream: true, max_tokens: 8192 }),
+    body: JSON.stringify({ ...body, stream: true, max_tokens: 32768 }),
     signal,
   })
   const contentType = response.headers.get('Content-Type') ?? ''

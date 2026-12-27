@@ -11,6 +11,8 @@
     "build": "rm -rf dist && NODE_ENV=production rspack build -c rspack.config.ts",
     "type": "tsc -p tsconfig.json",
     "test:export": "node scripts/test-export-markdown.mjs",
+    "test:anim": "node scripts/test-anim-protocol.mjs",
+    "test:stream": "node scripts/test-stream-prefix.mjs",
     "lint": "oxlint src rspack.config.ts",
     "format": "oxfmt --write ."
   },

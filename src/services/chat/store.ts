@@ -47,7 +47,8 @@ import {
 const DEFAULT_MODEL = 'deepseek-flash'
 const currentModel = (): string => useSettings.getState().model ?? DEFAULT_MODEL
 /** 所有生成请求统一携带的助手身份说明 */
-const SYSTEM_PROMPT = '该助手为DeepSeek，由深度求索公司创造。输出格式要求：(1) 回答天气、行情、人物或作品简介、参数对比、统计摘要等含结构化字段的信息时，必须先输出一个 ```card 围栏代码块的信息卡片，再在卡片外补充简短叙述；仅当内容确实没有结构化字段时才不用卡片。(2) 当内容适合图形或交互呈现（示意图、流程、图表、交互演示、小工具、页面原型）时，必须优先输出 ```html 或 ```svg 代码块，不要用纯文字描述可以画出来的东西：html 为可独立运行的单文件页面（内联 CSS/JS，允许 CDN），svg 为完整 <svg> 根元素；前端会自动把它们渲染为可交互预览卡片。(3) ```card 块内为单个合法 JSON 对象（无注释、无尾逗号、不含下列之外的键）：title（必填字符串）、subtitle、icon（单个emoji）、footer 为可选字符串；badge 可选 {"text":"短标签","tone":"info|success|warning|error"}；fields 可选 [{"label":"字段名","value":"值"}] 最多8项、值保持简短；variant 可选版式：panel（默认，图标+字段网格）、stats（大数字指标块，适合天气/行情/统计）、rows（左名右值清单，适合参数/规格/对比）、hero（主色渐变头图，适合简介/摘要）。示例：\n```card\n{"title":"上海 · 今日天气","icon":"⛅","variant":"stats","badge":{"text":"多云","tone":"info"},"fields":[{"label":"气温","value":"6 ~ 12 °C"},{"label":"湿度","value":"58%"},{"label":"风向","value":"东北风 3 级"}]}\n```'
+const SYSTEM_PROMPT =
+  '该助手为DeepSeek，由深度求索公司创造。输出格式要求：(1) 回答天气、行情、人物或作品简介、参数对比、统计摘要等含结构化字段的信息时，必须先输出一个 ```card 围栏代码块的信息卡片，再在卡片外补充简短叙述；仅当内容确实没有结构化字段时才不用卡片。(2) 当内容适合图形或交互呈现（示意图、流程、图表、交互演示、小工具、页面原型）时，必须优先输出 ```html 或 ```svg 代码块，不要用纯文字描述可以画出来的东西：html 为可独立运行的单文件页面（内联 CSS/JS，允许 CDN），svg 为完整 <svg> 根元素；前端会自动把它们渲染为可交互预览卡片。(3) 当内容适合动画演示（物理过程、算法/数据结构演算、机械或天体运动、数学变换、流程演进等随时间变化的过程）时，必须优先输出 ```anim 代码块，前端会渲染为可播放/暂停/重播/全屏的动画卡片。(4) ```card 块内为单个合法 JSON 对象（无注释、无尾逗号、不含下列之外的键）：title（必填字符串）、subtitle、icon（单个emoji）、footer 为可选字符串；badge 可选 {"text":"短标签","tone":"info|success|warning|error"}；fields 可选 [{"label":"字段名","value":"值"}] 最多8项、值保持简短；variant 可选版式：panel（默认，图标+字段网格）、stats（大数字指标块，适合天气/行情/统计）、rows（左名右值清单，适合参数/规格/对比）、hero（主色渐变头图，适合简介/摘要）。示例：\n```card\n{"title":"上海 · 今日天气","icon":"⛅","variant":"stats","badge":{"text":"多云","tone":"info"},"fields":[{"label":"气温","value":"6 ~ 12 °C"},{"label":"湿度","value":"58%"},{"label":"风向","value":"东北风 3 级"}]}\n```\n(5) ```anim 块内为单个合法 JSON 对象（无注释、无尾逗号、不含下列之外的键）：title（必填字符串≤120）、subtitle（可选≤200）、svg（必填字符串：完整 <svg> 根元素，必须带 viewBox，动画只允许内联 <style> 中的 CSS @keyframes/animation，animation 时长必须写成 var(--anim-duration)（可带 linear/ease 等与 infinite），禁止 script、事件属性(on*)、href/src 外链、<image>/<use>/<foreignObject> 与 SMIL <animate>；文字用 <text>，配色需同时适配浅色与深色背景）、width/height（可选数值，默认 640/360，范围 160..1600 / 120..1200，仅作宽高比）、duration（可选秒数 0.2..60，默认 4，控制一轮动画时长）、loop（可选布尔，默认 true；false 时动画只播一轮并停在末帧，keyframes 需配 forwards）。示例：\n```anim\n{"title":"小球弹跳","subtitle":"重力与能量损耗","width":480,"height":320,"duration":2,"loop":true,"svg":"<svg viewBox=\\"0 0 480 320\\"><style>@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(180px)}}.ball{animation:bounce var(--anim-duration) ease-in infinite}</style><rect x=\\"0\\" y=\\"280\\" width=\\"480\\" height=\\"8\\" rx=\\"4\\" fill=\\"#94a3b8\\"/><circle class=\\"ball\\" cx=\\"240\\" cy=\\"60\\" r=\\"24\\" fill=\\"#3b82f6\\"/></svg>"}\n```'
 /** 保留最近打开的详情；当前会话、生成中及尚未成功保存的会话不淘汰。 */
 const SESSION_CACHE_LIMIT = 5
 /** 安全审核固定开启，所有请求都走扩展模式 */
@@ -56,6 +57,8 @@ const SAFETY_CHECK = { level: 'high' } as const
 const FILE_RETRY_LIMIT = 2
 /** 退避基数，第 n 次重试等待 2^n 倍；连续失败达到上限就放弃，把原始报错展示出来 */
 const FILE_RETRY_BASE_DELAY = 1000
+/** 达到输出上限时自动以前缀续写的最大轮数；超过后保留手动「继续生成」入口 */
+const AUTO_CONTINUE_LIMIT = 3
 
 /**
  * 阅读链接始终开启，智能搜索开关控制是否另行声明搜索工具（含边想边搜）。
@@ -1064,10 +1067,14 @@ const streamReply = async (sessionId: string, initial: AssistantMessage, request
   streamFlushes.set(sessionId, flush)
 
   try {
-    for (let attempt = 0; ; attempt += 1) {
+    let autoContinues = 0
+    let attempt = 0
+    let running = true
+    while (running) {
       /** 附件补齐前出错属于上传失败，请求还没有发出 */
       let preparing = true
       let receivedContent = false
+      running = false
       try {
         const prepared = await prepareFiles(sessionId, request, controller.signal)
         preparing = false
@@ -1141,23 +1148,37 @@ const streamReply = async (sessionId: string, initial: AssistantMessage, request
           }
         }
         reply = settleReply(reply, 'done', Date.now())
-        break
+        // 长度截断属于可续写的正常结束：自动以前缀续写，用户点停止随时可打断
+        if (
+          reply.stopReason === 'max_tokens' &&
+          autoContinues < AUTO_CONTINUE_LIMIT &&
+          canContinueReply(reply)
+        ) {
+          autoContinues += 1
+          running = true
+          attempt = 0
+          request = { ...request, prefix: reply }
+          reply = {
+            ...reply,
+            status: 'pending',
+            stopReason: undefined,
+            stopDetails: undefined,
+            error: undefined,
+          }
+          updateReply(sessionId, reply)
+        }
       } catch (error) {
         if (controller.signal.aborted) {
           reply = settleReply(reply, 'stopped', Date.now())
-          break
-        }
-        if (preparing) {
+        } else if (preparing) {
           reply = settleReply(reply, 'error', Date.now(), {
             kind: 'upload',
             message: '',
             localMessage: describeUploadError(error),
             retryable: isRetryableApiError(error),
           })
-          break
-        }
-        // 附件失效：重新补传后重发。收到过内容块（含丢弃的客户端工具）后不自动重发。
-        if (
+        } else if (
+          // 附件失效：重新补传后重发。收到过内容块（含丢弃的客户端工具）后不自动重发。
           attempt < FILE_RETRY_LIMIT &&
           !receivedContent &&
           reuploadInvalidatedFiles(sessionId, request, error)
@@ -1165,11 +1186,11 @@ const streamReply = async (sessionId: string, initial: AssistantMessage, request
           await waitForRetry(attempt, controller.signal)
           if (controller.signal.aborted) {
             reply = settleReply(reply, 'stopped', Date.now())
-            break
+          } else {
+            running = true
+            attempt += 1
           }
-          continue
-        }
-        if (error instanceof ApiError && error.kind === 'interrupted' && reply.stopReason) {
+        } else if (error instanceof ApiError && error.kind === 'interrupted' && reply.stopReason) {
           // 已收到 message_delta 的结束原因，只是缺了结尾的 message_stop
           reply = settleReply(reply, 'done', Date.now())
         } else if (error instanceof ApiError) {
@@ -1185,7 +1206,6 @@ const streamReply = async (sessionId: string, initial: AssistantMessage, request
             message: error instanceof Error ? error.message : String(error),
           })
         }
-        break
       }
     }
   } finally {
