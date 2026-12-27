@@ -22,6 +22,7 @@ import { useChatStore } from '../../services/chat/store.js'
 import { regionCodes, getRegionName, provinces } from '../../services/location.js'
 import {
   isChineseBrowser,
+  setChatWidth,
   setLocale,
   setLocation,
   setThemePreference,
@@ -115,6 +116,7 @@ const SettingsContent = ({
             <>
               <InterfaceStyleSetting />
               <ThemeSetting />
+              <ChatWidthSetting />
               <LocaleSetting />
               <TtsVoiceSetting />
               <LocationSetting />
@@ -231,7 +233,9 @@ const VersionLabel = () => {
   const t = useTranslate()
   const styles = useSkin(official, obsidian)
   return (
-    <div className={styles.version}>{t('settingsVersionLabel', { version: APP_VERSION_LABEL })}</div>
+    <div className={styles.version}>
+      {t('settingsVersionLabel', { version: APP_VERSION_LABEL })}
+    </div>
   )
 }
 
@@ -363,6 +367,32 @@ const InterfaceStyleSetting = () => {
             { value: 'obsidian', label: t('settingsUiStyleObsidian') },
           ]}
           onChange={setUiStyle}
+        />
+      }
+    />
+  )
+}
+
+/** 对话区宽度：默认 / 宽 / 超宽 / 全宽，大屏生效 */
+const ChatWidthSetting = () => {
+  const t = useTranslate()
+  const chatWidth = useSettings((state) => state.chatWidth)
+  return (
+    <SettingCell
+      label={t('settingsChatWidth')}
+      description={t('settingsChatWidthDescription')}
+      status={null}
+      action={
+        <Select
+          ariaLabel={t('settingsChatWidth')}
+          value={chatWidth}
+          options={[
+            { value: 'default', label: t('settingsChatWidthDefault') },
+            { value: 'wide', label: t('settingsChatWidthWide') },
+            { value: 'xwide', label: t('settingsChatWidthXWide') },
+            { value: 'full', label: t('settingsChatWidthFull') },
+          ]}
+          onChange={setChatWidth}
         />
       }
     />

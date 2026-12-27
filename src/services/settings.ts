@@ -20,6 +20,9 @@ export type SearchToolMode = 'auto' | 'deepseek' | 'anthropic'
 /** 联网搜索来源：gateway 由网关执行，official 先调用 DeepSeek 官方搜索再交给当前模型 */
 export type SearchSource = 'gateway' | 'official'
 
+/** 对话区宽度档位；宽/超宽/全宽仅在大屏生效，小屏仍走响应式断点 */
+export type ChatWidth = 'default' | 'wide' | 'xwide' | 'full'
+
 /** 本机设置，存 localStorage：API Key、自定义 API 地址与模型、官方 Key、语言、主题、位置、朗读音色、深度思考、搜索来源、侧边栏收起状态 */
 type Settings = {
   apiKey: string | null
@@ -36,6 +39,7 @@ type Settings = {
   locale: Locale
   uiStyle: UiStyle
   themePreference: ThemePreference
+  chatWidth: ChatWidth
   location: UserLocation | null
   ttsVoice: TtsVoice
   thinking: boolean
@@ -58,6 +62,7 @@ const KEYS = {
   nativeProvider: 'chat-demo:native-provider',
   locale: 'chat-demo:locale',
   uiStyle: 'chat-demo:ui-style',
+  chatWidth: 'chat-demo:chat-width',
   location: 'chat-demo:location',
   themePreference: 'chat-demo:theme-preference',
   ttsVoice: 'chat-demo:tts-voice',
@@ -126,6 +131,11 @@ const initialThemePreference = (): ThemePreference => {
 /** 未保存过时使用黑曜石（本 fork 的品牌形态） */
 const initialUiStyle = (): UiStyle => (read(KEYS.uiStyle) === 'official' ? 'official' : 'obsidian')
 
+const initialChatWidth = (): ChatWidth => {
+  const saved = read(KEYS.chatWidth)
+  return saved === 'wide' || saved === 'xwide' || saved === 'full' ? saved : 'default'
+}
+
 /** 未保存过时使用服务端默认音色 stella（海星） */
 const initialTtsVoice = (): TtsVoice => (read(KEYS.ttsVoice) === 'tide' ? 'tide' : 'stella')
 
@@ -144,6 +154,7 @@ export const useSettings = create<Settings>(() => ({
   nativeProvider: read(KEYS.nativeProvider)?.trim() || 'deepseek',
   locale: initialLocale(),
   uiStyle: initialUiStyle(),
+  chatWidth: initialChatWidth(),
   location: initialLocation(),
   themePreference: initialThemePreference(),
   ttsVoice: initialTtsVoice(),
@@ -166,6 +177,11 @@ export const setLocale = (locale: Locale) => {
 export const setUiStyle = (uiStyle: UiStyle) => {
   write(KEYS.uiStyle, uiStyle)
   useSettings.setState({ uiStyle })
+}
+
+export const setChatWidth = (chatWidth: ChatWidth) => {
+  write(KEYS.chatWidth, chatWidth)
+  useSettings.setState({ chatWidth })
 }
 
 export const setLocation = (value: UserLocation | null) => {

@@ -33,11 +33,12 @@ const syncPageBackground = () => {
 }
 
 /** 同步页面主题、界面风格、根画布背景和支持 theme-color 的浏览器栏。 */
-const applyTheme = (theme: Theme, uiStyle: UiStyle) => {
+const applyTheme = (theme: Theme, uiStyle: UiStyle, chatWidth: string) => {
   const body = document.body
   // 主题切换帧禁用过渡，使页面颜色同步更新
   body.classList.add('change-theme')
   body.dataset.ui = uiStyle
+  body.dataset.chatWidth = chatWidth
   body.classList.toggle('dark', theme === 'dark')
   body.classList.toggle('light', theme === 'light')
   if (uiStyle === 'official' && theme === 'dark') {
@@ -51,9 +52,7 @@ const applyTheme = (theme: Theme, uiStyle: UiStyle) => {
     body.removeAttribute('data-ob-theme')
   }
   document.documentElement.style.colorScheme = theme
-  ;(window as Window & { ChatDemoNative?: NativeShell }).ChatDemoNative?.setDark?.(
-    theme === 'dark'
-  )
+  ;(window as Window & { ChatDemoNative?: NativeShell }).ChatDemoNative?.setDark?.(theme === 'dark')
   // 首次背景色同步在样式表加载完成后执行，适配 WebKit 的 defer 脚本执行顺序。
   if (document.readyState === 'complete') {
     syncPageBackground()
@@ -63,14 +62,14 @@ const applyTheme = (theme: Theme, uiStyle: UiStyle) => {
   }, 0)
 }
 
-let applied: { theme: Theme; uiStyle: UiStyle } | null = null
+let applied: { theme: Theme; uiStyle: UiStyle; chatWidth: string } | null = null
 
 const syncTheme = () => {
-  const { themePreference, uiStyle } = useSettings.getState()
+  const { themePreference, uiStyle, chatWidth } = useSettings.getState()
   const theme = resolveTheme(themePreference, getOsTheme(), uiStyle)
-  if (applied?.theme !== theme || applied.uiStyle !== uiStyle) {
-    applied = { theme, uiStyle }
-    applyTheme(theme, uiStyle)
+  if (applied?.theme !== theme || applied.uiStyle !== uiStyle || applied.chatWidth !== chatWidth) {
+    applied = { theme, uiStyle, chatWidth }
+    applyTheme(theme, uiStyle, chatWidth)
   }
 }
 

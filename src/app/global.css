@@ -69,6 +69,21 @@ body[data-ui='official'] {
   }
 }
 
+/* 对话区宽度档位：仅大屏生效，小屏保持上方响应式断点 */
+@media (min-width: 1024px) {
+  body[data-ui='official'][data-chat-width='wide'] {
+    --message-list-max-width: 1080px;
+  }
+
+  body[data-ui='official'][data-chat-width='xwide'] {
+    --message-list-max-width: 1360px;
+  }
+
+  body[data-ui='official'][data-chat-width='full'] {
+    --message-list-max-width: 100%;
+  }
+}
+
 body[data-ui='official'].dark {
   color-scheme: dark;
 }

@@ -1,0 +1,76 @@
+.rail {
+  position: absolute;
+  top: 50%;
+  right: var(--ob-space-2);
+  z-index: 5;
+  transform: translateY(-50%);
+}
+
+@media not all and (min-width: 768px) {
+  .rail {
+    display: none;
+  }
+}
+
+.ticks {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 14px;
+  padding: var(--ob-space-3) var(--ob-space-1);
+}
+
+.tick {
+  width: 14px;
+  height: 2px;
+  border-radius: var(--ob-radius-full);
+  background: var(--ob-border-strong);
+}
+
+.tickActive {
+  width: 18px;
+  background: var(--ob-brand);
+}
+
+.panel {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  box-sizing: border-box;
+  width: 240px;
+  max-height: 320px;
+  padding: var(--ob-space-2);
+  overflow-y: auto;
+  transform: translateY(-50%);
+  border: 1px solid var(--ob-border-hairline);
+  border-radius: var(--ob-radius-l);
+  background: var(--ob-bg-layer-3);
+  box-shadow: var(--ob-highlight), var(--ob-shadow-m);
+}
+
+.item {
+  display: block;
+  width: 100%;
+  padding: var(--ob-space-1) var(--ob-space-2);
+  border: 0;
+  border-radius: var(--ob-radius-s);
+  background: transparent;
+  color: var(--ob-text-secondary);
+  font-size: var(--ob-text-s);
+  line-height: 18px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.item:hover {
+  background: var(--ob-bg-layer-4);
+  color: var(--ob-text-primary);
+}
+
+.itemActive {
+  color: var(--ob-brand-text);
+  font-weight: var(--ob-weight-semibold);
+}

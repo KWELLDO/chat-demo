@@ -1,6 +1,7 @@
 .frame {
   width: 100%;
-  height: 380px;
+  height: min(72vh, 860px);
+  min-height: 380px;
   overflow: hidden;
   background: #fff;
 }

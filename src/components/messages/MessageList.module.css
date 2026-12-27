@@ -3,22 +3,35 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  overflow-y: auto;
   scrollbar-gutter: stable both-edges;
-  scrollbar-color: var(--scroll-color) transparent;
 }
 
 .scroll {
-  display: contents;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-color: var(--scroll-color) transparent;
+}
+
+/* 导航轨的定位上下文：不随内容滚动的中间层 */
+.body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
 }
 
 @media not all and (min-width: 768px) {
   .container {
-    overflow: hidden;
     scrollbar-gutter: auto;
   }
 
   .scroll {
+    display: contents;
+  }
+
+  .body {
     display: flex;
     flex: 1;
     flex-direction: column;

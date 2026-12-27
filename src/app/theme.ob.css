@@ -194,6 +194,21 @@ body[data-ui='obsidian'] {
   }
 }
 
+/* 对话区宽度档位：仅大屏生效，小屏保持响应式断点 */
+@media (min-width: 1024px) {
+  body[data-ui='obsidian'][data-chat-width='wide'] {
+    --ob-content-max-width: 1080px;
+  }
+
+  body[data-ui='obsidian'][data-chat-width='xwide'] {
+    --ob-content-max-width: 1360px;
+  }
+
+  body[data-ui='obsidian'][data-chat-width='full'] {
+    --ob-content-max-width: 100%;
+  }
+}
+
 @media not all and (min-width: 768px) {
   body[data-ui='obsidian'] {
     --ob-content-padding: 18px;

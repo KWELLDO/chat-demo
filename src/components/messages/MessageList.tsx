@@ -11,6 +11,7 @@ import type { Session } from '../../services/chat/types.js'
 import { closeSearchPanel } from '../search/searchPanelState.js'
 import { useSkin } from '../base/useSkin.js'
 import { AssistantMessage } from './AssistantMessage.js'
+import { MessageRail } from './MessageRail.js'
 import { ScrollToBottomContext } from './scrollContext.js'
 import { UserMessage } from './UserMessage.js'
 import type { Message } from '../../services/chat/types.js'
@@ -91,18 +92,14 @@ export const MessageList = ({
       return
     }
     const root = lastMessageId
-      ? scroll.querySelector<HTMLElement>(
-          `[data-assistant-message="${CSS.escape(lastMessageId)}"]`
-        )
+      ? scroll.querySelector<HTMLElement>(`[data-assistant-message="${CSS.escape(lastMessageId)}"]`)
       : null
     const anchor = root?.querySelector<HTMLElement>('[data-answer-start]') ?? root
     if (!anchor) {
       return
     }
     const anchorTop =
-      anchor.getBoundingClientRect().top -
-      scroll.getBoundingClientRect().top +
-      scroll.scrollTop
+      anchor.getBoundingClientRect().top - scroll.getBoundingClientRect().top + scroll.scrollTop
     const max = scroll.scrollHeight - scroll.clientHeight
     scroll.scrollTop = Math.max(0, Math.min(anchorTop - 12, max))
     scrollTopRef.current = scroll.scrollTop
@@ -203,6 +200,26 @@ export const MessageList = ({
     [session.id, streaming]
   )
 
+  // 提问导航轨点击：滚到该提问并短暂高亮（与搜索定位一致）
+  const jumpToMessage = useCallback((messageId: string) => {
+    const scroll = scrollRef.current
+    const element = scroll?.querySelector<HTMLElement>(
+      `[data-message-id="${CSS.escape(messageId)}"]`
+    )
+    if (!scroll || !element) {
+      return
+    }
+    // 先解除跟随再滚动：scrollToBottom 会在 sticky 时把位置拉回底部
+    stickyRef.current = false
+    const top =
+      element.getBoundingClientRect().top - scroll.getBoundingClientRect().top + scroll.scrollTop
+    scroll.scrollTop = Math.max(0, top - 12)
+    scrollTopRef.current = scroll.scrollTop
+    const flashedClass = hitFlashRef.current
+    element.classList.add(flashedClass)
+    setTimeout(() => element.classList.remove(flashedClass), 1600)
+  }, [])
+
   // 跨移动端断点时切换滚动层，并保持输入框及当前阅读位置。
   useLayoutEffect(() => {
     const el = scrollRef.current
@@ -232,36 +249,39 @@ export const MessageList = ({
   const uploadRetryId = getUploadRetryId(messages, streaming)
   return (
     <ScrollToBottomContext.Provider value={scrollToBottom}>
-      <div ref={isMobile ? undefined : scrollRef} className={styles.container}>
-        <div ref={isMobile ? scrollRef : undefined} className={styles.scroll}>
-          <div ref={contentRef} className={styles.column}>
-            {messages.map((message, index) =>
-              message.role === 'user' ? (
-                <UserMessage
-                  key={message.id}
-                  sessionId={session.id}
-                  message={message}
-                  retryUploadId={uploadRetryId}
-                  isFirst={index === 0}
-                  isLast={index === lastIndex || index === lastIndex - 1}
-                  busy={streaming}
-                  versions={versions.get(message.id) ?? EMPTY_VERSIONS}
-                  onSelectVersion={selectVersion}
-                />
-              ) : (
-                <AssistantMessage
-                  key={message.id}
-                  sessionId={session.id}
-                  message={message}
-                  isLast={index === lastIndex}
-                  streaming={streaming && index === lastIndex}
-                  busy={streaming}
-                  versions={versions.get(message.id) ?? EMPTY_VERSIONS}
-                  onSelectVersion={selectVersion}
-                />
-              )
-            )}
+      <div className={styles.container}>
+        <div ref={isMobile ? scrollRef : undefined} className={styles.body}>
+          <div ref={isMobile ? undefined : scrollRef} className={styles.scroll}>
+            <div ref={contentRef} className={styles.column}>
+              {messages.map((message, index) =>
+                message.role === 'user' ? (
+                  <UserMessage
+                    key={message.id}
+                    sessionId={session.id}
+                    message={message}
+                    retryUploadId={uploadRetryId}
+                    isFirst={index === 0}
+                    isLast={index === lastIndex || index === lastIndex - 1}
+                    busy={streaming}
+                    versions={versions.get(message.id) ?? EMPTY_VERSIONS}
+                    onSelectVersion={selectVersion}
+                  />
+                ) : (
+                  <AssistantMessage
+                    key={message.id}
+                    sessionId={session.id}
+                    message={message}
+                    isLast={index === lastIndex}
+                    streaming={streaming && index === lastIndex}
+                    busy={streaming}
+                    versions={versions.get(message.id) ?? EMPTY_VERSIONS}
+                    onSelectVersion={selectVersion}
+                  />
+                )
+              )}
+            </div>
           </div>
+          <MessageRail messages={messages} scrollRef={scrollRef} onJump={jumpToMessage} />
         </div>
         {footer}
       </div>
